@@ -8,244 +8,102 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  :root {
-    --bg:       #0f1117;
-    --bg2:      #181c27;
-    --bg3:      #1f2435;
-    --border:   rgba(255,255,255,0.08);
-    --border2:  rgba(255,255,255,0.14);
-    --text:     #e8eaf0;
-    --muted:    #7a8099;
-    --accent:   #5b8af0;
-    --green:    #3ecf8e;
-    --green-bg: rgba(62,207,142,0.1);
-    --amber:    #f5a623;
-    --amber-bg: rgba(245,166,35,0.1);
-    --red:      #f06065;
-    --red-bg:   rgba(240,96,101,0.1);
-    --blue-bg:  rgba(91,138,240,0.1);
-    --qb: #5b8af0; --qb-bg: rgba(91,138,240,0.12);
-    --rb: #3ecf8e; --rb-bg: rgba(62,207,142,0.12);
-    --wr: #f5a623; --wr-bg: rgba(245,166,35,0.12);
-    --te: #c084fc; --te-bg: rgba(192,132,252,0.12);
-    --radius: 8px;
-    --radius-lg: 12px;
-  }
-
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    font-size: 15px;
-    line-height: 1.6;
-  }
-
-  /* ── Header ── */
-  header {
-    border-bottom: 1px solid var(--border);
-    padding: 2rem 2rem 1.5rem;
-    max-width: 1100px;
-    margin: 0 auto;
-  }
-  .header-eyebrow {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    color: var(--accent);
-    text-transform: uppercase;
-    margin-bottom: 0.4rem;
-  }
-  header h1 {
-    font-size: clamp(1.4rem, 4vw, 2rem);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    color: #fff;
-    margin-bottom: 0.35rem;
-  }
-  header p {
-    color: var(--muted);
-    font-size: 13px;
-  }
-  header p strong { color: var(--text); font-weight: 500; }
-
-  /* ── Main layout ── */
-  main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 2rem 4rem; }
-
-  /* ── Summary cards ── */
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 10px;
-    margin-bottom: 1.75rem;
-  }
-  .card {
-    background: var(--bg2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 0.9rem 1rem;
-  }
-  .card-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
-  .card-value { font-size: 1.6rem; font-weight: 600; color: #fff; font-family: 'DM Mono', monospace; }
-  .card-value.green { color: var(--green); }
-  .card-value.red   { color: var(--red); }
-  .card-value.amber { color: var(--amber); }
-
-  /* ── Tabs ── */
-  .tabs {
-    display: flex;
-    gap: 0;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 1.25rem;
-    overflow-x: auto;
-  }
-  .tab-btn {
-    background: none;
-    border: none;
-    border-bottom: 2px solid transparent;
-    padding: 0.6rem 1.1rem;
-    font-size: 13px;
-    font-family: 'DM Sans', sans-serif;
-    color: var(--muted);
-    cursor: pointer;
-    white-space: nowrap;
-    transition: color 0.15s, border-color 0.15s;
-    margin-bottom: -1px;
-  }
-  .tab-btn:hover { color: var(--text); }
-  .tab-btn.active { color: #fff; border-bottom-color: var(--accent); font-weight: 500; }
-  .tab-pane { display: none; }
-  .tab-pane.active { display: block; }
-
-  /* ── Filters ── */
-  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem; }
-  select {
-    background: var(--bg2);
-    border: 1px solid var(--border2);
-    color: var(--text);
-    font-family: 'DM Sans', sans-serif;
-    font-size: 12px;
-    padding: 5px 10px;
-    border-radius: var(--radius);
-    cursor: pointer;
-    outline: none;
-  }
-  select:hover { border-color: rgba(255,255,255,0.25); }
-
-  /* ── Table ── */
-  .tbl-wrap { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--border); }
-  table { width: 100%; border-collapse: collapse; }
-  thead { background: var(--bg3); }
-  th {
-    padding: 8px 12px;
-    font-size: 10px;
-    font-weight: 500;
-    color: var(--muted);
-    text-align: left;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    border-bottom: 1px solid var(--border);
-  }
-  td {
-    padding: 9px 12px;
-    font-size: 13px;
-    border-bottom: 1px solid var(--border);
-    white-space: nowrap;
-  }
-  tbody tr:last-child td { border-bottom: none; }
-  tbody tr:hover { background: rgba(255,255,255,0.025); }
-
-  /* ── Badges ── */
-  .badge {
-    display: inline-block;
-    font-size: 10px;
-    font-weight: 600;
-    padding: 2px 7px;
-    border-radius: 4px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-  .badge-QB { background: var(--qb-bg); color: var(--qb); }
-  .badge-RB { background: var(--rb-bg); color: var(--rb); }
-  .badge-WR { background: var(--wr-bg); color: var(--wr); }
-  .badge-TE { background: var(--te-bg); color: var(--te); }
-  .badge-value     { background: var(--green-bg); color: var(--green); }
-  .badge-great     { background: var(--green-bg); color: var(--green); }
-  .badge-fair      { background: rgba(255,255,255,0.06); color: var(--muted); }
-  .badge-reach     { background: var(--amber-bg); color: var(--amber); }
-  .badge-bigreach  { background: var(--red-bg); color: var(--red); }
-  .badge-noadp     { background: rgba(255,255,255,0.04); color: var(--muted); }
-  .badge-grade-Ap  { background: var(--green-bg); color: var(--green); }
-  .badge-grade-A   { background: var(--green-bg); color: var(--green); }
-  .badge-grade-B   { background: var(--blue-bg); color: var(--accent); }
-  .badge-grade-C   { background: var(--amber-bg); color: var(--amber); }
-  .badge-grade-D   { background: var(--red-bg); color: var(--red); }
-
-  .diff-pos { color: var(--green); font-family: 'DM Mono', monospace; font-size: 12px; }
-  .diff-neg { color: var(--red);   font-family: 'DM Mono', monospace; font-size: 12px; }
-  .diff-neu { color: var(--muted); font-family: 'DM Mono', monospace; font-size: 12px; }
-  .pick-num { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); }
-  .player-name { font-weight: 500; color: var(--text); }
-  .adp-val { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); }
-  .owner-name { font-size: 12px; color: var(--muted); }
-
-  /* ── Chart ── */
-  .chart-wrap { position: relative; width: 100%; height: 360px; }
-  .chart-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
-  .legend-item { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
-  .legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-  .chart-note { font-size: 11px; color: var(--muted); margin-top: 8px; }
-
-  /* ── Section labels ── */
-  .section-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    margin-bottom: 0.75rem;
-    margin-top: 1.5rem;
-  }
-  .section-label:first-child { margin-top: 0; }
-
-  /* ── Roster notable ── */
-  .notable { font-size: 12px; color: var(--muted); line-height: 1.7; }
-  .notable-name { color: var(--text); }
-
-  /* ── Footer ── */
-  footer {
-    text-align: center;
-    padding: 2rem;
-    font-size: 11px;
-    color: var(--muted);
-    border-top: 1px solid var(--border);
-    max-width: 1100px;
-    margin: 0 auto;
-  }
-
-  @media (max-width: 600px) {
-    main, header { padding-left: 1rem; padding-right: 1rem; }
-    .card-value { font-size: 1.3rem; }
-  }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1117;--bg2:#181c27;--bg3:#1f2435;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --text:#e8eaf0;--muted:#7a8099;
+  --accent:#5b8af0;--green:#3ecf8e;--green-bg:rgba(62,207,142,0.1);
+  --amber:#f5a623;--amber-bg:rgba(245,166,35,0.1);
+  --red:#f06065;--red-bg:rgba(240,96,101,0.1);--blue-bg:rgba(91,138,240,0.1);
+  --qb:#5b8af0;--qb-bg:rgba(91,138,240,0.12);
+  --rb:#3ecf8e;--rb-bg:rgba(62,207,142,0.12);
+  --wr:#f5a623;--wr-bg:rgba(245,166,35,0.12);
+  --te:#c084fc;--te-bg:rgba(192,132,252,0.12);
+  --radius:8px;--radius-lg:12px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
+header{border-bottom:1px solid var(--border);padding:2rem 2rem 1.5rem;max-width:1200px;margin:0 auto}
+.header-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.12em;color:var(--accent);text-transform:uppercase;margin-bottom:0.4rem}
+header h1{font-size:clamp(1.4rem,4vw,2rem);font-weight:600;letter-spacing:-0.02em;color:#fff;margin-bottom:0.35rem}
+header p{color:var(--muted);font-size:13px}
+header p strong{color:var(--text);font-weight:500}
+main{max-width:1200px;margin:0 auto;padding:1.5rem 2rem 4rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:1.75rem}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:.9rem 1rem}
+.card-label{font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.06em}
+.card-value{font-size:1.5rem;font-weight:600;color:#fff;font-family:'DM Mono',monospace}
+.card-value.green{color:var(--green)}.card-value.red{color:var(--red)}.card-value.amber{color:var(--amber)}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:1.25rem;overflow-x:auto}
+.tab-btn{background:none;border:none;border-bottom:2px solid transparent;padding:.6rem 1.1rem;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap;transition:color .15s,border-color .15s;margin-bottom:-1px}
+.tab-btn:hover{color:var(--text)}.tab-btn.active{color:#fff;border-bottom-color:var(--accent);font-weight:500}
+.tab-pane{display:none}.tab-pane.active{display:block}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+select{background:var(--bg2);border:1px solid var(--border2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:12px;padding:5px 10px;border-radius:var(--radius);cursor:pointer;outline:none}
+select:hover{border-color:rgba(255,255,255,0.25)}
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius-lg);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse}
+thead{background:var(--bg3)}
+th{padding:8px 12px;font-size:10px;font-weight:500;color:var(--muted);text-align:left;letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap;border-bottom:1px solid var(--border)}
+td{padding:9px 12px;font-size:13px;border-bottom:1px solid var(--border);white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(255,255,255,0.025)}
+.badge{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;letter-spacing:0.04em;text-transform:uppercase}
+.bQB{background:var(--qb-bg);color:var(--qb)}.bRB{background:var(--rb-bg);color:var(--rb)}
+.bWR{background:var(--wr-bg);color:var(--wr)}.bTE{background:var(--te-bg);color:var(--te)}
+.b-great{background:var(--green-bg);color:var(--green)}.b-value{background:var(--green-bg);color:var(--green)}
+.b-fair{background:rgba(255,255,255,0.06);color:var(--muted)}.b-reach{background:var(--amber-bg);color:var(--amber)}
+.b-bigreach{background:var(--red-bg);color:var(--red)}.b-noadp{background:rgba(255,255,255,0.04);color:var(--muted)}
+.b-Ap{background:var(--green-bg);color:var(--green)}.b-A{background:var(--green-bg);color:var(--green)}
+.b-B{background:var(--blue-bg);color:var(--accent)}.b-C{background:var(--amber-bg);color:var(--amber)}
+.b-D{background:var(--red-bg);color:var(--red)}
+.dp{color:var(--green);font-family:'DM Mono',monospace;font-size:12px}
+.dn{color:var(--red);font-family:'DM Mono',monospace;font-size:12px}
+.dz{color:var(--muted);font-family:'DM Mono',monospace;font-size:12px}
+.pn{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)}
+.pw{font-weight:500;color:var(--text)}
+.av{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)}
+.on{font-size:12px;color:var(--muted)}
+.section-label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:.75rem;margin-top:1.5rem}
+.section-label:first-child{margin-top:0}
+.chart-wrap{position:relative;width:100%;height:360px}
+.chart-legend{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
+.legend-item{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.legend-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.chart-note{font-size:11px;color:var(--muted);margin-top:8px}
+/* Roster card */
+.roster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.roster-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.1rem 1.25rem}
+.rc-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.9rem;gap:8px}
+.rc-name{font-weight:600;font-size:15px;color:#fff}
+.rc-team{font-size:11px;color:var(--muted);margin-top:2px}
+.rc-grade{font-family:'DM Mono',monospace;font-size:1.1rem;font-weight:600;padding:4px 10px;border-radius:6px}
+.rc-pos-row{display:flex;gap:6px;margin-bottom:8px;align-items:center}
+.rc-pos-label{font-size:11px;color:var(--muted);width:22px;font-family:'DM Mono',monospace}
+.rc-bar-wrap{flex:1;display:flex;gap:2px;align-items:center}
+.rc-bar-seg{height:14px;border-radius:3px;min-width:14px}
+.rc-count{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;margin-left:4px;white-space:nowrap}
+.rc-rookies{margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border)}
+.rc-rookie-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px}
+.rc-rookie-item{font-size:12px;color:var(--text);display:flex;justify-content:space-between;padding:2px 0}
+.rc-rookie-diff{}
+.need-tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:4px;margin-left:4px;font-weight:600}
+footer{text-align:center;padding:2rem;font-size:11px;color:var(--muted);border-top:1px solid var(--border);max-width:1200px;margin:0 auto}
+@media(max-width:600px){main,header{padding-left:1rem;padding-right:1rem}.roster-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-
 <header>
   <div class="header-eyebrow">12-team · Superflex · Half PPR · +0.5 rushing first downs</div>
   <h1>2026 Rookie Draft Analyser</h1>
-  <p><strong>Diff = pick# minus SF ADP.</strong> Positive = value (player fell past ADP). Negative = reach (taken before ADP). ADP sourced from Dynasty Data Lab &amp; CBS Sports SF top 50, May 2026. Players outside the consensus top 35 marked N/A.</p>
+  <p><strong>Diff = pick# minus SF ADP.</strong> Positive = value (player fell past ADP). Negative = reach (taken before ADP). ADP: Dynasty Data Lab &amp; CBS Sports SF top 50, May 2026.</p>
 </header>
-
 <main>
   <div class="cards" id="summary-cards"></div>
-
   <div class="tabs">
     <button class="tab-btn active" onclick="showTab('picks',this)">All picks</button>
-    <button class="tab-btn" onclick="showTab('rosters',this)">By owner</button>
+    <button class="tab-btn" onclick="showTab('rosters',this)">Roster analysis</button>
+    <button class="tab-btn" onclick="showTab('needs',this)">Needs &amp; fills</button>
     <button class="tab-btn" onclick="showTab('highlights',this)">Reaches &amp; values</button>
     <button class="tab-btn" onclick="showTab('positions',this)">Positions</button>
     <button class="tab-btn" onclick="showTab('chart',this)">Chart</button>
@@ -257,32 +115,33 @@
       <select id="f-owner" onchange="filterPicks()"><option value="">All owners</option></select>
       <select id="f-pos" onchange="filterPicks()"><option value="">All positions</option><option>QB</option><option>RB</option><option>WR</option><option>TE</option></select>
       <select id="f-rnd" onchange="filterPicks()"><option value="">All rounds</option><option value="1">Round 1</option><option value="2">Round 2</option><option value="3">Round 3</option><option value="4">Round 4</option></select>
-      <select id="f-sort" onchange="filterPicks()">
-        <option value="pick">Sort: Pick #</option>
-        <option value="value">Sort: Best value first</option>
-        <option value="reach">Sort: Biggest reach first</option>
-      </select>
+      <select id="f-sort" onchange="filterPicks()"><option value="pick">Sort: Pick #</option><option value="value">Sort: Best value first</option><option value="reach">Sort: Biggest reach first</option></select>
     </div>
     <div class="tbl-wrap"><table>
-      <thead><tr>
-        <th>Pick</th><th>Player</th><th>Pos</th><th>NFL</th><th>SF ADP</th><th>Diff</th><th>Rating</th><th>Owner</th>
-      </tr></thead>
+      <thead><tr><th>Pick</th><th>Player</th><th>Pos</th><th>NFL</th><th>SF ADP</th><th>Diff</th><th>Rating</th><th>Owner</th></tr></thead>
       <tbody id="picks-body"></tbody>
     </table></div>
   </div>
 
-  <!-- BY OWNER -->
+  <!-- ROSTER ANALYSIS -->
   <div id="tab-rosters" class="tab-pane">
+    <div class="filters"><select id="f-roster-sort" onchange="buildRosterCards()"><option value="grade">Sort: Draft grade</option><option value="name">Sort: Owner name</option></select></div>
+    <div class="roster-grid" id="roster-grid"></div>
+  </div>
+
+  <!-- NEEDS & FILLS -->
+  <div id="tab-needs" class="tab-pane">
     <div class="tbl-wrap"><table>
-      <thead><tr><th>Owner</th><th>Team</th><th>Avg diff</th><th>Grade</th><th>Notable picks</th></tr></thead>
-      <tbody id="rosters-body"></tbody>
+      <thead><tr><th>Owner</th><th>Team</th><th>QB before→after</th><th>RB before→after</th><th>WR before→after</th><th>TE before→after</th><th>Needs filled</th><th>Still thin</th></tr></thead>
+      <tbody id="needs-body"></tbody>
     </table></div>
+    <p style="font-size:11px;color:var(--muted);margin-top:10px;">Thresholds: QB 3+, RB 5+, WR 6+, TE 2+. Based on identified players only.</p>
   </div>
 
   <!-- HIGHLIGHTS -->
   <div id="tab-highlights" class="tab-pane">
     <p class="section-label">Biggest reaches — taken before ADP (negative diff)</p>
-    <div class="tbl-wrap" style="margin-bottom:1.5rem;"><table>
+    <div class="tbl-wrap" style="margin-bottom:1.5rem"><table>
       <thead><tr><th>Pick</th><th>Player</th><th>Pos</th><th>NFL</th><th>SF ADP</th><th>Diff</th><th>Owner</th></tr></thead>
       <tbody id="reaches-body"></tbody>
     </table></div>
@@ -295,296 +154,352 @@
 
   <!-- POSITIONS -->
   <div id="tab-positions" class="tab-pane">
-    <div class="tbl-wrap" style="margin-bottom:1.5rem;"><table>
+    <div class="tbl-wrap" style="margin-bottom:1.5rem"><table>
       <thead><tr><th>Position</th><th>Count</th><th>Avg diff*</th><th>R1</th><th>R2</th><th>R3</th><th>R4</th></tr></thead>
       <tbody id="pos-body"></tbody>
     </table></div>
-    <p style="font-size:11px;color:var(--muted);margin-bottom:1rem;">*Avg diff uses only picks with known ADP.</p>
-    <div style="position:relative;width:100%;height:220px;">
-      <canvas id="posChart" role="img" aria-label="Stacked bar chart of picks per position per round"></canvas>
-    </div>
+    <p style="font-size:11px;color:var(--muted);margin-bottom:1rem">*Avg diff uses only picks with known ADP.</p>
+    <div style="position:relative;width:100%;height:220px"><canvas id="posChart" role="img" aria-label="Stacked bar chart of picks per position per round"></canvas></div>
   </div>
 
   <!-- CHART -->
   <div id="tab-chart" class="tab-pane">
     <div class="chart-legend" id="chart-legend"></div>
-    <div class="chart-wrap">
-      <canvas id="mainChart" role="img" aria-label="Scatter chart of pick number vs SF ADP"></canvas>
-    </div>
-    <p class="chart-note">Points <em>above</em> the diagonal = value (fell past ADP). Points <em>below</em> = reach (taken before ADP). Only picks with known ADP shown.</p>
+    <div class="chart-wrap"><canvas id="mainChart" role="img" aria-label="Scatter chart of pick number vs SF ADP"></canvas></div>
+    <p class="chart-note">Points <em>above</em> the diagonal = value (fell past ADP). Points <em>below</em> = reach. Only picks with known ADP shown.</p>
   </div>
 </main>
-
 <footer>2026 Rookie Draft · 12-team Superflex · ADP: Dynasty Data Lab &amp; CBS Sports, May 2026</footer>
 
 <script>
-const OWNERS = {
-  1:{name:'Jon',    team:'Globo Gym Purple Cobras'},
-  2:{name:'Katie',  team:"Barbie's Dreamboats"},
-  3:{name:'Nick',   team:'Saints Of Anarchy'},
-  4:{name:'Graham', team:'Ealing Eagles'},
-  5:{name:'Steel',  team:'Steel Trying'},
-  6:{name:'Bob N',  team:'San Frantasy Football'},
-  7:{name:'Mark',   team:'Darth Raider'},
-  8:{name:'Damon',  team:'Wyverns'},
-  9:{name:'Bobby P',team:'Hey Darnold!'},
-  10:{name:'Iain',  team:'Se7enthDemon'},
-  11:{name:'Hamish',team:'Fridge Raiders'},
-  12:{name:'Rod',   team:'Sea Pandas'},
+const POS_COL={QB:'#5b8af0',RB:'#3ecf8e',WR:'#f5a623',TE:'#c084fc'};
+
+const ROSTER_DATA = {
+  1:{owner:"Jon",team:"Globo Gym Purple Cobras",existing:{QB:["Josh Allen","Trevor Lawrence","Tanner McKee","Carson Beck"],RB:["Ashton Jeanty","Braelon Allen","Jahmyr Gibbs","Jarquez Hunter","Jonathon Brooks","MarShawn Lloyd","Omarion Hampton","Travis Etienne","Tyjae Spears"],WR:["De'Zhaun Stribling","Drake London","Emeka Egbuka","Jaxon Smith-Njigba","Jaylen Mbeki","Josh Downs","Luther Burden","Marvin Harrison","Rome Odunze","Tetairoa McMillan","Travis Hunter"],TE:["Brock Bowers","Colston Loveland","Eli Raridon","Oscar Delp"]}},
+  2:{owner:"Katie",team:"Barbie's Dreamboats",existing:{QB:["Caleb Williams","Justin Herbert","Kirk Cousins"],RB:["Antonio Gibson","Breece Hall","Emari Demercado","Kaelon Black","Kaytron Allen","Mike Washington","Ollie Gordon","Quinshon Judkins","Tank Bigsby","Tony Pollard","TreVeyon Henderson"],WR:["Brian Thomas","Carnell Tate","Elijah Moore","Keenan Allen","Malik Washington","Matthew Golden","Nico Collins","Rashee Rice","Ray-Ray McCloud"],TE:["Pat Freiermuth","T.J. Hockenson","Tucker Kraft","Tyler Warren"]}},
+  3:{owner:"Nick",team:"Saints of Anarchy",existing:{QB:["Bo Nix","C.J. Stroud","J.J. McCarthy"],RB:["Bucky Irving","Chase Brown","Devin Neal","Javonte Williams","Jaydn Ott","Kyren Williams"],WR:["Christian Watson","Dont'e Thornton","Dontayvion Wicks","Jalen Coker","Jalen McMillan","Jalen Royals","Khalil Shakir","Malik Nabers","Parker Washington","Tank Dell","Tre Harris"],TE:["Brenton Strange","Cade Otton","Trey McBride"]}},
+  4:{owner:"Graham",team:"Ealing Eagles",existing:{QB:["Daniel Jones","Jacoby Brissett","Jalen Milroe","Jordan Love"],RB:["Adam Randall","Bijan Robinson","Blake Corum","Brian Robinson","Bucky Irving","Jacory Croskey-Merritt","Joe Mixon","RJ Harvey","Ray Davis","Sean Tucker"],WR:["Antonio Williams","Brandon Aiyuk","Cedric Tillman","DK Metcalf","Elijah Sarratt","Jack Bech","Jameson Williams","Jayden Reed","Jaylen Waddle","KeAndre Lambert-Smith"],TE:["Justin Joly","Max Klare"]}},
+  5:{owner:"Steel",team:"Steel Trying",existing:{QB:["Dak Prescott","Geno Smith","Lamar Jackson"],RB:["Isaac Guerendo","James Cook","Jordan James","Saquon Barkley"],WR:["Brashard Smith","Bryce Lance","Calvin Ridley","Christian Kirk","Courtland Sutton","Devaughn Vele","Garrett Wilson","Jalen Nailor","Jalen Royals","John Metchie","Joshua Palmer","Kevin Coleman","Malachi Fields","Mike Evans","Omar Cooper"],TE:["AJ Barner","Juwan Johnson","Mason Taylor"]}},
+  6:{owner:"Bob N",team:"San Frantasy Football",existing:{QB:["Brock Purdy","Cade Klubnik","Justin Fields","Mac Jones"],RB:["Christian McCaffrey","D'Andre Swift","Jeremiyah Love","Jordan Mason","Najee Harris","Tyrone Tracy"],WR:["A.J. Brown","Adonai Mitchell","Brian Thomas Jr","Ja'Kobi Lane","Jauan Jennings","Makai Lemon","Malik Nabers","Marvin Harrison Jr","Stefon Diggs","Wan'Dale Robinson","Zay Flowers"],TE:["Colby Parkinson","George Kittle","Jake Tonges","Mark Andrews","Theo Johnson"]}},
+  7:{owner:"Mark",team:"Darth Raider",existing:{QB:["Drake Maye","Kyler Murray","Tua Tagovailoa"],RB:["David Montgomery","Derrick Henry","J'Mari Taylor","Josh Jacobs","Rasheen Ali","Rico Dowdle","Zach Charbonnet"],WR:["Chris Bell","DJ Moore","DeAndre Hopkins","Devontez Walker","Elic Ayomanor","Johnny Wilson","Justin Jefferson","Kevin Winston","Marvin Mims","Michael Wilson","Nick Westbrook-Ikhine","Tyler Lockett"],TE:["David Njoku","Jack Endries","Noah Fant","Travis Kelce"]}},
+  8:{owner:"Damon",team:"Wyverns",existing:{QB:["Bryce Young","Cam Ward","Dillon Gabriel","Jalen Milroe","Patrick Mahomes","Shedeur Sanders","Will Howard"],RB:["Demond Claiborne","Jonathan Taylor","Malik Davis","Nick Chubb","Tyler Allgeier"],WR:["Alec Pierce","Brenen Thompson","Caleb Douglas","Chris Brazzell","Chris Olave","Cooper Kupp","Darnell Mooney","Davante Adams","Deebo Samuel","Dyami Brown","Michael Pittman","Rashid Shaheed","Skyler Bell"],TE:["Dallas Goedert","Kenyon Sadiq","Tyler Higbee"]}},
+  9:{owner:"Bobby P",team:"Hey Darnold!",existing:{QB:["Anthony Richardson","Drew Allar","Sam Darnold","Spencer Rattler","Ty Simpson"],RB:["Alvin Kamara","Cam Skattebo","Chris Rodriguez","Emanuel Wilson","Jaydn Ott","Jaylen Warren","Kyle Monangai","Rhamondre Stevenson"],WR:["Denzel Boston","Ja'Marr Chase","Jalen Tolbert","Keon Coleman","Ladd McConkey","Ryan Flournoy","Xavier Legette","Xavier Worthy"],TE:["Ben Sinnott","Dalton Kincaid","Eli Stowers","Elijah Arroyo"]}},
+  10:{owner:"Iain",team:"Se7enthDemon",existing:{QB:["Baker Mayfield","Fernando Mendoza","Jayden Daniels","Joe Flacco","Michael Penix"],RB:["Eli Heidenreich","J.K. Dobbins","Jaydon Blue","Jerome Ford","Jonah Coleman","Kenneth Walker","Trey Benson"],WR:["CeeDee Lamb","Darius Slayton","DeVonta Smith","Germie Bernard","Isaac TeSlaa","Jerry Jeudy","Jordan Addison","KC Concepcion","Pat Bryant","Ricky Pearsall","Troy Franklin"],TE:["Hunter Henry","Isaiah Likely","Kyle Pitts"]}},
+  11:{owner:"Hamish",team:"Fridge Raiders",existing:{QB:["Aaron Rodgers","Jalen Milroe","Joe Burrow","Matthew Stafford"],RB:["De'Von Achane","Jadarian Price","James Conner","Kaleb Johnson","Kimani Vidal","Ollie Gordon","Rachaad White","Roman Hemby"],WR:["Amon-Ra St. Brown","Jakobi Meyers","Kayshon Boutte","Romeo Doubs","Ted Hurst","Tee Higgins","Terry McLaurin","Tre Tucker","Zachariah Branch"],TE:["Dalton Schultz","Gunnar Helm","Harold Fannin","Sam LaPorta","Tanner Koziol"]}},
+  12:{owner:"Rod",team:"Sea Pandas",existing:{QB:["Jalen Hurts","Jared Goff","Joe Milton"],RB:["Aaron Jones","Chuba Hubbard","Devin Singletary","Dylan Sampson","Emmett Johnson","Isiah Pacheco","Jam Miller","Kenneth Gainwell","Nicholas Singleton"],WR:["Chimere Dike","Chris Godwin","Chris Moore","George Pickens","Jack Bech","Jordyn Tyson","Marquise Brown","Puka Nacua","Quentin Johnston","Tory Horton","Travis Hunter"],TE:["Cade Stover","Ja'Tavion Sanders","Jake Ferguson"]}},
 };
 
-const PICKS = [
-  {pick:1, r:1,s:1, name:"Jeremiyah Love",     pos:"RB",team:"ARI",roster:6,  adp:1.0},
-  {pick:2, r:1,s:2, name:"Fernando Mendoza",    pos:"QB",team:"LV", roster:10, adp:3.1},
-  {pick:3, r:1,s:3, name:"Carnell Tate",        pos:"WR",team:"TEN",roster:2,  adp:2.7},
-  {pick:4, r:1,s:4, name:"Jordyn Tyson",        pos:"WR",team:"NO", roster:12, adp:4.0},
-  {pick:5, r:1,s:5, name:"Makai Lemon",         pos:"WR",team:"PHI",roster:6,  adp:5.1},
-  {pick:6, r:1,s:6, name:"Jadarian Price",      pos:"RB",team:"SEA",roster:11, adp:5.5},
-  {pick:7, r:1,s:7, name:"Kenyon Sadiq",        pos:"TE",team:"NYJ",roster:8,  adp:7.7},
-  {pick:8, r:1,s:8, name:"Ty Simpson",          pos:"QB",team:"LAR",roster:9,  adp:10.2},
-  {pick:9, r:1,s:9, name:"Omar Cooper",         pos:"WR",team:"NYJ",roster:5,  adp:10.1},
-  {pick:10,r:1,s:10,name:"KC Concepcion",       pos:"WR",team:"CLE",roster:10, adp:7.7},
-  {pick:11,r:1,s:11,name:"Chris Brazzell",      pos:"WR",team:"CAR",roster:8,  adp:14.0},
-  {pick:12,r:1,s:12,name:"Jonah Coleman",       pos:"RB",team:"DEN",roster:10, adp:13.0},
-  {pick:13,r:2,s:1, name:"Eli Stowers",         pos:"TE",team:"PHI",roster:9,  adp:11.0},
-  {pick:14,r:2,s:2, name:"Denzel Boston",       pos:"WR",team:"CLE",roster:9,  adp:12.0},
-  {pick:15,r:2,s:3, name:"Mike Washington",     pos:"RB",team:"LV", roster:2,  adp:18.0},
-  {pick:16,r:2,s:4, name:"Nicholas Singleton",  pos:"RB",team:"TEN",roster:12, adp:15.0},
-  {pick:17,r:2,s:5, name:"Antonio Williams",    pos:"WR",team:"WAS",roster:4,  adp:24.0},
-  {pick:18,r:2,s:6, name:"Ted Hurst",           pos:"WR",team:"TB", roster:11, adp:22.0},
-  {pick:19,r:2,s:7, name:"Elijah Sarratt",      pos:"WR",team:"BAL",roster:4,  adp:27.0},
-  {pick:20,r:2,s:8, name:"Chris Bell",          pos:"WR",team:"MIA",roster:7,  adp:34.0},
-  {pick:21,r:2,s:9, name:"Malachi Fields",      pos:"WR",team:"NYG",roster:5,  adp:16.0},
-  {pick:22,r:2,s:10,name:"Max Klare",           pos:"TE",team:"LAR",roster:4,  adp:28.0},
-  {pick:23,r:2,s:11,name:"De'Zhaun Stribling",  pos:"WR",team:"SF", roster:1,  adp:25.0},
-  {pick:24,r:2,s:12,name:"Ja'Kobi Lane",        pos:"WR",team:"BAL",roster:6,  adp:31.0},
-  {pick:25,r:3,s:1, name:"Cade Klubnik",        pos:"QB",team:"NYJ",roster:6,  adp:null},
-  {pick:26,r:3,s:2, name:"Germie Bernard",      pos:"WR",team:"PIT",roster:10, adp:17.0},
-  {pick:27,r:3,s:3, name:"Kaytron Allen",       pos:"RB",team:"WAS",roster:2,  adp:19.0},
-  {pick:28,r:3,s:4, name:"Emmett Johnson",      pos:"RB",team:"KC", roster:12, adp:23.0},
-  {pick:29,r:3,s:5, name:"Adam Randall",        pos:"RB",team:"BAL",roster:4,  adp:null},
-  {pick:30,r:3,s:6, name:"Zachariah Branch",    pos:"WR",team:"ATL",roster:11, adp:20.5},
-  {pick:31,r:3,s:7, name:"Skyler Bell",         pos:"WR",team:"BUF",roster:8,  adp:null},
-  {pick:32,r:3,s:8, name:"Jack Endries",        pos:"TE",team:"CIN",roster:7,  adp:null},
-  {pick:33,r:3,s:9, name:"Kevin Coleman",       pos:"WR",team:"MIA",roster:5,  adp:null},
-  {pick:34,r:3,s:10,name:"Oscar Delp",          pos:"TE",team:"NO", roster:1,  adp:29.0},
-  {pick:35,r:3,s:11,name:"Carson Beck",         pos:"QB",team:"ARI",roster:1,  adp:33.0},
-  {pick:36,r:3,s:12,name:"Brenen Thompson",     pos:"WR",team:"LAC",roster:8,  adp:null},
-  {pick:37,r:4,s:1, name:"Drew Allar",          pos:"QB",team:"PIT",roster:9,  adp:26.0},
-  {pick:38,r:4,s:2, name:"Eli Heidenreich",     pos:"RB",team:"PIT",roster:10, adp:null},
-  {pick:39,r:4,s:3, name:"Kaelon Black",        pos:"RB",team:"SF", roster:2,  adp:null},
-  {pick:40,r:4,s:4, name:"Michael Trigg",       pos:"TE",team:"DAL",roster:12, adp:null},
-  {pick:41,r:4,s:5, name:"Justin Joly",         pos:"TE",team:"DEN",roster:4,  adp:null},
-  {pick:42,r:4,s:6, name:"Roman Hemby",         pos:"RB",team:"LV", roster:11, adp:null},
-  {pick:43,r:4,s:7, name:"Demond Claiborne",    pos:"RB",team:"MIN",roster:8,  adp:30.0},
-  {pick:44,r:4,s:8, name:"J'Mari Taylor",       pos:"RB",team:"JAX",roster:7,  adp:null},
-  {pick:45,r:4,s:9, name:"Bryce Lance",         pos:"WR",team:"NO", roster:5,  adp:null},
-  {pick:46,r:4,s:10,name:"Eli Raridon",         pos:"TE",team:"NE", roster:1,  adp:25.5},
-  {pick:47,r:4,s:11,name:"Jam Miller",          pos:"RB",team:"NE", roster:12, adp:null},
-  {pick:48,r:4,s:12,name:"Caleb Douglas",       pos:"WR",team:"MIA",roster:8,  adp:32.0},
+const PICKS=[
+  {pick:1,r:1,s:1,name:"Jeremiyah Love",pos:"RB",team:"ARI",roster:6,adp:1.0},
+  {pick:2,r:1,s:2,name:"Fernando Mendoza",pos:"QB",team:"LV",roster:10,adp:3.1},
+  {pick:3,r:1,s:3,name:"Carnell Tate",pos:"WR",team:"TEN",roster:2,adp:2.7},
+  {pick:4,r:1,s:4,name:"Jordyn Tyson",pos:"WR",team:"NO",roster:12,adp:4.0},
+  {pick:5,r:1,s:5,name:"Makai Lemon",pos:"WR",team:"PHI",roster:6,adp:5.1},
+  {pick:6,r:1,s:6,name:"Jadarian Price",pos:"RB",team:"SEA",roster:11,adp:5.5},
+  {pick:7,r:1,s:7,name:"Kenyon Sadiq",pos:"TE",team:"NYJ",roster:8,adp:7.7},
+  {pick:8,r:1,s:8,name:"Ty Simpson",pos:"QB",team:"LAR",roster:9,adp:10.2},
+  {pick:9,r:1,s:9,name:"Omar Cooper",pos:"WR",team:"NYJ",roster:5,adp:10.1},
+  {pick:10,r:1,s:10,name:"KC Concepcion",pos:"WR",team:"CLE",roster:10,adp:7.7},
+  {pick:11,r:1,s:11,name:"Chris Brazzell",pos:"WR",team:"CAR",roster:8,adp:14.0},
+  {pick:12,r:1,s:12,name:"Jonah Coleman",pos:"RB",team:"DEN",roster:10,adp:13.0},
+  {pick:13,r:2,s:1,name:"Eli Stowers",pos:"TE",team:"PHI",roster:9,adp:11.0},
+  {pick:14,r:2,s:2,name:"Denzel Boston",pos:"WR",team:"CLE",roster:9,adp:12.0},
+  {pick:15,r:2,s:3,name:"Mike Washington",pos:"RB",team:"LV",roster:2,adp:18.0},
+  {pick:16,r:2,s:4,name:"Nicholas Singleton",pos:"RB",team:"TEN",roster:12,adp:15.0},
+  {pick:17,r:2,s:5,name:"Antonio Williams",pos:"WR",team:"WAS",roster:4,adp:24.0},
+  {pick:18,r:2,s:6,name:"Ted Hurst",pos:"WR",team:"TB",roster:11,adp:22.0},
+  {pick:19,r:2,s:7,name:"Elijah Sarratt",pos:"WR",team:"BAL",roster:4,adp:27.0},
+  {pick:20,r:2,s:8,name:"Chris Bell",pos:"WR",team:"MIA",roster:7,adp:34.0},
+  {pick:21,r:2,s:9,name:"Malachi Fields",pos:"WR",team:"NYG",roster:5,adp:16.0},
+  {pick:22,r:2,s:10,name:"Max Klare",pos:"TE",team:"LAR",roster:4,adp:28.0},
+  {pick:23,r:2,s:11,name:"De'Zhaun Stribling",pos:"WR",team:"SF",roster:1,adp:25.0},
+  {pick:24,r:2,s:12,name:"Ja'Kobi Lane",pos:"WR",team:"BAL",roster:6,adp:31.0},
+  {pick:25,r:3,s:1,name:"Cade Klubnik",pos:"QB",team:"NYJ",roster:6,adp:null},
+  {pick:26,r:3,s:2,name:"Germie Bernard",pos:"WR",team:"PIT",roster:10,adp:17.0},
+  {pick:27,r:3,s:3,name:"Kaytron Allen",pos:"RB",team:"WAS",roster:2,adp:19.0},
+  {pick:28,r:3,s:4,name:"Emmett Johnson",pos:"RB",team:"KC",roster:12,adp:23.0},
+  {pick:29,r:3,s:5,name:"Adam Randall",pos:"RB",team:"BAL",roster:4,adp:null},
+  {pick:30,r:3,s:6,name:"Zachariah Branch",pos:"WR",team:"ATL",roster:11,adp:20.5},
+  {pick:31,r:3,s:7,name:"Skyler Bell",pos:"WR",team:"BUF",roster:8,adp:null},
+  {pick:32,r:3,s:8,name:"Jack Endries",pos:"TE",team:"CIN",roster:7,adp:null},
+  {pick:33,r:3,s:9,name:"Kevin Coleman",pos:"WR",team:"MIA",roster:5,adp:null},
+  {pick:34,r:3,s:10,name:"Oscar Delp",pos:"TE",team:"NO",roster:1,adp:29.0},
+  {pick:35,r:3,s:11,name:"Carson Beck",pos:"QB",team:"ARI",roster:1,adp:33.0},
+  {pick:36,r:3,s:12,name:"Brenen Thompson",pos:"WR",team:"LAC",roster:8,adp:null},
+  {pick:37,r:4,s:1,name:"Drew Allar",pos:"QB",team:"PIT",roster:9,adp:26.0},
+  {pick:38,r:4,s:2,name:"Eli Heidenreich",pos:"RB",team:"PIT",roster:10,adp:null},
+  {pick:39,r:4,s:3,name:"Kaelon Black",pos:"RB",team:"SF",roster:2,adp:null},
+  {pick:40,r:4,s:4,name:"Michael Trigg",pos:"TE",team:"DAL",roster:12,adp:null},
+  {pick:41,r:4,s:5,name:"Justin Joly",pos:"TE",team:"DEN",roster:4,adp:null},
+  {pick:42,r:4,s:6,name:"Roman Hemby",pos:"RB",team:"LV",roster:11,adp:null},
+  {pick:43,r:4,s:7,name:"Demond Claiborne",pos:"RB",team:"MIN",roster:8,adp:30.0},
+  {pick:44,r:4,s:8,name:"J'Mari Taylor",pos:"RB",team:"JAX",roster:7,adp:null},
+  {pick:45,r:4,s:9,name:"Bryce Lance",pos:"WR",team:"NO",roster:5,adp:null},
+  {pick:46,r:4,s:10,name:"Eli Raridon",pos:"TE",team:"NE",roster:1,adp:25.5},
+  {pick:47,r:4,s:11,name:"Jam Miller",pos:"RB",team:"NE",roster:12,adp:null},
+  {pick:48,r:4,s:12,name:"Caleb Douglas",pos:"WR",team:"MIA",roster:8,adp:32.0},
 ];
 
-PICKS.forEach(p => {
-  p.diff  = p.adp !== null ? Math.round((p.pick - p.adp) * 10) / 10 : null;
-  p.owner = OWNERS[p.roster]?.name || 'Unknown';
-  p.ownerTeam = OWNERS[p.roster]?.team || '';
+PICKS.forEach(p=>{
+  p.diff=p.adp!==null?Math.round((p.pick-p.adp)*10)/10:null;
+  p.owner=ROSTER_DATA[p.roster]?.owner||'?';
 });
 
-const POS_COL = { QB:'#5b8af0', RB:'#3ecf8e', WR:'#f5a623', TE:'#c084fc' };
+const THRESH={QB:3,RB:5,WR:6,TE:2};
 
-function ratingInfo(d) {
-  if (d === null)  return { text:'No ADP',     cls:'badge-noadp' };
-  if (d >= 6)      return { text:'Great value',cls:'badge-great' };
-  if (d >= 2)      return { text:'Value',      cls:'badge-value' };
-  if (d >= -1.5)   return { text:'Fair',       cls:'badge-fair'  };
-  if (d >= -5)     return { text:'Reach',      cls:'badge-reach' };
-  return                  { text:'Big reach',  cls:'badge-bigreach' };
+function ri(d){
+  if(d===null)return{text:'No ADP',cls:'b-noadp'};
+  if(d>=6)return{text:'Great value',cls:'b-great'};
+  if(d>=2)return{text:'Value',cls:'b-value'};
+  if(d>=-1.5)return{text:'Fair',cls:'b-fair'};
+  if(d>=-5)return{text:'Reach',cls:'b-reach'};
+  return{text:'Big reach',cls:'b-bigreach'};
 }
-function dStr(d) { if (d === null) return '—'; return (d > 0 ? '+' : '') + d.toFixed(1); }
-function dCls(d) { if (d === null) return 'diff-neu'; return d >= 2 ? 'diff-pos' : d <= -2 ? 'diff-neg' : 'diff-neu'; }
-
-function buildSummary() {
-  const w = PICKS.filter(p => p.diff !== null);
-  const avg = w.reduce((s, p) => s + p.diff, 0) / w.length;
-  const reaches = w.filter(p => p.diff <= -5).length;
-  const values  = w.filter(p => p.diff >= 6).length;
-  const cards = [
-    { l:'Total picks',      v: 48,    c:'' },
-    { l:'With ADP data',    v: w.length, c:'' },
-    { l:'League avg diff',  v: (avg >= 0 ? '+' : '') + avg.toFixed(1), c: avg >= 0 ? 'green' : 'red' },
-    { l:'Big reaches',      v: reaches, c:'red' },
-    { l:'Great value picks',v: values,  c:'green' },
-  ];
-  document.getElementById('summary-cards').innerHTML = cards.map(c =>
-    `<div class="card"><div class="card-label">${c.l}</div><div class="card-value ${c.c}">${c.v}</div></div>`
-  ).join('');
+function ds(d){if(d===null)return'—';return(d>0?'+':'')+d.toFixed(1);}
+function dc(d){if(d===null)return'dz';return d>=2?'dp':d<=-2?'dn':'dz';}
+function gi(avg){
+  if(avg===null)return{g:'?',cls:'b-B'};
+  if(avg>=5)return{g:'A+',cls:'b-Ap'};
+  if(avg>=2)return{g:'A',cls:'b-A'};
+  if(avg>=0)return{g:'B',cls:'b-B'};
+  if(avg>=-3)return{g:'C',cls:'b-C'};
+  return{g:'D',cls:'b-D'};
 }
 
-function pickRow(p, short = false) {
-  const { text, cls } = ratingInfo(p.diff);
-  return `<tr>
-    <td class="pick-num">${p.r}.${String(p.s).padStart(2,'0')}</td>
-    <td class="player-name">${p.name}</td>
-    <td><span class="badge badge-${p.pos}">${p.pos}</span></td>
-    <td style="color:var(--muted);font-size:12px;">${p.team}</td>
-    <td class="adp-val">${p.adp !== null ? p.adp.toFixed(1) : '—'}</td>
-    <td class="${dCls(p.diff)}">${dStr(p.diff)}</td>
-    ${short ? '' : `<td><span class="badge ${cls}">${text}</span></td>`}
-    <td class="owner-name">${p.owner}</td>
+function buildSummary(){
+  const w=PICKS.filter(p=>p.diff!==null);
+  const avg=w.reduce((s,p)=>s+p.diff,0)/w.length;
+  const reaches=w.filter(p=>p.diff<=-5).length;
+  const values=w.filter(p=>p.diff>=6).length;
+  document.getElementById('summary-cards').innerHTML=[
+    {l:'Total picks',v:48,c:''},
+    {l:'With ADP data',v:w.length,c:''},
+    {l:'League avg diff',v:(avg>=0?'+':'')+avg.toFixed(1),c:avg>=0?'green':'red'},
+    {l:'Big reaches',v:reaches,c:'red'},
+    {l:'Great value picks',v:values,c:'green'},
+    {l:'No picks (Nick)',v:1,c:'amber'},
+  ].map(c=>`<div class="card"><div class="card-label">${c.l}</div><div class="card-value ${c.c}">${c.v}</div></div>`).join('');
+}
+
+function pickRow(p,short=false){
+  const{text,cls}=ri(p.diff);
+  return`<tr>
+    <td class="pn">${p.r}.${String(p.s).padStart(2,'0')}</td>
+    <td class="pw">${p.name}</td>
+    <td><span class="badge b${p.pos}">${p.pos}</span></td>
+    <td style="color:var(--muted);font-size:12px">${p.team}</td>
+    <td class="av">${p.adp!==null?p.adp.toFixed(1):'—'}</td>
+    <td class="${dc(p.diff)}">${ds(p.diff)}</td>
+    ${short?'':`<td><span class="badge ${cls}">${text}</span></td>`}
+    <td class="on">${p.owner}</td>
   </tr>`;
 }
 
-function filterPicks() {
-  const owner = document.getElementById('f-owner').value;
-  const pos   = document.getElementById('f-pos').value;
-  const rnd   = document.getElementById('f-rnd').value;
-  const srt   = document.getElementById('f-sort').value;
-  let rows = PICKS.filter(p =>
-    (owner === '' || p.owner === owner) &&
-    (pos   === '' || p.pos   === pos)   &&
-    (rnd   === '' || p.r     === +rnd)
-  );
-  if (srt === 'value') rows = [...rows].sort((a,b) => (b.diff??-999) - (a.diff??-999));
-  else if (srt === 'reach') rows = [...rows].sort((a,b) => (a.diff??999) - (b.diff??999));
-  else rows = [...rows].sort((a,b) => a.pick - b.pick);
-  document.getElementById('picks-body').innerHTML = rows.map(p => pickRow(p)).join('');
+function filterPicks(){
+  const owner=document.getElementById('f-owner').value;
+  const pos=document.getElementById('f-pos').value;
+  const rnd=document.getElementById('f-rnd').value;
+  const srt=document.getElementById('f-sort').value;
+  let rows=PICKS.filter(p=>(owner===''||p.owner===owner)&&(pos===''||p.pos===pos)&&(rnd===''||p.r===+rnd));
+  if(srt==='value')rows=[...rows].sort((a,b)=>(b.diff??-999)-(a.diff??-999));
+  else if(srt==='reach')rows=[...rows].sort((a,b)=>(a.diff??999)-(b.diff??999));
+  else rows=[...rows].sort((a,b)=>a.pick-b.pick);
+  document.getElementById('picks-body').innerHTML=rows.map(p=>pickRow(p)).join('');
 }
 
-function buildOwnerFilter() {
-  const names = [...new Set(PICKS.map(p => p.owner))].sort();
-  const sel = document.getElementById('f-owner');
-  names.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); });
+function buildOwnerFilter(){
+  const names=[...new Set(PICKS.map(p=>p.owner))].sort();
+  const sel=document.getElementById('f-owner');
+  names.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o);});
 }
 
-function gradeInfo(avg) {
-  if (avg === null) return { g:'?',  cls:'badge-grade-B' };
-  if (avg >= 5)     return { g:'A+', cls:'badge-grade-Ap' };
-  if (avg >= 2)     return { g:'A',  cls:'badge-grade-A'  };
-  if (avg >= 0)     return { g:'B',  cls:'badge-grade-B'  };
-  if (avg >= -3)    return { g:'C',  cls:'badge-grade-C'  };
-  return                   { g:'D',  cls:'badge-grade-D'  };
+function rosterAvgDiff(rid){
+  const picks=PICKS.filter(p=>p.roster===rid&&p.diff!==null);
+  if(!picks.length)return null;
+  return Math.round(picks.reduce((s,p)=>s+p.diff,0)/picks.length*10)/10;
 }
 
-function buildRosters() {
-  const rm = {};
-  PICKS.forEach(p => { if (!rm[p.roster]) rm[p.roster] = []; rm[p.roster].push(p); });
-  const rows = Object.entries(rm).map(([rid, pp]) => {
-    const w = pp.filter(p => p.diff !== null);
-    const avg = w.length ? w.reduce((s,p) => s+p.diff, 0) / w.length : null;
-    return { rid: +rid, avg, picks: pp };
-  }).sort((a,b) => (b.avg??-99) - (a.avg??-99));
+function buildRosterCards(){
+  const srt=document.getElementById('f-roster-sort').value;
+  let rids=Object.keys(ROSTER_DATA).map(Number);
+  if(srt==='grade')rids.sort((a,b)=>(rosterAvgDiff(b)??-99)-(rosterAvgDiff(a)??-99));
+  else rids.sort((a,b)=>ROSTER_DATA[a].owner.localeCompare(ROSTER_DATA[b].owner));
 
-  document.getElementById('rosters-body').innerHTML = rows.map(({ rid, avg, picks }) => {
-    const { g, cls } = gradeInfo(avg);
-    const o = OWNERS[rid];
-    const avgStr = avg !== null ? (avg >= 0 ? '+' : '') + avg.toFixed(1) : '—';
-    const notable = picks
-      .filter(p => p.diff !== null && Math.abs(p.diff) >= 3)
-      .sort((a,b) => b.diff - a.diff)
-      .map(p => `<span class="notable-name">${p.name}</span> <span class="${dCls(p.diff)}">(${dStr(p.diff)})</span>`)
-      .join(' &nbsp;·&nbsp; ');
-    return `<tr>
-      <td class="player-name">${o?.name || 'Roster ' + rid}</td>
-      <td class="owner-name">${o?.team || ''}</td>
-      <td class="${dCls(avg)}" style="font-family:'DM Mono',monospace;font-size:12px;">${avgStr}</td>
-      <td><span class="badge ${cls}">${g}</span></td>
-      <td class="notable">${notable || '<span style="color:var(--muted)">No notable swings</span>'}</td>
+  const grid=document.getElementById('roster-grid');
+  grid.innerHTML=rids.map(rid=>{
+    const rd=ROSTER_DATA[rid];
+    const avg=rosterAvgDiff(rid);
+    const{g,cls}=gi(avg);
+    const picks=PICKS.filter(p=>p.roster===rid);
+    const gradeColor=avg===null?'var(--muted)':avg>=2?'var(--green)':avg<=-2?'var(--red)':'var(--amber)';
+
+    // position bars
+    const posBars=['QB','RB','WR','TE'].map(pos=>{
+      const ex=(rd.existing[pos]||[]).length;
+      const rk=picks.filter(p=>p.pos===pos).length;
+      const total=ex+rk;
+      const thresh=THRESH[pos];
+      const isThin=total<thresh;
+      const exBar=`<div class="rc-bar-seg" style="width:${ex*12}px;background:${POS_COL[pos]};opacity:0.7" title="${ex} existing"></div>`;
+      const rkBar=rk>0?`<div class="rc-bar-seg" style="width:${rk*12}px;background:${POS_COL[pos]}" title="${rk} rookies added"></div>`:'';
+      const thinTag=isThin?`<span class="need-tag" style="background:var(--red-bg);color:var(--red)">thin</span>`:'';
+      return`<div class="rc-pos-row">
+        <span class="rc-pos-label">${pos}</span>
+        <div class="rc-bar-wrap">${exBar}${rkBar}</div>
+        <span class="rc-count">${ex}+${rk}=${total}${thinTag}</span>
+      </div>`;
+    }).join('');
+
+    // rookie picks
+    const rookieItems=picks.length?picks.map(p=>{
+      const dStr=p.diff!==null?(p.diff>0?'+':'')+p.diff.toFixed(1):'N/A';
+      const dColor=p.diff===null?'var(--muted)':p.diff>=2?'var(--green)':p.diff<=-2?'var(--red)':'var(--muted)';
+      return`<div class="rc-rookie-item"><span><span class="badge b${p.pos}" style="font-size:9px;padding:1px 5px">${p.pos}</span> ${p.name}</span><span class="rc-rookie-diff" style="color:${dColor};font-family:'DM Mono',monospace;font-size:11px">${dStr}</span></div>`;
+    }).join(''):'<div style="font-size:12px;color:var(--red)">⚠️ No picks made</div>';
+
+    const avgStr=avg!==null?(avg>=0?'+':'')+avg.toFixed(1):'—';
+
+    return`<div class="roster-card">
+      <div class="rc-header">
+        <div><div class="rc-name">${rd.owner}</div><div class="rc-team">${rd.team}</div></div>
+        <div style="text-align:right">
+          <div class="rc-grade badge ${cls}" style="font-size:14px">${g}</div>
+          <div style="font-size:11px;color:${gradeColor};font-family:'DM Mono',monospace;margin-top:3px">${avgStr} avg</div>
+        </div>
+      </div>
+      ${posBars}
+      <div class="rc-rookies">
+        <div class="rc-rookie-label">2026 rookies added</div>
+        ${rookieItems}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function buildNeeds(){
+  const rows=Object.keys(ROSTER_DATA).map(Number).sort((a,b)=>{
+    // sort by number of unfilled needs desc
+    const rd=ROSTER_DATA[a];
+    const picks=PICKS.filter(p=>p.roster===a);
+    let needs=0;
+    ['QB','RB','WR','TE'].forEach(pos=>{
+      const total=(rd.existing[pos]||[]).length+picks.filter(p=>p.pos===pos).length;
+      if(total<THRESH[pos])needs++;
+    });
+    const rd2=ROSTER_DATA[b];
+    const picks2=PICKS.filter(p=>p.roster===b);
+    let needs2=0;
+    ['QB','RB','WR','TE'].forEach(pos=>{
+      const total=(rd2.existing[pos]||[]).length+picks2.filter(p=>p.pos===pos).length;
+      if(total<THRESH[pos])needs2++;
+    });
+    return needs2-needs;
+  });
+
+  document.getElementById('needs-body').innerHTML=rows.map(rid=>{
+    const rd=ROSTER_DATA[rid];
+    const picks=PICKS.filter(p=>p.roster===rid);
+    const cells=['QB','RB','WR','TE'].map(pos=>{
+      const ex=(rd.existing[pos]||[]).length;
+      const rk=picks.filter(p=>p.pos===pos).length;
+      const before=ex;
+      const after=ex+rk;
+      const thresh=THRESH[pos];
+      const wasThin=before<thresh;
+      const isThin=after<thresh;
+      const color=isThin?'var(--red)':wasThin?'var(--green)':'var(--text)';
+      const tag=isThin?'⚠️':wasThin&&!isThin?'✓':'';
+      return`<td style="color:${color};font-size:12px;font-family:'DM Mono',monospace">${before}→${after} ${tag}</td>`;
+    }).join('');
+
+    const filled=['QB','RB','WR','TE'].filter(pos=>{
+      const ex=(rd.existing[pos]||[]).length;
+      const after=ex+picks.filter(p=>p.pos===pos).length;
+      return ex<THRESH[pos]&&after>=THRESH[pos];
+    });
+    const stillThin=['QB','RB','WR','TE'].filter(pos=>{
+      const after=(rd.existing[pos]||[]).length+picks.filter(p=>p.pos===pos).length;
+      return after<THRESH[pos];
+    });
+
+    return`<tr>
+      <td class="pw">${rd.owner}</td>
+      <td class="on">${rd.team}</td>
+      ${cells}
+      <td style="font-size:12px;color:var(--green)">${filled.length?filled.join(', '):'—'}</td>
+      <td style="font-size:12px;color:var(--red)">${stillThin.length?stillThin.join(', '):'—'}</td>
     </tr>`;
   }).join('');
 }
 
-function buildHighlights() {
-  const w = PICKS.filter(p => p.diff !== null);
-  document.getElementById('reaches-body').innerHTML = [...w].sort((a,b) => a.diff-b.diff).filter(p => p.diff < -1.5).map(p => pickRow(p, true)).join('');
-  document.getElementById('values-body').innerHTML  = [...w].sort((a,b) => b.diff-a.diff).filter(p => p.diff > 1.5).map(p => pickRow(p, true)).join('');
+function buildHighlights(){
+  const w=PICKS.filter(p=>p.diff!==null);
+  document.getElementById('reaches-body').innerHTML=[...w].sort((a,b)=>a.diff-b.diff).filter(p=>p.diff<-1.5).map(p=>pickRow(p,true)).join('');
+  document.getElementById('values-body').innerHTML=[...w].sort((a,b)=>b.diff-a.diff).filter(p=>p.diff>1.5).map(p=>pickRow(p,true)).join('');
 }
 
-function buildPositions() {
-  ['QB','RB','WR','TE'].forEach(pos => {
-    const pp = PICKS.filter(p => p.pos === pos);
-    const w  = pp.filter(p => p.diff !== null);
-    const avg = w.length ? w.reduce((s,p) => s+p.diff, 0) / w.length : null;
-    const rounds = [1,2,3,4].map(r => pp.filter(p => p.r === r).length);
-    const avgStr = avg !== null ? (avg >= 0 ? '+' : '') + avg.toFixed(1) : '—';
-    document.getElementById('pos-body').innerHTML += `<tr>
-      <td><span class="badge badge-${pos}">${pos}</span></td>
+function buildPositions(){
+  ['QB','RB','WR','TE'].forEach(pos=>{
+    const pp=PICKS.filter(p=>p.pos===pos);
+    const w=pp.filter(p=>p.diff!==null);
+    const avg=w.length?w.reduce((s,p)=>s+p.diff,0)/w.length:null;
+    const rounds=[1,2,3,4].map(r=>pp.filter(p=>p.r===r).length);
+    const avgStr=avg!==null?(avg>=0?'+':'')+avg.toFixed(1):'—';
+    document.getElementById('pos-body').innerHTML+=`<tr>
+      <td><span class="badge b${pos}">${pos}</span></td>
       <td>${pp.length}</td>
-      <td class="${avg !== null ? dCls(avg) : 'diff-neu'}" style="font-family:'DM Mono',monospace;font-size:12px;">${avgStr}</td>
-      ${rounds.map(n => `<td style="color:var(--muted);font-size:12px;">${n || '—'}</td>`).join('')}
+      <td class="${avg!==null?dc(avg):'dz'}">${avgStr}</td>
+      ${rounds.map(n=>`<td style="color:var(--muted);font-size:12px">${n||'—'}</td>`).join('')}
     </tr>`;
   });
-
-  new Chart(document.getElementById('posChart'), {
-    type: 'bar',
-    data: {
-      labels: ['Round 1','Round 2','Round 3','Round 4'],
-      datasets: [
-        { label:'QB', data:[2,0,2,1], backgroundColor:'#5b8af088' },
-        { label:'RB', data:[3,2,3,6], backgroundColor:'#3ecf8e88' },
-        { label:'WR', data:[6,8,5,2], backgroundColor:'#f5a62388' },
-        { label:'TE', data:[1,2,2,3], backgroundColor:'#c084fc88' },
-      ]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { labels: { color:'#7a8099', font:{size:12}, boxWidth:12 } } },
-      scales: {
-        x: { stacked:true, ticks:{ color:'#7a8099' }, grid:{ color:'rgba(255,255,255,0.05)' } },
-        y: { stacked:true, ticks:{ color:'#7a8099', stepSize:2 }, grid:{ color:'rgba(255,255,255,0.05)' } }
-      }
-    }
+  new Chart(document.getElementById('posChart'),{
+    type:'bar',
+    data:{labels:['R1','R2','R3','R4'],datasets:[
+      {label:'QB',data:[2,0,2,1],backgroundColor:'#5b8af088'},
+      {label:'RB',data:[3,2,3,6],backgroundColor:'#3ecf8e88'},
+      {label:'WR',data:[6,8,5,2],backgroundColor:'#f5a62388'},
+      {label:'TE',data:[1,2,2,3],backgroundColor:'#c084fc88'},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#7a8099',font:{size:12},boxWidth:12}}},scales:{x:{stacked:true,ticks:{color:'#7a8099'},grid:{color:'rgba(255,255,255,0.05)'}},y:{stacked:true,ticks:{color:'#7a8099',stepSize:2},grid:{color:'rgba(255,255,255,0.05)'}}}}
   });
 }
 
-function buildChart() {
-  const w = PICKS.filter(p => p.adp !== null);
-  const datasets = ['QB','RB','WR','TE'].map(pos => ({
-    label: pos,
-    data: w.filter(p => p.pos === pos).map(p => ({ x:p.pick, y:p.adp, n:p.name, owner:p.owner, diff:p.diff })),
-    backgroundColor: POS_COL[pos] + 'CC',
-    pointRadius: 7, pointHoverRadius: 10,
+function buildChart(){
+  const w=PICKS.filter(p=>p.adp!==null);
+  const datasets=['QB','RB','WR','TE'].map(pos=>({
+    label:pos,
+    data:w.filter(p=>p.pos===pos).map(p=>({x:p.pick,y:p.adp,n:p.name,owner:p.owner,diff:p.diff})),
+    backgroundColor:POS_COL[pos]+'CC',pointRadius:7,pointHoverRadius:10,
   }));
-  const mx = Math.max(...w.map(p => Math.max(p.pick, p.adp))) + 3;
-  datasets.push({ label:'Fair value', data:[{x:0,y:0},{x:mx,y:mx}], type:'line', borderColor:'rgba(255,255,255,0.12)', borderDash:[5,5], borderWidth:1.5, pointRadius:0, fill:false });
-
-  new Chart(document.getElementById('mainChart'), {
-    type: 'scatter', data: { datasets },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        tooltip: { callbacks: { label: ctx => {
-          if (ctx.dataset.label === 'Fair value') return null;
-          const d = ctx.raw;
-          return [`${d.n} (${d.owner})`, `Pick ${d.x}  ·  ADP ${d.y.toFixed(1)}  ·  ${dStr(d.diff)}`];
-        }}}
-      },
-      scales: {
-        x: { title:{ display:true, text:'Pick number', color:'#7a8099', font:{size:12} }, min:0, ticks:{ color:'#7a8099' }, grid:{ color:'rgba(255,255,255,0.05)' } },
-        y: { title:{ display:true, text:'SF ADP',      color:'#7a8099', font:{size:12} }, min:0, ticks:{ color:'#7a8099' }, grid:{ color:'rgba(255,255,255,0.05)' } }
+  const mx=Math.max(...w.map(p=>Math.max(p.pick,p.adp)))+3;
+  datasets.push({label:'Fair value',data:[{x:0,y:0},{x:mx,y:mx}],type:'line',borderColor:'rgba(255,255,255,0.12)',borderDash:[5,5],borderWidth:1.5,pointRadius:0,fill:false});
+  new Chart(document.getElementById('mainChart'),{
+    type:'scatter',data:{datasets},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{
+        if(ctx.dataset.label==='Fair value')return null;
+        const d=ctx.raw;
+        return[`${d.n} (${d.owner})`,`Pick ${d.x}  ·  ADP ${d.y.toFixed(1)}  ·  ${ds(d.diff)}`];
+      }}}},
+      scales:{
+        x:{title:{display:true,text:'Pick number',color:'#7a8099',font:{size:12}},min:0,ticks:{color:'#7a8099'},grid:{color:'rgba(255,255,255,0.05)'}},
+        y:{title:{display:true,text:'SF ADP',color:'#7a8099',font:{size:12}},min:0,ticks:{color:'#7a8099'},grid:{color:'rgba(255,255,255,0.05)'}}
       }
     }
   });
-
-  document.getElementById('chart-legend').innerHTML = ['QB','RB','WR','TE'].map(pos =>
-    `<span class="legend-item"><span class="legend-dot" style="background:${POS_COL[pos]};"></span>${pos}</span>`
+  document.getElementById('chart-legend').innerHTML=['QB','RB','WR','TE'].map(pos=>
+    `<span class="legend-item"><span class="legend-dot" style="background:${POS_COL[pos]}"></span>${pos}</span>`
   ).join('');
 }
 
-function showTab(id, btn) {
-  document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-  document.getElementById('tab-' + id).classList.add('active');
+function showTab(id,btn){
+  document.querySelectorAll('.tab-pane').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
   btn.classList.add('active');
 }
 
-buildSummary();
-buildOwnerFilter();
-filterPicks();
-buildRosters();
-buildHighlights();
-buildPositions();
-buildChart();
+buildSummary();buildOwnerFilter();filterPicks();buildRosterCards();buildNeeds();buildHighlights();buildPositions();buildChart();
 </script>
 </body>
 </html>
