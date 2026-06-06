@@ -21,7 +21,22 @@
   --wr:#f5a623;--wr-bg:rgba(245,166,35,0.12);
   --te:#c084fc;--te-bg:rgba(192,132,252,0.12);
   --radius:8px;--radius-lg:12px;--radius-xl:16px;
+  --shadow:0 1px 3px rgba(0,0,0,0.3);
 }
+:root.light{
+  --bg:#f4f5f9;--bg2:#ffffff;--bg3:#eef0f6;--bg4:#e6e9f2;
+  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.14);
+  --text:#1a1d2e;--muted:#6b7280;--muted2:#4b5563;
+  --accent:#3b6fe0;--green:#1a9e6a;--green-bg:rgba(26,158,106,0.1);
+  --amber:#c97f08;--amber-bg:rgba(201,127,8,0.1);
+  --red:#d43f44;--red-bg:rgba(212,63,68,0.1);--blue-bg:rgba(59,111,224,0.1);
+  --qb:#3b6fe0;--qb-bg:rgba(59,111,224,0.12);
+  --rb:#1a9e6a;--rb-bg:rgba(26,158,106,0.12);
+  --wr:#c97f08;--wr-bg:rgba(201,127,8,0.12);
+  --te:#9333ea;--te-bg:rgba(147,51,234,0.12);
+  --shadow:0 1px 3px rgba(0,0,0,0.12);
+}
+*:not(canvas):not(img):not(.rc-bar-fill):not(.rc-bar-rookie):not(.pos-bar-fill){transition:background-color .2s,border-color .2s,color .15s;}
 
 /* ── RESET & BASE ── */
 body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6}
@@ -29,6 +44,8 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 /* ── TOP NAV (page switcher) ── */
 .top-nav{background:var(--bg2);border-bottom:2px solid var(--border2);padding:0 2rem;display:flex;align-items:center;gap:0;position:sticky;top:0;z-index:50}
 .top-nav-brand{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.12em;color:var(--accent);text-transform:uppercase;padding:.9rem 0;margin-right:2rem;white-space:nowrap;flex-shrink:0}
+.theme-toggle{margin-left:auto;background:var(--bg3);border:1px solid var(--border2);color:var(--muted);font-size:14px;width:32px;height:32px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.theme-toggle:hover{color:var(--text);border-color:var(--accent)}
 .page-tab{background:none;border:none;border-bottom:3px solid transparent;padding:.85rem 1.2rem;font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap;transition:all .15s;margin-bottom:-2px;letter-spacing:0.01em}
 .page-tab:hover{color:var(--text)}
 .page-tab.active{color:#fff;border-bottom-color:var(--accent)}
@@ -110,6 +127,14 @@ tbody tr:hover{background:rgba(255,255,255,0.025)}
 .rc-strength{font-size:11px;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px solid var(--border)}
 .ra-credit{font-size:10px;color:var(--muted);margin-top:6px}
 .ra-credit a{color:var(--accent);text-decoration:none}
+
+/* ── PLAYER AVATARS ── */
+.player-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:top center;background:var(--bg3);border:1px solid var(--border);flex-shrink:0;display:inline-block;vertical-align:middle}
+.player-avatar-sm{width:22px;height:22px;border-radius:50%;object-fit:cover;object-position:top center;background:var(--bg3);border:1px solid var(--border);flex-shrink:0;display:inline-block;vertical-align:middle}
+.player-avatar-lg{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top center;background:var(--bg3);border:2px solid var(--border2);flex-shrink:0}
+.avatar-cell{display:flex;align-items:center;gap:8px}
+.modal-avatar-wrap{display:flex;align-items:center;gap:12px;margin-bottom:1.25rem}
+.modal-avatar-lg{width:60px;height:60px;border-radius:12px;object-fit:cover;object-position:top center;background:var(--bg3);border:2px solid var(--border2);flex-shrink:0}
 
 /* ── IN-SEASON PAGE ── */
 .season-status-bar{background:var(--bg3);border-bottom:1px solid var(--border);padding:.6rem 2rem}
@@ -235,6 +260,7 @@ footer a{color:var(--accent);text-decoration:none}
   <span class="top-nav-brand">UKFL · Dynasty</span>
   <button class="page-tab active" onclick="switchPage('draft',this)">📋 2026 Draft</button>
   <button class="page-tab" onclick="switchPage('season',this)">🏈 In-Season Hub</button>
+  <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode">🌙</button>
 </nav>
 
 <!-- ══════════════════════════════════════════════════════════════════
@@ -434,8 +460,13 @@ footer a{color:var(--accent);text-decoration:none}
 <div class="modal-overlay" id="player-modal" onclick="if(event.target===this)closeModal()">
   <div class="modal">
     <button class="modal-close" onclick="closeModal()">✕</button>
-    <div class="modal-player-name" id="modal-name">—</div>
-    <div class="modal-meta" id="modal-meta">—</div>
+    <div class="modal-avatar-wrap">
+      <img id="modal-avatar" class="modal-avatar-lg" src="" onerror="this.style.display='none'" loading="lazy">
+      <div>
+        <div class="modal-player-name" id="modal-name">—</div>
+        <div class="modal-meta" id="modal-meta">—</div>
+      </div>
+    </div>
     <div class="modal-values" id="modal-values"></div>
     <div class="modal-links" id="modal-links"></div>
   </div>
@@ -457,6 +488,22 @@ function switchPage(id, btn) {
     initSeason();
   }
 }
+
+// ── THEME TOGGLE ──────────────────────────────────────────────────
+function toggleTheme(){
+  const isLight=document.documentElement.classList.toggle('light');
+  document.getElementById('theme-toggle').textContent=isLight?'🌙':'☀️';
+  localStorage.setItem('ukfl-theme',isLight?'light':'dark');
+}
+(function(){
+  if(localStorage.getItem('ukfl-theme')==='light'){
+    document.documentElement.classList.add('light');
+    // set icon after DOM ready
+    document.addEventListener('DOMContentLoaded',()=>{
+      const t=document.getElementById('theme-toggle');if(t)t.textContent='🌙';
+    });
+  }
+})();
 
 // ══════════════════════════════════════════════════════════════════════
 // DRAFT PAGE LOGIC
@@ -581,10 +628,14 @@ function buildSummary(){
   ].map(c=>`<div class="card"><div class="card-label">${c.l}</div><div class="card-value ${c.c}">${c.v}</div></div>`).join('');
 }
 
+function sleeperImg(sid){return`https://sleepercdn.com/content/nfl/players/${sid}.jpg`;}
+function avatarImg(sid,cls='player-avatar'){return`<img src="${sleeperImg(sid)}" class="${cls}" onerror="this.style.display='none'" loading="lazy">`;}
+
 function pickRow(p,short=false){
   const{text,cls}=ri(p.diff);const raVal=RA[p.sid]?.sf;const raStr=raVal?fmtVal(raVal):'—';
   const raColor=raVal?raVal>3000?'var(--green)':raVal>1500?'var(--amber)':'var(--muted)':'var(--muted)';
-  return`<tr><td class="pn">${p.r}.${String(p.s).padStart(2,'0')}</td><td class="pw">${p.name}</td>
+  return`<tr><td class="pn">${p.r}.${String(p.s).padStart(2,'0')}</td>
+    <td><div class="avatar-cell">${avatarImg(p.sid)}<span class="pw" style="cursor:pointer" onclick="openModal('${p.sid}')">${p.name}</span></div></td>
     <td><span class="badge b${p.pos}">${p.pos}</span></td><td style="color:var(--muted);font-size:12px">${p.team}</td>
     <td class="av">${p.adp!==null?p.adp.toFixed(1):'—'}</td><td class="${dc(p.diff)}">${ds(p.diff)}</td>
     <td style="color:${raColor};font-family:'DM Mono',monospace;font-size:12px">${raStr}</td>
@@ -631,7 +682,7 @@ function buildRosterCards(){
     const rookieItems=picks.length?picks.map(p=>{
       const val=RA[p.sid]?.sf;const dStr=p.diff!==null?(p.diff>0?'+':'')+p.diff.toFixed(1):'—';
       const dColor=p.diff===null?'var(--muted)':p.diff>=2?'var(--green)':p.diff<=-2?'var(--red)':'var(--muted)';
-      return`<div class="rc-rookie-item"><span><span class="badge b${p.pos}" style="font-size:9px;padding:1px 5px">${p.pos}</span> ${p.name}</span>
+      return`<div class="rc-rookie-item"><span style="display:flex;align-items:center;gap:6px">${avatarImg(p.sid,'player-avatar-sm')}<span><span class="badge b${p.pos}" style="font-size:9px;padding:1px 5px">${p.pos}</span> ${p.name}</span></span>
         <span style="display:flex;gap:8px;align-items:center">${val?`<span style="color:var(--muted);font-family:'DM Mono',monospace;font-size:11px">${fmtVal(val)}</span>`:''}
         <span style="color:${dColor};font-family:'DM Mono',monospace;font-size:11px">${dStr}</span></span></div>`;
     }).join(''):`<div style="font-size:12px;color:var(--red)">⚠️ No picks made</div>`;
@@ -894,7 +945,7 @@ function renderPowerRankings(){
 
     const playerRows=top5.map(p=>{
       const name=`${p.pd.first_name} ${p.pd.last_name}`;const pos=p.pd.position||'?';
-      return`<div class="pl-row"><span><span class="pl-pos badge ${posClass(pos)}">${pos}</span>
+      return`<div class="pl-row"><span style="display:flex;align-items:center;gap:6px">${avatarImg(p.sid,'player-avatar-sm')}<span class="pl-pos badge ${posClass(pos)}">${pos}</span>
         <span class="pl-name" onclick="openModal('${p.sid}')">${name}</span></span>
         <span class="pl-val">${fmtV(p.val)}</span></div>`;
     }).join('');
@@ -959,7 +1010,7 @@ function renderRosterTable(){
   }
   document.getElementById('s-roster-tbody').innerHTML=rows.map(row=>{
     const pos=row.pd.position||'?';const name=`${row.pd.first_name} ${row.pd.last_name}`;
-    return`<tr><td style="cursor:pointer;font-weight:500" onclick="openModal('${row.sid}')">${name}</td>
+    return`<tr><td style="cursor:pointer" onclick="openModal('${row.sid}')"><div class="avatar-cell">${avatarImg(row.sid)}<span style="font-weight:500">${name}</span></div></td>
       <td><span class="badge ${posClass(pos)}">${pos}</span></td>
       <td style="color:var(--muted);font-size:12px">${row.pd.team||'FA'}</td>
       <td style="color:var(--muted);font-size:12px">${row.owner}</td>
@@ -972,11 +1023,19 @@ function renderRosterTable(){
 function sortRosterBy(col){S.rosterSort=col;renderRosterTable();}
 
 function openModal(sid){
-  const pd=S.players[sid];if(!pd)return;
-  const name=`${pd.first_name} ${pd.last_name}`;
+  // Try in-season player data first, fall back to draft picks
+  const pd=S.players[sid];
+  const draftPick=PICKS.find(p=>p.sid===sid);
+  const name=pd?`${pd.first_name} ${pd.last_name}`:draftPick?.name||'Unknown Player';
+  const pos=pd?.position||draftPick?.pos||'?';
+  const team=pd?.team||draftPick?.team||'—';
   document.getElementById('modal-name').textContent=name;
-  document.getElementById('modal-meta').textContent=`${pd.position||'?'} · ${pd.team||'FA'}`;
-  const ra=S.RA2[sid]||0;const fc=S.FC[sid]||0;const blend=blendVal(sid);
+  document.getElementById('modal-meta').textContent=`${pos} · ${team}`;
+  const avatarEl=document.getElementById('modal-avatar');
+  avatarEl.style.display='block';
+  avatarEl.src=sleeperImg(sid);
+  const ra=S.RA2[sid]||RA[sid]?.sf||0;
+  const fc=S.FC[sid]||0;const blend=blendVal(sid)||ra;
   document.getElementById('modal-values').innerHTML=`
     <div class="mv-card"><div class="mv-source" style="color:var(--accent)">RosterAudit</div><div class="mv-val">${ra?fmtV(ra):'—'}</div><div class="mv-sub">SF value</div></div>
     <div class="mv-card"><div class="mv-source" style="color:var(--green)">FantasyCalc</div><div class="mv-val">${fc?fmtV(fc):'—'}</div><div class="mv-sub">SF value</div></div>
