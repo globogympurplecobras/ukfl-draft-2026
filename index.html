@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>2026 SF Rookie Draft Analyser</title>
+<title>UKFL Dynasty Hub</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#0f1117;--bg2:#181c27;--bg3:#1f2435;
+  --bg:#0f1117;--bg2:#181c27;--bg3:#1f2435;--bg4:#242840;
   --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
-  --text:#e8eaf0;--muted:#7a8099;
+  --text:#e8eaf0;--muted:#7a8099;--muted2:#9aa0b8;
   --accent:#5b8af0;--green:#3ecf8e;--green-bg:rgba(62,207,142,0.1);
   --amber:#f5a623;--amber-bg:rgba(245,166,35,0.1);
   --red:#f06065;--red-bg:rgba(240,96,101,0.1);--blue-bg:rgba(91,138,240,0.1);
@@ -20,38 +20,57 @@
   --rb:#3ecf8e;--rb-bg:rgba(62,207,142,0.12);
   --wr:#f5a623;--wr-bg:rgba(245,166,35,0.12);
   --te:#c084fc;--te-bg:rgba(192,132,252,0.12);
-  --radius:8px;--radius-lg:12px;
+  --radius:8px;--radius-lg:12px;--radius-xl:16px;
 }
-body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
-header{border-bottom:1px solid var(--border);padding:2rem 2rem 1.5rem;max-width:1200px;margin:0 auto}
-.header-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.12em;color:var(--accent);text-transform:uppercase;margin-bottom:0.4rem}
-header h1{font-size:clamp(1.4rem,4vw,2rem);font-weight:600;letter-spacing:-0.02em;color:#fff;margin-bottom:0.35rem}
-header p{color:var(--muted);font-size:13px;margin-top:4px}
-header p strong{color:var(--text);font-weight:500}
+
+/* ── RESET & BASE ── */
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6}
+
+/* ── TOP NAV (page switcher) ── */
+.top-nav{background:var(--bg2);border-bottom:2px solid var(--border2);padding:0 2rem;display:flex;align-items:center;gap:0;position:sticky;top:0;z-index:50}
+.top-nav-brand{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.12em;color:var(--accent);text-transform:uppercase;padding:.9rem 0;margin-right:2rem;white-space:nowrap;flex-shrink:0}
+.page-tab{background:none;border:none;border-bottom:3px solid transparent;padding:.85rem 1.2rem;font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap;transition:all .15s;margin-bottom:-2px;letter-spacing:0.01em}
+.page-tab:hover{color:var(--text)}
+.page-tab.active{color:#fff;border-bottom-color:var(--accent)}
+.page-section{display:none}.page-section.active{display:block}
+
+/* ── SHARED ELEMENTS ── */
+.section-header{padding:1.5rem 2rem 1rem;max-width:1280px;margin:0 auto}
+.section-eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.14em;color:var(--accent);text-transform:uppercase;margin-bottom:.35rem}
+.section-title{font-size:clamp(1.3rem,3vw,1.8rem);font-weight:600;letter-spacing:-0.025em;color:#fff}
+.section-desc{color:var(--muted);font-size:13px;margin-top:4px}
+.section-desc strong{color:var(--text);font-weight:500}
+.section-desc a{color:var(--accent);text-decoration:none}
+
+/* ── DRAFT PAGE ── */
+.draft-main{max-width:1280px;margin:0 auto;padding:0 2rem 4rem}
 .loading-bar{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:1.5rem;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:10px}
 .loading-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
-main{max-width:1200px;margin:0 auto;padding:1.5rem 2rem 4rem}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:1.75rem}
 .card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:.9rem 1rem}
 .card-label{font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.06em}
 .card-value{font-size:1.5rem;font-weight:600;color:#fff;font-family:'DM Mono',monospace}
 .card-value.green{color:var(--green)}.card-value.red{color:var(--red)}.card-value.amber{color:var(--amber)}
+
+/* inner tabs (draft page) */
 .tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:1.25rem;overflow-x:auto}
 .tab-btn{background:none;border:none;border-bottom:2px solid transparent;padding:.6rem 1.1rem;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap;transition:color .15s,border-color .15s;margin-bottom:-1px}
 .tab-btn:hover{color:var(--text)}.tab-btn.active{color:#fff;border-bottom-color:var(--accent);font-weight:500}
 .tab-pane{display:none}.tab-pane.active{display:block}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem;align-items:center}
 select{background:var(--bg2);border:1px solid var(--border2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:12px;padding:5px 10px;border-radius:var(--radius);cursor:pointer;outline:none}
 select:hover{border-color:rgba(255,255,255,0.25)}
 .tbl-wrap{overflow-x:auto;border-radius:var(--radius-lg);border:1px solid var(--border)}
 table{width:100%;border-collapse:collapse}
 thead{background:var(--bg3)}
 th{padding:8px 12px;font-size:10px;font-weight:500;color:var(--muted);text-align:left;letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap;border-bottom:1px solid var(--border)}
-td{padding:9px 12px;font-size:13px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:9px 12px;font-size:13px;border-bottom:1px solid var(--border);white-space:nowrap;vertical-align:middle}
 tbody tr:last-child td{border-bottom:none}
 tbody tr:hover{background:rgba(255,255,255,0.025)}
-.badge{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;letter-spacing:0.04em;text-transform:uppercase}
+
+.badge{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;letter-spacing:0.04em;text-transform:uppercase;font-family:'DM Mono',monospace}
 .bQB{background:var(--qb-bg);color:var(--qb)}.bRB{background:var(--rb-bg);color:var(--rb)}
 .bWR{background:var(--wr-bg);color:var(--wr)}.bTE{background:var(--te-bg);color:var(--te)}
 .b-great{background:var(--green-bg);color:var(--green)}.b-value{background:var(--green-bg);color:var(--green)}
@@ -91,92 +110,359 @@ tbody tr:hover{background:rgba(255,255,255,0.025)}
 .rc-strength{font-size:11px;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px solid var(--border)}
 .ra-credit{font-size:10px;color:var(--muted);margin-top:6px}
 .ra-credit a{color:var(--accent);text-decoration:none}
-footer{text-align:center;padding:2rem;font-size:11px;color:var(--muted);border-top:1px solid var(--border);max-width:1200px;margin:0 auto}
-@media(max-width:600px){main,header{padding-left:1rem;padding-right:1rem}.roster-grid{grid-template-columns:1fr}}
+
+/* ── IN-SEASON PAGE ── */
+.season-status-bar{background:var(--bg3);border-bottom:1px solid var(--border);padding:.6rem 2rem}
+.season-status-inner{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap}
+.status-pill{font-size:11px;font-family:'DM Mono',monospace;padding:3px 10px;border-radius:20px;background:var(--amber-bg);color:var(--amber);border:1px solid rgba(245,166,35,0.2)}
+.status-pill.live{background:var(--green-bg);color:var(--green);border-color:rgba(62,207,142,0.2)}
+.status-pill.err{background:var(--red-bg);color:var(--red);border-color:rgba(240,96,101,0.2)}
+.vb-sources{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.vb-source{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.vb-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.vb-dot.ra{background:var(--accent)}.vb-dot.fc{background:var(--green)}.vb-dot.blend{background:var(--amber)}
+.vb-st{font-family:'DM Mono',monospace;font-size:10px}
+.vb-div{width:1px;height:14px;background:var(--border2)}
+.blend-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto}
+.blend-grp{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted2)}
+.blend-grp input[type=range]{width:65px;accent-color:var(--accent);cursor:pointer}
+.blend-pct{font-family:'DM Mono',monospace;font-size:11px;color:var(--text);min-width:28px}
+
+/* season inner tabs */
+.season-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:1.25rem;overflow-x:auto}
+.stab-btn{background:none;border:none;border-bottom:2px solid transparent;padding:.6rem 1.1rem;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap;transition:color .15s,border-color .15s;margin-bottom:-1px}
+.stab-btn:hover{color:var(--text)}.stab-btn.active{color:#fff;border-bottom-color:var(--accent);font-weight:500}
+.stab-pane{display:none}.stab-pane.active{display:block}
+
+.season-main{max-width:1280px;margin:0 auto;padding:1.25rem 2rem 4rem}
+
+/* stat cards */
+.stat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:1.5rem}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:.9rem 1rem}
+.sc-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px}
+.sc-value{font-size:1.4rem;font-weight:600;font-family:'DM Mono',monospace;color:#fff}
+.sc-value.green{color:var(--green)}.sc-value.amber{color:var(--amber)}
+
+/* skeleton */
+.skeleton{background:linear-gradient(90deg,var(--bg3) 25%,var(--bg4) 50%,var(--bg3) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:4px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* vs toggle */
+.vs-toggle{display:flex;gap:4px}
+.vs-btn{background:var(--bg3);border:1px solid var(--border);color:var(--muted);font-size:11px;font-family:'DM Mono',monospace;padding:4px 10px;border-radius:20px;cursor:pointer;transition:all .15s}
+.vs-btn:hover{color:var(--text)}.vs-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* power rankings */
+.pr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(370px,1fr));gap:10px}
+.pr-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-xl);padding:1.1rem 1.2rem;cursor:pointer;transition:border-color .2s,transform .15s}
+.pr-card:hover{border-color:var(--border2);transform:translateY(-1px)}
+.pr-card.expanded{border-color:var(--accent);background:var(--bg3)}
+.pr-header{display:flex;align-items:center;gap:12px;margin-bottom:.9rem}
+.pr-rank{font-family:'DM Mono',monospace;font-size:1.4rem;font-weight:500;color:var(--muted);min-width:2.5rem}
+.pr-rank.top3{color:#fff}
+.pr-team{flex:1;min-width:0}
+.pr-owner{font-weight:600;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-teamname{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.pr-score{text-align:right;flex-shrink:0}
+.pr-score-val{font-family:'DM Mono',monospace;font-size:1.1rem;font-weight:500;color:#fff}
+.pr-score-label{font-size:10px;color:var(--muted);margin-top:2px}
+.pos-bars{display:flex;flex-direction:column;gap:5px}
+.pos-bar-row{display:grid;grid-template-columns:26px 1fr 90px;gap:6px;align-items:center}
+.pos-bar-label{font-size:10px;font-family:'DM Mono',monospace;font-weight:500}
+.pos-bar-label.QB{color:var(--qb)}.pos-bar-label.RB{color:var(--rb)}.pos-bar-label.WR{color:var(--wr)}.pos-bar-label.TE{color:var(--te)}
+.pos-bar-track{height:8px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden;position:relative}
+.pos-bar-fill{height:100%;border-radius:3px;position:absolute;left:0;top:0;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.pos-bar-vals{font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);text-align:right;white-space:nowrap}
+.pr-detail{display:none;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border)}
+.pr-card.expanded .pr-detail{display:block}
+.pr-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:.75rem}
+.pr-detail-stat{background:var(--bg4);border-radius:var(--radius);padding:.6rem .75rem}
+.pds-label{font-size:10px;color:var(--muted);margin-bottom:2px;text-transform:uppercase;letter-spacing:0.06em}
+.pds-val{font-family:'DM Mono',monospace;font-size:13px;color:#fff}
+.pl-header{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:5px}
+.pl-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--border);font-size:11px}
+.pl-row:last-child{border:none}
+.pl-name{color:var(--text);cursor:pointer;text-decoration:underline dotted}
+.pl-pos{font-family:'DM Mono',monospace;font-size:10px;margin-right:4px}
+.pl-val{font-family:'DM Mono',monospace;color:var(--muted)}
+
+/* grade badges */
+.grade{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:5px;font-family:'DM Mono',monospace}
+.grade-Ap{background:var(--green-bg);color:var(--green)}.grade-A{background:var(--green-bg);color:var(--green)}
+.grade-B{background:var(--blue-bg);color:var(--accent)}.grade-C{background:var(--amber-bg);color:var(--amber)}
+.grade-D{background:var(--red-bg);color:var(--red)}
+
+/* player modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:200;display:none;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-xl);padding:1.5rem;max-width:500px;width:100%;position:relative;max-height:90vh;overflow-y:auto}
+.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer;line-height:1}
+.modal-close:hover{color:#fff}
+.modal-player-name{font-size:1.15rem;font-weight:600;color:#fff;margin-bottom:3px}
+.modal-meta{font-size:12px;color:var(--muted);margin-bottom:1.25rem}
+.modal-values{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1.25rem}
+.mv-card{background:var(--bg3);border-radius:var(--radius);padding:.7rem .9rem;text-align:center}
+.mv-source{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px}
+.mv-val{font-family:'DM Mono',monospace;font-size:1.1rem;font-weight:500;color:#fff}
+.mv-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.modal-links{display:flex;gap:8px;flex-wrap:wrap}
+.modal-link{font-size:11px;padding:5px 12px;border-radius:var(--radius);border:1px solid var(--border2);color:var(--muted);text-decoration:none;transition:all .15s}
+.modal-link:hover{color:#fff;border-color:var(--accent)}
+
+/* coming soon */
+.coming-soon{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4rem 2rem;text-align:center;gap:.75rem}
+.cs-icon{font-size:2.5rem;opacity:.35}
+.cs-title{font-size:1rem;font-weight:600;color:var(--muted)}
+.cs-desc{font-size:12px;color:var(--muted);max-width:360px;line-height:1.7}
+
+/* footer */
+footer{text-align:center;padding:1.5rem 2rem;font-size:11px;color:var(--muted);border-top:1px solid var(--border)}
+footer a{color:var(--accent);text-decoration:none}
+
+@media(max-width:640px){
+  .top-nav{padding:0 1rem}
+  .top-nav-brand{display:none}
+  .draft-main,.season-main,.section-header,.season-status-bar{padding-left:1rem;padding-right:1rem}
+  .roster-grid,.pr-grid{grid-template-columns:1fr}
+  .modal-values{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body>
-<header>
-  <div class="header-eyebrow">12-team · Superflex · Half PPR · +0.5 rushing first downs</div>
-  <h1>2026 Rookie Draft Analyser</h1>
-  <p><strong>Diff = pick# minus SF ADP.</strong> Positive = value (player fell past ADP). Negative = reach. Roster values &amp; needs powered by live <a href="https://rosteraudit.com" target="_blank" style="color:var(--accent);text-decoration:none">RosterAudit</a> dynasty trade values.</p>
-</header>
-<main>
-  <div class="loading-bar" id="loading-bar"><div class="loading-dot"></div><span id="loading-msg">Loading live dynasty values from RosterAudit…</span></div>
-  <div id="app" style="display:none">
-    <div class="cards" id="summary-cards"></div>
-    <div class="tabs">
-      <button class="tab-btn active" onclick="showTab('picks',this)">All picks</button>
-      <button class="tab-btn" onclick="showTab('rosters',this)">Roster analysis</button>
-      <button class="tab-btn" onclick="showTab('needs',this)">Needs &amp; fills</button>
-      <button class="tab-btn" onclick="showTab('highlights',this)">Reaches &amp; values</button>
-      <button class="tab-btn" onclick="showTab('positions',this)">Positions</button>
-      <button class="tab-btn" onclick="showTab('chart',this)">Chart</button>
-    </div>
 
-    <div id="tab-picks" class="tab-pane active">
-      <div class="filters">
-        <select id="f-owner" onchange="filterPicks()"><option value="">All owners</option></select>
-        <select id="f-pos" onchange="filterPicks()"><option value="">All positions</option><option>QB</option><option>RB</option><option>WR</option><option>TE</option></select>
-        <select id="f-rnd" onchange="filterPicks()"><option value="">All rounds</option><option value="1">Round 1</option><option value="2">Round 2</option><option value="3">Round 3</option><option value="4">Round 4</option></select>
-        <select id="f-sort" onchange="filterPicks()"><option value="pick">Sort: Pick #</option><option value="value">Sort: Best value first</option><option value="reach">Sort: Biggest reach first</option></select>
+<!-- ══ TOP NAVIGATION ══════════════════════════════════════════════ -->
+<nav class="top-nav">
+  <span class="top-nav-brand">UKFL · Dynasty</span>
+  <button class="page-tab active" onclick="switchPage('draft',this)">📋 2026 Draft</button>
+  <button class="page-tab" onclick="switchPage('season',this)">🏈 In-Season Hub</button>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     PAGE 1 — DRAFT ANALYSER
+     ══════════════════════════════════════════════════════════════════ -->
+<div id="page-draft" class="page-section active">
+  <div class="section-header">
+    <div class="section-eyebrow">12-team · Superflex · Half PPR · +0.5 rushing first downs</div>
+    <h1 class="section-title">2026 Rookie Draft Analyser</h1>
+    <p class="section-desc"><strong>Diff = pick# minus SF ADP.</strong> Positive = value (player fell past ADP). Negative = reach. Roster values &amp; needs powered by live <a href="https://rosteraudit.com" target="_blank">RosterAudit</a> dynasty trade values.</p>
+  </div>
+  <div class="draft-main">
+    <div class="loading-bar" id="loading-bar"><div class="loading-dot"></div><span id="loading-msg">Loading live dynasty values from RosterAudit…</span></div>
+    <div id="app" style="display:none">
+      <div class="cards" id="summary-cards"></div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showDraftTab('picks',this)">All picks</button>
+        <button class="tab-btn" onclick="showDraftTab('rosters',this)">Roster analysis</button>
+        <button class="tab-btn" onclick="showDraftTab('needs',this)">Needs &amp; fills</button>
+        <button class="tab-btn" onclick="showDraftTab('highlights',this)">Reaches &amp; values</button>
+        <button class="tab-btn" onclick="showDraftTab('positions',this)">Positions</button>
+        <button class="tab-btn" onclick="showDraftTab('chart',this)">Chart</button>
       </div>
-      <div class="tbl-wrap"><table>
-        <thead><tr><th>Pick</th><th>Player</th><th>Pos</th><th>NFL</th><th>SF ADP</th><th>ADP diff</th><th>RA value</th><th>Rating</th><th>Owner</th></tr></thead>
-        <tbody id="picks-body"></tbody>
-      </table></div>
-    </div>
-
-    <div id="tab-rosters" class="tab-pane">
-      <div class="filters"><select id="f-roster-sort" onchange="buildRosterCards()"><option value="strength">Sort: Roster strength</option><option value="grade">Sort: Draft grade</option><option value="name">Sort: Owner name</option></select></div>
-      <div class="roster-grid" id="roster-grid"></div>
-      <p class="ra-credit" style="margin-top:12px">Roster values powered by <a href="https://rosteraudit.com" target="_blank">RosterAudit</a> — derived from real dynasty trades on Sleeper.</p>
-    </div>
-
-    <div id="tab-needs" class="tab-pane">
-      <div class="tbl-wrap"><table>
-        <thead><tr><th>Owner</th><th>Team</th><th>Roster strength</th><th>QB depth</th><th>RB depth</th><th>WR depth</th><th>TE depth</th><th>Needs addressed</th><th>Still thin</th></tr></thead>
-        <tbody id="needs-body"></tbody>
-      </table></div>
-      <p style="font-size:11px;color:var(--muted);margin-top:10px">Position depth shows RA value score for that position group (existing → after rookies). A position is considered "thin" if its value score is in the bottom third of the league for that position.</p>
-      <p class="ra-credit" style="margin-top:6px">Values from <a href="https://rosteraudit.com" target="_blank">RosterAudit</a>.</p>
-    </div>
-
-    <div id="tab-highlights" class="tab-pane">
-      <p class="section-label">Biggest reaches — taken before ADP (negative diff)</p>
-      <div class="tbl-wrap" style="margin-bottom:1.5rem"><table>
-        <thead><tr><th>Pick</th><th>Player</th><th>Pos</th><th>NFL</th><th>SF ADP</th><th>Diff</th><th>RA value</th><th>Owner</th></tr></thead>
-        <tbody id="reaches-body"></tbody>
-      </table></div>
-      <p class="section-label">Best value picks — fell past ADP (positive diff)</p>
-      <div class="tbl-wrap"><table>
-        <thead><tr><th>Pick</th><th>Player</th><th>Pos</th><th>NFL</th><th>SF ADP</th><th>Diff</th><th>RA value</th><th>Owner</th></tr></thead>
-        <tbody id="values-body"></tbody>
-      </table></div>
-    </div>
-
-    <div id="tab-positions" class="tab-pane">
-      <div class="tbl-wrap" style="margin-bottom:1.5rem"><table>
-        <thead><tr><th>Position</th><th>Count</th><th>Avg ADP diff*</th><th>Total RA value added</th><th>R1</th><th>R2</th><th>R3</th><th>R4</th></tr></thead>
-        <tbody id="pos-body"></tbody>
-      </table></div>
-      <p style="font-size:11px;color:var(--muted);margin-bottom:1rem">*Avg diff uses only picks with known ADP.</p>
-      <div style="position:relative;width:100%;height:220px"><canvas id="posChart" role="img" aria-label="Stacked bar chart of picks per position per round"></canvas></div>
-    </div>
-
-    <div id="tab-chart" class="tab-pane">
-      <div class="chart-legend" id="chart-legend"></div>
-      <div class="chart-wrap"><canvas id="mainChart" role="img" aria-label="Scatter chart of pick number vs SF ADP"></canvas></div>
-      <p class="chart-note">Points <em>above</em> the diagonal = value (fell past ADP). Points <em>below</em> = reach. Bubble size = RosterAudit dynasty value.</p>
+      <div id="tab-picks" class="tab-pane active">
+        <div class="filters">
+          <select id="f-owner" onchange="filterPicks()"><option value="">All owners</option></select>
+          <select id="f-pos" onchange="filterPicks()"><option value="">All positions</option><option>QB</option><option>RB</option><option>WR</option><option>TE</option></select>
+          <select id="f-rnd" onchange="filterPicks()"><option value="">All rounds</option><option value="1">Round 1</option><option value="2">Round 2</option><option value="3">Round 3</option><option value="4">Round 4</option></select>
+          <select id="f-sort" onchange="filterPicks()"><option value="pick">Sort: Pick #</option><option value="value">Sort: Best value first</option><option value="reach">Sort: Biggest reach first</option></select>
+        </div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Pick</th><th>Player</th><th>Pos</th><th>NFL</th><th>SF ADP</th><th>ADP diff</th><th>RA value</th><th>Rating</th><th>Owner</th></tr></thead>
+          <tbody id="picks-body"></tbody>
+        </table></div>
+      </div>
+      <div id="tab-rosters" class="tab-pane">
+        <div class="filters"><select id="f-roster-sort" onchange="buildRosterCards()"><option value="strength">Sort: Roster strength</option><option value="grade">Sort: Draft grade</option><option value="name">Sort: Owner name</option></select></div>
+        <div class="roster-grid" id="roster-grid"></div>
+        <p class="ra-credit" style="margin-top:12px">Roster values powered by <a href="https://rosteraudit.com" target="_blank">RosterAudit</a> — derived from real dynasty trades on Sleeper.</p>
+      </div>
+      <div id="tab-needs" class="tab-pane">
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Owner</th><th>Team</th><th>Roster strength</th><th>QB depth</th><th>RB depth</th><th>WR depth</th><th>TE depth</th><th>Needs addressed</th><th>Still thin</th></tr></thead>
+          <tbody id="needs-body"></tbody>
+        </table></div>
+        <p style="font-size:11px;color:var(--muted);margin-top:10px">Position depth shows RA value score for that position group (existing → after rookies). A position is considered "thin" if its value score is in the bottom third of the league for that position.</p>
+        <p class="ra-credit" style="margin-top:6px">Values from <a href="https://rosteraudit.com" target="_blank">RosterAudit</a>.</p>
+      </div>
+      <div id="tab-highlights" class="tab-pane">
+        <p class="section-label">Biggest reaches — taken before ADP (negative diff)</p>
+        <div class="tbl-wrap" style="margin-bottom:1.5rem"><table>
+          <thead><tr><th>Pick</th><th>Player</th><th>Pos</th><th>NFL</th><th>SF ADP</th><th>Diff</th><th>RA value</th><th>Owner</th></tr></thead>
+          <tbody id="reaches-body"></tbody>
+        </table></div>
+        <p class="section-label">Best value picks — fell past ADP (positive diff)</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Pick</th><th>Player</th><th>Pos</th><th>NFL</th><th>SF ADP</th><th>Diff</th><th>RA value</th><th>Owner</th></tr></thead>
+          <tbody id="values-body"></tbody>
+        </table></div>
+      </div>
+      <div id="tab-positions" class="tab-pane">
+        <div class="tbl-wrap" style="margin-bottom:1.5rem"><table>
+          <thead><tr><th>Position</th><th>Count</th><th>Avg ADP diff*</th><th>Total RA value added</th><th>R1</th><th>R2</th><th>R3</th><th>R4</th></tr></thead>
+          <tbody id="pos-body"></tbody>
+        </table></div>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:1rem">*Avg diff uses only picks with known ADP.</p>
+        <div style="position:relative;width:100%;height:220px"><canvas id="posChart"></canvas></div>
+      </div>
+      <div id="tab-chart" class="tab-pane">
+        <div class="chart-legend" id="chart-legend"></div>
+        <div class="chart-wrap"><canvas id="mainChart"></canvas></div>
+        <p class="chart-note">Points <em>above</em> the diagonal = value (fell past ADP). Points <em>below</em> = reach. Bubble size = RosterAudit dynasty value.</p>
+      </div>
     </div>
   </div>
-</main>
-<footer>2026 Rookie Draft · 12-team Superflex · ADP: Dynasty Data Lab &amp; CBS Sports, May 2026 · Values: <a href="https://rosteraudit.com" style="color:var(--accent);text-decoration:none">RosterAudit</a></footer>
+  <footer>2026 Rookie Draft · 12-team Superflex · ADP: Dynasty Data Lab &amp; CBS Sports, May 2026 · Values: <a href="https://rosteraudit.com">RosterAudit</a></footer>
+</div>
 
+<!-- ══════════════════════════════════════════════════════════════════
+     PAGE 2 — IN-SEASON HUB
+     ══════════════════════════════════════════════════════════════════ -->
+<div id="page-season" class="page-section">
+  <div class="season-status-bar">
+    <div class="season-status-inner">
+      <span class="status-pill" id="s-status">Loading…</span>
+      <div class="vb-sources">
+        <div class="vb-source"><span class="vb-dot ra"></span>RosterAudit <span class="vb-st" id="ra-st">—</span></div>
+        <div class="vb-div"></div>
+        <div class="vb-source"><span class="vb-dot fc"></span>FantasyCalc <span class="vb-st" id="fc-st">—</span></div>
+        <div class="vb-div"></div>
+        <div class="vb-source"><span class="vb-dot blend"></span>Blend</div>
+      </div>
+      <div class="blend-controls">
+        <div class="blend-grp">
+          <span style="color:var(--accent)">RA</span>
+          <input type="range" id="w-ra" min="0" max="100" value="50" oninput="updateWeights('ra')">
+          <span class="blend-pct" id="pct-ra">50%</span>
+        </div>
+        <div class="blend-grp">
+          <span style="color:var(--green)">FC</span>
+          <input type="range" id="w-fc" min="0" max="100" value="50" oninput="updateWeights('fc')">
+          <span class="blend-pct" id="pct-fc">50%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-header" style="padding-bottom:0">
+    <div class="section-eyebrow">Live · Sleeper API</div>
+    <h1 class="section-title" id="s-league-name">In-Season Hub</h1>
+    <p class="section-desc" id="s-league-sub" style="margin-bottom:.75rem">Connecting to Sleeper…</p>
+  </div>
+
+  <div class="season-main">
+    <div class="season-tabs">
+      <button class="stab-btn active" onclick="showSeasonTab('power',this)">Power Rankings</button>
+      <button class="stab-btn" onclick="showSeasonTab('srosters',this)">Rosters</button>
+      <button class="stab-btn" onclick="showSeasonTab('trade',this)">Trade Calculator</button>
+      <button class="stab-btn" onclick="showSeasonTab('tradedb',this)">Trade Database</button>
+      <button class="stab-btn" onclick="showSeasonTab('injuries',this)">Injury Tracker</button>
+      <button class="stab-btn" onclick="showSeasonTab('matchups',this)">Matchups</button>
+    </div>
+
+    <!-- Power Rankings -->
+    <div id="stab-power" class="stab-pane active">
+      <div class="stat-cards" id="pr-stat-cards">
+        <div class="stat-card"><div class="sc-label">Teams</div><div class="sc-value skeleton" style="height:1.8rem;width:3rem;margin-top:4px"></div></div>
+        <div class="stat-card"><div class="sc-label">Players tracked</div><div class="sc-value skeleton" style="height:1.8rem;width:4rem;margin-top:4px"></div></div>
+        <div class="stat-card"><div class="sc-label">Total league value</div><div class="sc-value skeleton" style="height:1.8rem;width:5rem;margin-top:4px"></div></div>
+        <div class="stat-card"><div class="sc-label">Value source</div><div class="sc-value skeleton" style="height:1.8rem;width:5rem;margin-top:4px"></div></div>
+      </div>
+      <div class="filters" style="margin-bottom:.75rem">
+        <span style="font-size:11px;color:var(--muted)">Sort by:</span>
+        <select id="pr-sort" onchange="renderPowerRankings()">
+          <option value="total">Total roster value</option>
+          <option value="QB">QB strength</option>
+          <option value="RB">RB strength</option>
+          <option value="WR">WR strength</option>
+          <option value="TE">TE strength</option>
+        </select>
+        <div class="vs-toggle" style="margin-left:4px">
+          <button class="vs-btn active" onclick="setValSrc('blend',this)">Blend</button>
+          <button class="vs-btn" onclick="setValSrc('ra',this)">RA</button>
+          <button class="vs-btn" onclick="setValSrc('fc',this)">FC</button>
+        </div>
+      </div>
+      <div class="pr-grid" id="pr-grid">
+        <div class="pr-card" style="pointer-events:none">
+          <div style="height:18px;width:55%;background:var(--bg3);border-radius:4px;margin-bottom:8px" class="skeleton"></div>
+          <div style="height:11px;width:75%;background:var(--bg3);border-radius:4px;margin-bottom:14px" class="skeleton"></div>
+          <div style="height:7px;background:var(--bg3);border-radius:4px;margin-bottom:6px" class="skeleton"></div>
+          <div style="height:7px;background:var(--bg3);border-radius:4px;margin-bottom:6px" class="skeleton"></div>
+          <div style="height:7px;background:var(--bg3);border-radius:4px" class="skeleton"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rosters -->
+    <div id="stab-srosters" class="stab-pane">
+      <div class="filters">
+        <select id="s-roster-owner" onchange="renderRosterTable()"><option value="">All owners</option></select>
+        <select id="s-roster-pos" onchange="renderRosterTable()">
+          <option value="">All positions</option><option>QB</option><option>RB</option><option>WR</option><option>TE</option>
+        </select>
+        <div class="vs-toggle" style="margin-left:auto">
+          <button class="vs-btn active" onclick="setValSrc('blend',this)">Blend</button>
+          <button class="vs-btn" onclick="setValSrc('ra',this)">RA</button>
+          <button class="vs-btn" onclick="setValSrc('fc',this)">FC</button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Player</th><th>Pos</th><th>NFL Team</th><th>Owner</th><th onclick="sortRosterBy('ra')" style="cursor:pointer">RA Value</th><th onclick="sortRosterBy('fc')" style="cursor:pointer">FC Value</th><th onclick="sortRosterBy('blend')" style="cursor:pointer">Blend</th></tr></thead>
+          <tbody id="s-roster-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Coming soon tabs -->
+    <div id="stab-trade" class="stab-pane">
+      <div class="coming-soon"><div class="cs-icon">⚖️</div><div class="cs-title">Trade Calculator</div><div class="cs-desc">Multi-source trade evaluator with RA, FC, and blended values — coming next. Build both sides of a trade and see each source's verdict side by side.</div></div>
+    </div>
+    <div id="stab-tradedb" class="stab-pane">
+      <div class="coming-soon"><div class="cs-icon">📋</div><div class="cs-title">Trade Database</div><div class="cs-desc">All league trades with live pick resolution — when a pick gets used, this updates to show the player selected. Coming soon.</div></div>
+    </div>
+    <div id="stab-injuries" class="stab-pane">
+      <div class="coming-soon"><div class="cs-icon">🏥</div><div class="cs-title">Injury Value Tracker</div><div class="cs-desc">Live roster scan showing value lost to IR/injury by team. Coming soon.</div></div>
+    </div>
+    <div id="stab-matchups" class="stab-pane">
+      <div class="coming-soon"><div class="cs-icon">🏈</div><div class="cs-title">Weekly Matchups</div><div class="cs-desc">Live week-by-week matchups, scores, and roster-value-based win probability. Coming soon.</div></div>
+    </div>
+  </div>
+  <footer>In-Season Hub · Values: <a href="https://rosteraudit.com" target="_blank">RosterAudit</a> &amp; <a href="https://fantasycalc.com" target="_blank">FantasyCalc</a> · Roster data: <a href="https://sleeper.com" target="_blank">Sleeper API</a></footer>
+</div>
+
+<!-- Player modal -->
+<div class="modal-overlay" id="player-modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-player-name" id="modal-name">—</div>
+    <div class="modal-meta" id="modal-meta">—</div>
+    <div class="modal-values" id="modal-values"></div>
+    <div class="modal-links" id="modal-links"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     JAVASCRIPT
+     ══════════════════════════════════════════════════════════════════ -->
 <script>
-const POS_COL={QB:'#5b8af0',RB:'#3ecf8e',WR:'#f5a623',TE:'#c084fc'};
+// ── PAGE SWITCHING ──────────────────────────────────────────────────
+let seasonLoaded = false;
+function switchPage(id, btn) {
+  document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.page-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'season' && !seasonLoaded) {
+    seasonLoaded = true;
+    initSeason();
+  }
+}
 
-// Sleeper IDs for all roster players
+// ══════════════════════════════════════════════════════════════════════
+// DRAFT PAGE LOGIC
+// ══════════════════════════════════════════════════════════════════════
+const POS_COL = {QB:'#5b8af0',RB:'#3ecf8e',WR:'#f5a623',TE:'#c084fc'};
+
 const ROSTER_IDS = {
   1:["11569","11576","11581","11583","11604","11620","11628","12471","12474","12493","12522","12527","12535","12536","12543","13272","13319","13417","13421","4984","7523","7543","8112","9221","9230","9488","9500","9508"],
   2:["10229","11199","11560","11610","11631","11643","1166","12490","12518","12526","12531","12547","13279","13305","13405","13414","1479","5096","5844","5967","6797","6945","7569","7596","7600","8155","9225","9484"],
@@ -192,9 +478,7 @@ const ROSTER_IDS = {
   12:["11557","11599","11600","12469","12483","12497","12530","12540","13281","13288","13337","13403","3163","3269","4037","4199","5848","6130","6904","7567","7594","8110","8137","8205","9493","9754"],
 };
 
-// Player position lookup by Sleeper ID
-const PLAYER_POS={"19":"QB","96":"QB","421":"QB","1166":"QB","1373":"QB","1426":"WR","1466":"TE","1479":"WR","2133":"WR","2216":"WR","2374":"WR","2449":"WR","3163":"QB","3198":"RB","3214":"TE","3257":"QB","3269":"WR","3271":"TE","3294":"QB","4018":"RB","4033":"TE","4034":"RB","4035":"RB","4037":"WR","4039":"WR","4046":"QB","4137":"RB","4199":"RB","4217":"TE","4866":"RB","4881":"QB","4892":"QB","4943":"QB","4950":"WR","4981":"WR","4983":"WR","4984":"QB","4988":"RB","5001":"TE","5012":"TE","5022":"TE","5045":"WR","5096":"WR","5844":"TE","5846":"WR","5848":"WR","5849":"QB","5850":"RB","5857":"TE","5859":"WR","5870":"QB","5872":"WR","5892":"RB","5927":"WR","5947":"WR","5967":"RB","6130":"RB","6149":"WR","6768":"QB","6770":"QB","6783":"WR","6786":"WR","6790":"RB","6794":"WR","6797":"QB","6801":"WR","6803":"WR","6804":"QB","6806":"RB","6813":"RB","6819":"WR","6865":"TE","6904":"QB","6945":"RB","7002":"TE","7021":"RB","7049":"WR","7090":"WR","7496":"WR","7523":"QB","7525":"WR","7526":"WR","7527":"QB","7528":"RB","7543":"RB","7547":"WR","7553":"TE","7564":"WR","7567":"RB","7569":"WR","7587":"WR","7588":"RB","7591":"QB","7594":"RB","7596":"WR","7600":"TE","7611":"RB","7670":"WR","8110":"TE","8111":"TE","8112":"WR","8117":"WR","8121":"WR","8126":"WR","8130":"TE","8131":"TE","8132":"RB","8134":"WR","8136":"RB","8137":"WR","8138":"RB","8142":"WR","8143":"RB","8144":"WR","8146":"WR","8147":"WR","8148":"WR","8150":"RB","8151":"RB","8154":"RB","8155":"RB","8167":"WR","8180":"WR","8183":"QB","8205":"RB","8228":"RB","8408":"RB","8676":"WR","8698":"TE","8800":"RB","9221":"RB","9224":"RB","9225":"RB","9226":"RB","9228":"QB","9229":"QB","9230":"QB","9480":"TE","9484":"TE","9486":"WR","9487":"WR","9488":"WR","9493":"WR","9494":"WR","9500":"WR","9502":"WR","9504":"WR","9506":"RB","9508":"RB","9509":"RB","9753":"RB","9754":"WR","9756":"WR","9758":"QB","9997":"WR","10213":"WR","10219":"RB","10222":"WR","10229":"WR","10232":"WR","10236":"TE","10444":"WR","10859":"TE","11199":"RB","11435":"RB","11557":"QB","11559":"QB","11560":"QB","11562":"QB","11563":"QB","11564":"QB","11565":"QB","11566":"QB","11569":"RB","11570":"RB","11575":"RB","11576":"RB","11581":"RB","11583":"RB","11584":"RB","11586":"RB","11589":"RB","11596":"TE","11597":"TE","11599":"TE","11600":"TE","11603":"TE","11604":"TE","11610":"WR","11618":"WR","11620":"WR","11624":"WR","11625":"WR","11626":"WR","11627":"WR","11628":"WR","11629":"WR","11631":"WR","11632":"WR","11635":"WR","11636":"WR","11637":"WR","11638":"WR","11643":"WR","11646":"WR","11647":"RB","11651":"RB","11655":"RB","11783":"WR","11834":"WR","12457":"RB","12467":"WR","12469":"RB","12470":"QB","12471":"WR","12474":"RB","12476":"RB","12483":"WR","12484":"RB","12485":"WR","12487":"RB","12489":"WR","12490":"TE","12492":"WR","12493":"TE","12495":"RB","12496":"QB","12497":"WR","12498":"TE","12499":"QB","12501":"QB","12502":"TE","12504":"RB","12505":"WR","12506":"WR","12507":"RB","12508":"WR","12509":"WR","12510":"QB","12511":"RB","12512":"QB","12514":"WR","12517":"RB","12518":"RB","12519":"WR","12521":"TE","12522":"WR","12524":"WR","12526":"WR","12527":"RB","12529":"RB","12530":"WR","12531":"RB","12533":"RB","12534":"WR","12535":"WR","12536":"WR","12539":"TE","12540":"WR","12541":"QB","12543":"WR","12545":"WR","12547":"RB","12641":"WR","12670":"WR","12718":"WR",
-"13269":"QB","13272":"QB","13274":"WR","13275":"QB","13276":"WR","13278":"TE","13279":"WR","13281":"WR","13282":"TE","13285":"WR","13286":"RB","13287":"RB","13288":"RB","13289":"QB","13293":"WR","13294":"WR","13296":"WR","13298":"WR","13301":"WR","13302":"RB","13303":"QB","13305":"RB","13311":"WR","13317":"WR","13319":"TE","13320":"WR","13330":"TE","13337":"RB","13338":"WR","13345":"RB","13346":"WR","13347":"RB","13348":"RB","13349":"TE","13353":"WR","13380":"WR","13400":"TE","13401":"TE","13402":"WR","13403":"RB","13405":"RB","13414":"RB","13416":"RB","13417":"WR","13420":"WR","13421":"TE","13423":"RB"};
+const PLAYER_POS={"19":"QB","96":"QB","421":"QB","1166":"QB","1373":"QB","1426":"WR","1466":"TE","1479":"WR","2133":"WR","2216":"WR","2374":"WR","2449":"WR","3163":"QB","3198":"RB","3214":"TE","3257":"QB","3269":"WR","3271":"TE","3294":"QB","4018":"RB","4033":"TE","4034":"RB","4035":"RB","4037":"WR","4039":"WR","4046":"QB","4137":"RB","4199":"RB","4217":"TE","4866":"RB","4881":"QB","4892":"QB","4943":"QB","4950":"WR","4981":"WR","4983":"WR","4984":"QB","4988":"RB","5001":"TE","5012":"TE","5022":"TE","5045":"WR","5096":"WR","5844":"TE","5846":"WR","5848":"WR","5849":"QB","5850":"RB","5857":"TE","5859":"WR","5870":"QB","5872":"WR","5892":"RB","5927":"WR","5947":"WR","5967":"RB","6130":"RB","6149":"WR","6768":"QB","6770":"QB","6783":"WR","6786":"WR","6790":"RB","6794":"WR","6797":"QB","6801":"WR","6803":"WR","6804":"QB","6806":"RB","6813":"RB","6819":"WR","6865":"TE","6904":"QB","6945":"RB","7002":"TE","7021":"RB","7049":"WR","7090":"WR","7496":"WR","7523":"QB","7525":"WR","7526":"WR","7527":"QB","7528":"RB","7543":"RB","7547":"WR","7553":"TE","7564":"WR","7567":"RB","7569":"WR","7587":"WR","7588":"RB","7591":"QB","7594":"RB","7596":"WR","7600":"TE","7611":"RB","7670":"WR","8110":"TE","8111":"TE","8112":"WR","8117":"WR","8121":"WR","8126":"WR","8130":"TE","8131":"TE","8132":"RB","8134":"WR","8136":"RB","8137":"WR","8138":"RB","8142":"WR","8143":"RB","8144":"WR","8146":"WR","8147":"WR","8148":"WR","8150":"RB","8151":"RB","8154":"RB","8155":"RB","8167":"WR","8180":"WR","8183":"QB","8205":"RB","8228":"RB","8408":"RB","8676":"WR","8698":"TE","8800":"RB","9221":"RB","9224":"RB","9225":"RB","9226":"RB","9228":"QB","9229":"QB","9230":"QB","9480":"TE","9484":"TE","9486":"WR","9487":"WR","9488":"WR","9493":"WR","9494":"WR","9500":"WR","9502":"WR","9504":"WR","9506":"RB","9508":"RB","9509":"RB","9753":"RB","9754":"WR","9756":"WR","9758":"QB","9997":"WR","10213":"WR","10219":"RB","10222":"WR","10229":"WR","10232":"WR","10236":"TE","10444":"WR","10859":"TE","11199":"RB","11435":"RB","11557":"QB","11559":"QB","11560":"QB","11562":"QB","11563":"QB","11564":"QB","11565":"QB","11566":"QB","11569":"RB","11570":"RB","11575":"RB","11576":"RB","11581":"RB","11583":"RB","11584":"RB","11586":"RB","11589":"RB","11596":"TE","11597":"TE","11599":"TE","11600":"TE","11603":"TE","11604":"TE","11610":"WR","11618":"WR","11620":"WR","11624":"WR","11625":"WR","11626":"WR","11627":"WR","11628":"WR","11629":"WR","11631":"WR","11632":"WR","11635":"WR","11636":"WR","11637":"WR","11638":"WR","11643":"WR","11646":"WR","11647":"RB","11651":"RB","11655":"RB","11783":"WR","11834":"WR","12457":"RB","12467":"WR","12469":"RB","12470":"QB","12471":"WR","12474":"RB","12476":"RB","12483":"WR","12484":"RB","12485":"WR","12487":"RB","12489":"WR","12490":"TE","12492":"WR","12493":"TE","12495":"RB","12496":"QB","12497":"WR","12498":"TE","12499":"QB","12501":"QB","12502":"TE","12504":"RB","12505":"WR","12506":"WR","12507":"RB","12508":"WR","12509":"WR","12510":"QB","12511":"RB","12512":"QB","12514":"WR","12517":"RB","12518":"RB","12519":"WR","12521":"TE","12522":"WR","12524":"WR","12526":"WR","12527":"RB","12529":"RB","12530":"WR","12531":"RB","12533":"RB","12534":"WR","12535":"WR","12536":"WR","12539":"TE","12540":"WR","12541":"QB","12543":"WR","12545":"WR","12547":"RB","12641":"WR","12670":"WR","12718":"WR","13269":"QB","13272":"QB","13274":"WR","13275":"QB","13276":"WR","13278":"TE","13279":"WR","13281":"WR","13282":"TE","13285":"WR","13286":"RB","13287":"RB","13288":"RB","13289":"QB","13293":"WR","13294":"WR","13296":"WR","13298":"WR","13301":"WR","13302":"RB","13303":"QB","13305":"RB","13311":"WR","13317":"WR","13319":"TE","13320":"WR","13330":"TE","13337":"RB","13338":"WR","13345":"RB","13346":"WR","13347":"RB","13348":"RB","13349":"TE","13353":"WR","13380":"WR","13400":"TE","13401":"TE","13402":"WR","13403":"RB","13405":"RB","13414":"RB","13416":"RB","13417":"WR","13420":"WR","13421":"TE","13423":"RB"};
 
 const OWNER_INFO={
   1:{owner:"Jon",team:"Globo Gym Purple Cobras"},
@@ -263,8 +547,7 @@ const PICKS=[
 ];
 PICKS.forEach(p=>{p.diff=p.adp!==null?Math.round((p.pick-p.adp)*10)/10:null;p.owner=OWNER_INFO[p.roster]?.owner||'?';});
 
-// Global RA values store (populated on load)
-let RA = {};
+let RA={};
 
 function fmtVal(v){if(!v)return'—';if(v>=1000)return(v/1000).toFixed(1)+'k';return v.toString();}
 function ri(d){if(d===null)return{text:'No ADP',cls:'b-noadp'};if(d>=6)return{text:'Great value',cls:'b-great'};if(d>=2)return{text:'Value',cls:'b-value'};if(d>=-1.5)return{text:'Fair',cls:'b-fair'};if(d>=-5)return{text:'Reach',cls:'b-reach'};return{text:'Big reach',cls:'b-bigreach'};}
@@ -273,64 +556,45 @@ function dc(d){if(d===null)return'dz';return d>=2?'dp':d<=-2?'dn':'dz';}
 function gi(avg){if(avg===null)return{g:'?',cls:'b-B'};if(avg>=5)return{g:'A+',cls:'b-Ap'};if(avg>=2)return{g:'A',cls:'b-A'};if(avg>=0)return{g:'B',cls:'b-B'};if(avg>=-3)return{g:'C',cls:'b-C'};return{g:'D',cls:'b-D'};}
 
 function getRosterPosValues(rid){
-  const ids=ROSTER_IDS[rid]||[];
-  const pv={QB:0,RB:0,WR:0,TE:0};
-  ids.forEach(sid=>{
-    const pos=PLAYER_POS[sid];
-    const val=RA[sid]?.sf||0;
-    if(pos&&pv[pos]!==undefined)pv[pos]+=val;
-  });
+  const ids=ROSTER_IDS[rid]||[];const pv={QB:0,RB:0,WR:0,TE:0};
+  ids.forEach(sid=>{const pos=PLAYER_POS[sid];const val=RA[sid]?.sf||0;if(pos&&pv[pos]!==undefined)pv[pos]+=val;});
   return pv;
 }
-
 function getRookiePosValues(rid){
   const pv={QB:0,RB:0,WR:0,TE:0};
-  PICKS.filter(p=>p.roster===rid).forEach(p=>{
-    const val=RA[p.sid]?.sf||0;
-    pv[p.pos]+=val;
-  });
+  PICKS.filter(p=>p.roster===rid).forEach(p=>{const val=RA[p.sid]?.sf||0;pv[p.pos]+=val;});
   return pv;
 }
+function rosterTotalValue(rid){return(ROSTER_IDS[rid]||[]).reduce((s,sid)=>s+(RA[sid]?.sf||0),0);}
+function rookieValueAdded(rid){return PICKS.filter(p=>p.roster===rid).reduce((s,p)=>s+(RA[p.sid]?.sf||0),0);}
+function rosterAvgDiff(rid){const picks=PICKS.filter(p=>p.roster===rid&&p.diff!==null);if(!picks.length)return null;return Math.round(picks.reduce((s,p)=>s+p.diff,0)/picks.length*10)/10;}
 
 function buildSummary(){
-  const w=PICKS.filter(p=>p.diff!==null);
-  const avg=w.reduce((s,p)=>s+p.diff,0)/w.length;
-  const reaches=w.filter(p=>p.diff<=-5).length;
-  const values=w.filter(p=>p.diff>=6).length;
+  const w=PICKS.filter(p=>p.diff!==null);const avg=w.reduce((s,p)=>s+p.diff,0)/w.length;
+  const reaches=w.filter(p=>p.diff<=-5).length;const values=w.filter(p=>p.diff>=6).length;
   const totalRaAdded=PICKS.reduce((s,p)=>s+(RA[p.sid]?.sf||0),0);
   document.getElementById('summary-cards').innerHTML=[
-    {l:'Total picks',v:48,c:''},
-    {l:'With ADP data',v:w.length,c:''},
+    {l:'Total picks',v:48,c:''},{l:'With ADP data',v:w.length,c:''},
     {l:'League avg diff',v:(avg>=0?'+':'')+avg.toFixed(1),c:avg>=0?'green':'red'},
-    {l:'Big reaches',v:reaches,c:'red'},
-    {l:'Great value picks',v:values,c:'green'},
+    {l:'Big reaches',v:reaches,c:'red'},{l:'Great value picks',v:values,c:'green'},
     {l:'Total RA value added',v:fmtVal(totalRaAdded),c:'green'},
   ].map(c=>`<div class="card"><div class="card-label">${c.l}</div><div class="card-value ${c.c}">${c.v}</div></div>`).join('');
 }
 
 function pickRow(p,short=false){
-  const{text,cls}=ri(p.diff);
-  const raVal=RA[p.sid]?.sf;
-  const raStr=raVal?fmtVal(raVal):'—';
+  const{text,cls}=ri(p.diff);const raVal=RA[p.sid]?.sf;const raStr=raVal?fmtVal(raVal):'—';
   const raColor=raVal?raVal>3000?'var(--green)':raVal>1500?'var(--amber)':'var(--muted)':'var(--muted)';
-  return`<tr>
-    <td class="pn">${p.r}.${String(p.s).padStart(2,'0')}</td>
-    <td class="pw">${p.name}</td>
-    <td><span class="badge b${p.pos}">${p.pos}</span></td>
-    <td style="color:var(--muted);font-size:12px">${p.team}</td>
-    <td class="av">${p.adp!==null?p.adp.toFixed(1):'—'}</td>
-    <td class="${dc(p.diff)}">${ds(p.diff)}</td>
+  return`<tr><td class="pn">${p.r}.${String(p.s).padStart(2,'0')}</td><td class="pw">${p.name}</td>
+    <td><span class="badge b${p.pos}">${p.pos}</span></td><td style="color:var(--muted);font-size:12px">${p.team}</td>
+    <td class="av">${p.adp!==null?p.adp.toFixed(1):'—'}</td><td class="${dc(p.diff)}">${ds(p.diff)}</td>
     <td style="color:${raColor};font-family:'DM Mono',monospace;font-size:12px">${raStr}</td>
     ${short?'':`<td><span class="badge ${cls}">${text}</span></td>`}
-    <td class="on">${p.owner}</td>
-  </tr>`;
+    <td class="on">${p.owner}</td></tr>`;
 }
 
 function filterPicks(){
-  const owner=document.getElementById('f-owner').value;
-  const pos=document.getElementById('f-pos').value;
-  const rnd=document.getElementById('f-rnd').value;
-  const srt=document.getElementById('f-sort').value;
+  const owner=document.getElementById('f-owner').value;const pos=document.getElementById('f-pos').value;
+  const rnd=document.getElementById('f-rnd').value;const srt=document.getElementById('f-sort').value;
   let rows=PICKS.filter(p=>(owner===''||p.owner===owner)&&(pos===''||p.pos===pos)&&(rnd===''||p.r===+rnd));
   if(srt==='value')rows=[...rows].sort((a,b)=>(b.diff??-999)-(a.diff??-999));
   else if(srt==='reach')rows=[...rows].sort((a,b)=>(a.diff??999)-(b.diff??999));
@@ -339,171 +603,72 @@ function filterPicks(){
 }
 
 function buildOwnerFilter(){
-  const names=[...new Set(PICKS.map(p=>p.owner))].sort();
-  const sel=document.getElementById('f-owner');
+  const names=[...new Set(PICKS.map(p=>p.owner))].sort();const sel=document.getElementById('f-owner');
   names.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o);});
 }
 
-function rosterAvgDiff(rid){
-  const picks=PICKS.filter(p=>p.roster===rid&&p.diff!==null);
-  if(!picks.length)return null;
-  return Math.round(picks.reduce((s,p)=>s+p.diff,0)/picks.length*10)/10;
-}
-
-function rosterTotalValue(rid){
-  return(ROSTER_IDS[rid]||[]).reduce((s,sid)=>s+(RA[sid]?.sf||0),0);
-}
-
-function rookieValueAdded(rid){
-  return PICKS.filter(p=>p.roster===rid).reduce((s,p)=>s+(RA[p.sid]?.sf||0),0);
-}
-
 function buildRosterCards(){
-  const srt=document.getElementById('f-roster-sort').value;
-  let rids=Object.keys(OWNER_INFO).map(Number);
+  const srt=document.getElementById('f-roster-sort').value;let rids=Object.keys(OWNER_INFO).map(Number);
   if(srt==='strength')rids.sort((a,b)=>rosterTotalValue(b)-rosterTotalValue(a));
   else if(srt==='grade')rids.sort((a,b)=>(rosterAvgDiff(b)??-99)-(rosterAvgDiff(a)??-99));
   else rids.sort((a,b)=>OWNER_INFO[a].owner.localeCompare(OWNER_INFO[b].owner));
-
-  // calc max pos value for scaling bars
   const maxPosVal={QB:0,RB:0,WR:0,TE:0};
-  rids.forEach(rid=>{
-    const ex=getRosterPosValues(rid);
-    const rk=getRookiePosValues(rid);
-    ['QB','RB','WR','TE'].forEach(pos=>{
-      maxPosVal[pos]=Math.max(maxPosVal[pos],(ex[pos]||0)+(rk[pos]||0));
-    });
-  });
-
-  const grid=document.getElementById('roster-grid');
-  grid.innerHTML=rids.map(rid=>{
-    const info=OWNER_INFO[rid];
-    const avg=rosterAvgDiff(rid);
-    const{g,cls}=gi(avg);
-    const totalVal=rosterTotalValue(rid);
-    const rookieVal=rookieValueAdded(rid);
-    const picks=PICKS.filter(p=>p.roster===rid);
-    const exPv=getRosterPosValues(rid);
-    const rkPv=getRookiePosValues(rid);
+  rids.forEach(rid=>{const ex=getRosterPosValues(rid);const rk=getRookiePosValues(rid);['QB','RB','WR','TE'].forEach(pos=>{maxPosVal[pos]=Math.max(maxPosVal[pos],(ex[pos]||0)+(rk[pos]||0));});});
+  document.getElementById('roster-grid').innerHTML=rids.map(rid=>{
+    const info=OWNER_INFO[rid];const avg=rosterAvgDiff(rid);const{g,cls}=gi(avg);
+    const totalVal=rosterTotalValue(rid);const rookieVal=rookieValueAdded(rid);
+    const picks=PICKS.filter(p=>p.roster===rid);const exPv=getRosterPosValues(rid);const rkPv=getRookiePosValues(rid);
     const avgStr=avg!==null?(avg>=0?'+':'')+avg.toFixed(1):'—';
     const gradeColor=avg===null?'var(--muted)':avg>=2?'var(--green)':avg<=-2?'var(--red)':'var(--amber)';
-
     const posBars=['QB','RB','WR','TE'].map(pos=>{
-      const exV=exPv[pos]||0;
-      const rkV=rkPv[pos]||0;
-      const total=exV+rkV;
-      const maxV=maxPosVal[pos]||1;
-      const exPct=Math.round(exV/maxV*100);
-      const rkPct=Math.round(rkV/maxV*100);
-      return`<div class="rc-pos-row">
-        <span class="rc-pos-label">${pos}</span>
-        <div class="rc-bar-wrap">
-          <div class="rc-bar-fill" style="width:${exPct}%;background:${POS_COL[pos]};opacity:0.55"></div>
-          <div class="rc-bar-rookie" style="left:${exPct}%;width:${rkPct}%;background:${POS_COL[pos]}"></div>
-        </div>
-        <span class="rc-count" style="color:var(--muted)">${fmtVal(exV)}<span style="color:${rkV>0?POS_COL[pos]:'var(--muted)'};margin-left:2px">+${fmtVal(rkV)}</span></span>
-      </div>`;
+      const exV=exPv[pos]||0;const rkV=rkPv[pos]||0;const total=exV+rkV;const maxV=maxPosVal[pos]||1;
+      const exPct=Math.round(exV/maxV*100);const rkPct=Math.round(rkV/maxV*100);
+      return`<div class="rc-pos-row"><span class="rc-pos-label">${pos}</span><div class="rc-bar-wrap">
+        <div class="rc-bar-fill" style="width:${exPct}%;background:${POS_COL[pos]};opacity:0.55"></div>
+        <div class="rc-bar-rookie" style="left:${exPct}%;width:${rkPct}%;background:${POS_COL[pos]}"></div>
+        </div><span class="rc-count">${fmtVal(exV)}<span style="color:${rkV>0?POS_COL[pos]:'var(--muted)'};margin-left:2px">+${fmtVal(rkV)}</span></span></div>`;
     }).join('');
-
     const rookieItems=picks.length?picks.map(p=>{
-      const val=RA[p.sid]?.sf;
-      const dStr=p.diff!==null?(p.diff>0?'+':'')+p.diff.toFixed(1):'—';
+      const val=RA[p.sid]?.sf;const dStr=p.diff!==null?(p.diff>0?'+':'')+p.diff.toFixed(1):'—';
       const dColor=p.diff===null?'var(--muted)':p.diff>=2?'var(--green)':p.diff<=-2?'var(--red)':'var(--muted)';
-      return`<div class="rc-rookie-item">
-        <span><span class="badge b${p.pos}" style="font-size:9px;padding:1px 5px">${p.pos}</span> ${p.name}</span>
-        <span style="display:flex;gap:8px;align-items:center">
-          ${val?`<span style="color:var(--muted);font-family:'DM Mono',monospace;font-size:11px">${fmtVal(val)}</span>`:''}
-          <span style="color:${dColor};font-family:'DM Mono',monospace;font-size:11px">${dStr}</span>
-        </span>
-      </div>`;
+      return`<div class="rc-rookie-item"><span><span class="badge b${p.pos}" style="font-size:9px;padding:1px 5px">${p.pos}</span> ${p.name}</span>
+        <span style="display:flex;gap:8px;align-items:center">${val?`<span style="color:var(--muted);font-family:'DM Mono',monospace;font-size:11px">${fmtVal(val)}</span>`:''}
+        <span style="color:${dColor};font-family:'DM Mono',monospace;font-size:11px">${dStr}</span></span></div>`;
     }).join(''):`<div style="font-size:12px;color:var(--red)">⚠️ No picks made</div>`;
-
-    return`<div class="roster-card">
-      <div class="rc-header">
-        <div>
-          <div class="rc-name">${info.owner}</div>
-          <div class="rc-team">${info.team}</div>
-        </div>
-        <div style="text-align:right">
-          <div class="badge ${cls}" style="font-size:14px;padding:3px 10px">${g}</div>
-          <div style="font-size:11px;color:${gradeColor};font-family:'DM Mono',monospace;margin-top:3px">${avgStr} avg diff</div>
-        </div>
-      </div>
-      ${posBars}
-      <div class="rc-strength">
-        <span style="color:var(--muted)">Roster RA value: </span><span style="font-family:'DM Mono',monospace;color:#fff">${fmtVal(totalVal)}</span>
-        <span style="color:var(--muted);margin-left:10px">Rookies added: </span><span style="font-family:'DM Mono',monospace;color:var(--green)">+${fmtVal(rookieVal)}</span>
-      </div>
-      <div class="rc-rookies">
-        <div class="rc-rookie-label">2026 rookies · RA value · ADP diff</div>
-        ${rookieItems}
-      </div>
-    </div>`;
+    return`<div class="roster-card"><div class="rc-header"><div><div class="rc-name">${info.owner}</div><div class="rc-team">${info.team}</div></div>
+      <div style="text-align:right"><div class="badge ${cls}" style="font-size:14px;padding:3px 10px">${g}</div>
+      <div style="font-size:11px;color:${gradeColor};font-family:'DM Mono',monospace;margin-top:3px">${avgStr} avg diff</div></div></div>
+      ${posBars}<div class="rc-strength"><span style="color:var(--muted)">Roster RA value: </span><span style="font-family:'DM Mono',monospace;color:#fff">${fmtVal(totalVal)}</span>
+      <span style="color:var(--muted);margin-left:10px">Rookies added: </span><span style="font-family:'DM Mono',monospace;color:var(--green)">+${fmtVal(rookieVal)}</span></div>
+      <div class="rc-rookies"><div class="rc-rookie-label">2026 rookies · RA value · ADP diff</div>${rookieItems}</div></div>`;
   }).join('');
 }
 
 function buildNeeds(){
-  // determine league-wide pos value distribution to set "thin" threshold (bottom third)
   const allPosVals={QB:[],RB:[],WR:[],TE:[]};
-  Object.keys(OWNER_INFO).map(Number).forEach(rid=>{
-    const ex=getRosterPosValues(rid);
-    const rk=getRookiePosValues(rid);
-    ['QB','RB','WR','TE'].forEach(pos=>allPosVals[pos].push((ex[pos]||0)+(rk[pos]||0)));
-  });
-  const thinThresh={};
-  ['QB','RB','WR','TE'].forEach(pos=>{
-    const sorted=[...allPosVals[pos]].sort((a,b)=>a-b);
-    thinThresh[pos]=sorted[Math.floor(sorted.length/3)]; // bottom third cutoff
-  });
-
+  Object.keys(OWNER_INFO).map(Number).forEach(rid=>{const ex=getRosterPosValues(rid);const rk=getRookiePosValues(rid);['QB','RB','WR','TE'].forEach(pos=>allPosVals[pos].push((ex[pos]||0)+(rk[pos]||0)));});
+  const thinThresh={};['QB','RB','WR','TE'].forEach(pos=>{const sorted=[...allPosVals[pos]].sort((a,b)=>a-b);thinThresh[pos]=sorted[Math.floor(sorted.length/3)];});
   const rows=Object.keys(OWNER_INFO).map(Number).sort((a,b)=>{
-    const info=rd=>{
-      const ex=getRosterPosValues(rd);
-      const rk=getRookiePosValues(rd);
-      return['QB','RB','WR','TE'].filter(pos=>(ex[pos]||0)+(rk[pos]||0)<=thinThresh[pos]).length;
-    };
+    const info=rd=>{const ex=getRosterPosValues(rd);const rk=getRookiePosValues(rd);return['QB','RB','WR','TE'].filter(pos=>(ex[pos]||0)+(rk[pos]||0)<=thinThresh[pos]).length;};
     return info(b)-info(a);
   });
-
   document.getElementById('needs-body').innerHTML=rows.map(rid=>{
-    const info=OWNER_INFO[rid];
-    const totalVal=rosterTotalValue(rid);
-    const rookieVal=rookieValueAdded(rid);
-    const exPv=getRosterPosValues(rid);
-    const rkPv=getRookiePosValues(rid);
-
+    const info=OWNER_INFO[rid];const totalVal=rosterTotalValue(rid);const rookieVal=rookieValueAdded(rid);
+    const exPv=getRosterPosValues(rid);const rkPv=getRookiePosValues(rid);
     const posCells=['QB','RB','WR','TE'].map(pos=>{
-      const exV=exPv[pos]||0;
-      const rkV=rkPv[pos]||0;
-      const afterV=exV+rkV;
-      const thin=afterV<=thinThresh[pos];
-      const wasThin=exV<=thinThresh[pos];
-      const color=thin?'var(--red)':wasThin?'var(--green)':'var(--text)';
-      const tag=thin?'⚠️':wasThin&&!thin?'✓':'';
+      const exV=exPv[pos]||0;const rkV=rkPv[pos]||0;const afterV=exV+rkV;
+      const thin=afterV<=thinThresh[pos];const wasThin=exV<=thinThresh[pos];
+      const color=thin?'var(--red)':wasThin?'var(--green)':'var(--text)';const tag=thin?'⚠️':wasThin&&!thin?'✓':'';
       return`<td style="font-size:12px;color:${color};font-family:'DM Mono',monospace">${fmtVal(exV)}→${fmtVal(afterV)} ${tag}</td>`;
     }).join('');
-
-    const filled=['QB','RB','WR','TE'].filter(pos=>{
-      const exV=exPv[pos]||0;
-      const rkV=rkPv[pos]||0;
-      return exV<=thinThresh[pos]&&(exV+rkV)>thinThresh[pos];
-    });
-    const stillThin=['QB','RB','WR','TE'].filter(pos=>{
-      const afterV=(exPv[pos]||0)+(rkPv[pos]||0);
-      return afterV<=thinThresh[pos];
-    });
-
+    const filled=['QB','RB','WR','TE'].filter(pos=>{const exV=exPv[pos]||0;const rkV=rkPv[pos]||0;return exV<=thinThresh[pos]&&(exV+rkV)>thinThresh[pos];});
+    const stillThin=['QB','RB','WR','TE'].filter(pos=>{const afterV=(exPv[pos]||0)+(rkPv[pos]||0);return afterV<=thinThresh[pos];});
     const valStr=fmtVal(totalVal);
     const valColor=totalVal>Math.max(...Object.keys(OWNER_INFO).map(Number).map(rosterTotalValue))*0.8?'var(--green)':totalVal<Math.max(...Object.keys(OWNER_INFO).map(Number).map(rosterTotalValue))*0.5?'var(--red)':'var(--text)';
-
-    return`<tr>
-      <td class="pw">${info.owner}</td>
-      <td class="on">${info.team}</td>
+    return`<tr><td class="pw">${info.owner}</td><td class="on">${info.team}</td>
       <td style="font-family:'DM Mono',monospace;font-size:12px;color:${valColor}">${valStr}<span style="color:var(--green);margin-left:4px">+${fmtVal(rookieVal)}</span></td>
-      ${posCells}
-      <td style="font-size:12px;color:var(--green)">${filled.length?filled.join(', '):'—'}</td>
-      <td style="font-size:12px;color:var(--red)">${stillThin.length?stillThin.join(', '):'—'}</td>
-    </tr>`;
+      ${posCells}<td style="font-size:12px;color:var(--green)">${filled.length?filled.join(', '):'—'}</td>
+      <td style="font-size:12px;color:var(--red)">${stillThin.length?stillThin.join(', '):'—'}</td></tr>`;
   }).join('');
 }
 
@@ -515,60 +680,43 @@ function buildHighlights(){
 
 function buildPositions(){
   ['QB','RB','WR','TE'].forEach(pos=>{
-    const pp=PICKS.filter(p=>p.pos===pos);
-    const w=pp.filter(p=>p.diff!==null);
+    const pp=PICKS.filter(p=>p.pos===pos);const w=pp.filter(p=>p.diff!==null);
     const avg=w.length?w.reduce((s,p)=>s+p.diff,0)/w.length:null;
     const totalRaVal=pp.reduce((s,p)=>s+(RA[p.sid]?.sf||0),0);
     const rounds=[1,2,3,4].map(r=>pp.filter(p=>p.r===r).length);
     const avgStr=avg!==null?(avg>=0?'+':'')+avg.toFixed(1):'—';
-    document.getElementById('pos-body').innerHTML+=`<tr>
-      <td><span class="badge b${pos}">${pos}</span></td>
-      <td>${pp.length}</td>
+    document.getElementById('pos-body').innerHTML+=`<tr><td><span class="badge b${pos}">${pos}</span></td><td>${pp.length}</td>
       <td class="${avg!==null?dc(avg):'dz'}">${avgStr}</td>
       <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--green)">${fmtVal(totalRaVal)}</td>
-      ${rounds.map(n=>`<td style="color:var(--muted);font-size:12px">${n||'—'}</td>`).join('')}
-    </tr>`;
+      ${rounds.map(n=>`<td style="color:var(--muted);font-size:12px">${n||'—'}</td>`).join('')}</tr>`;
   });
-  new Chart(document.getElementById('posChart'),{
-    type:'bar',
+  new Chart(document.getElementById('posChart'),{type:'bar',
     data:{labels:['R1','R2','R3','R4'],datasets:[
-      {label:'QB',data:[2,0,2,1],backgroundColor:'#5b8af088'},
-      {label:'RB',data:[3,2,3,6],backgroundColor:'#3ecf8e88'},
-      {label:'WR',data:[6,8,5,2],backgroundColor:'#f5a62388'},
-      {label:'TE',data:[1,2,2,3],backgroundColor:'#c084fc88'},
+      {label:'QB',data:[2,0,2,1],backgroundColor:'#5b8af088'},{label:'RB',data:[3,2,3,6],backgroundColor:'#3ecf8e88'},
+      {label:'WR',data:[6,8,5,2],backgroundColor:'#f5a62388'},{label:'TE',data:[1,2,2,3],backgroundColor:'#c084fc88'},
     ]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#7a8099',font:{size:12},boxWidth:12}}},scales:{x:{stacked:true,ticks:{color:'#7a8099'},grid:{color:'rgba(255,255,255,0.05)'}},y:{stacked:true,ticks:{color:'#7a8099',stepSize:2},grid:{color:'rgba(255,255,255,0.05)'}}}}
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#7a8099',font:{size:12},boxWidth:12}}},
+      scales:{x:{stacked:true,ticks:{color:'#7a8099'},grid:{color:'rgba(255,255,255,0.05)'}},y:{stacked:true,ticks:{color:'#7a8099',stepSize:2},grid:{color:'rgba(255,255,255,0.05)'}}}}
   });
 }
 
 function buildChart(){
-  const w=PICKS.filter(p=>p.adp!==null);
-  const maxRa=Math.max(...w.map(p=>RA[p.sid]?.sf||0));
-  const datasets=['QB','RB','WR','TE'].map(pos=>({
-    label:pos,
-    data:w.filter(p=>p.pos===pos).map(p=>{
-      const raV=RA[p.sid]?.sf||500;
-      return{x:p.pick,y:p.adp,n:p.name,owner:p.owner,diff:p.diff,r:Math.max(5,Math.round(raV/maxRa*20))};
-    }),
-    backgroundColor:POS_COL[pos]+'BB',
-    pointRadius:ctx=>ctx.raw.r,
-    pointHoverRadius:ctx=>ctx.raw.r+3,
+  const w=PICKS.filter(p=>p.adp!==null);const maxRa=Math.max(...w.map(p=>RA[p.sid]?.sf||0));
+  const datasets=['QB','RB','WR','TE'].map(pos=>({label:pos,
+    data:w.filter(p=>p.pos===pos).map(p=>{const raV=RA[p.sid]?.sf||500;return{x:p.pick,y:p.adp,n:p.name,owner:p.owner,diff:p.diff,r:Math.max(5,Math.round(raV/maxRa*20))};
+    }),backgroundColor:POS_COL[pos]+'BB',pointRadius:ctx=>ctx.raw.r,pointHoverRadius:ctx=>ctx.raw.r+3,
   }));
   const mx=Math.max(...w.map(p=>Math.max(p.pick,p.adp)))+3;
   datasets.push({label:'Fair value',data:[{x:0,y:0},{x:mx,y:mx}],type:'line',borderColor:'rgba(255,255,255,0.12)',borderDash:[5,5],borderWidth:1.5,pointRadius:0,fill:false});
-  new Chart(document.getElementById('mainChart'),{
-    type:'scatter',data:{datasets},
+  new Chart(document.getElementById('mainChart'),{type:'scatter',data:{datasets},
     options:{responsive:true,maintainAspectRatio:false,
       plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{
-        if(ctx.dataset.label==='Fair value')return null;
-        const d=ctx.raw;
+        if(ctx.dataset.label==='Fair value')return null;const d=ctx.raw;
         const raV=RA[PICKS.find(p=>p.name===d.n)?.sid]?.sf;
         return[`${d.n} (${d.owner})`,`Pick ${d.x}  ·  ADP ${d.y.toFixed(1)}  ·  diff ${ds(d.diff)}`,`RA value: ${raV?fmtVal(raV):'—'}`];
       }}}},
-      scales:{
-        x:{title:{display:true,text:'Pick number',color:'#7a8099',font:{size:12}},min:0,ticks:{color:'#7a8099'},grid:{color:'rgba(255,255,255,0.05)'}},
-        y:{title:{display:true,text:'SF ADP',color:'#7a8099',font:{size:12}},min:0,ticks:{color:'#7a8099'},grid:{color:'rgba(255,255,255,0.05)'}}
-      }
+      scales:{x:{title:{display:true,text:'Pick number',color:'#7a8099',font:{size:12}},min:0,ticks:{color:'#7a8099'},grid:{color:'rgba(255,255,255,0.05)'}},
+        y:{title:{display:true,text:'SF ADP',color:'#7a8099',font:{size:12}},min:0,ticks:{color:'#7a8099'},grid:{color:'rgba(255,255,255,0.05)'}}}
     }
   });
   document.getElementById('chart-legend').innerHTML=['QB','RB','WR','TE'].map(pos=>
@@ -576,11 +724,10 @@ function buildChart(){
   ).join('')+'<span class="legend-item" style="margin-left:8px;font-size:11px;color:var(--muted)">Bubble size = RA dynasty value</span>';
 }
 
-function showTab(id,btn){
+function showDraftTab(id,btn){
   document.querySelectorAll('.tab-pane').forEach(el=>el.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(el=>el.classList.remove('active'));
-  document.getElementById('tab-'+id).classList.add('active');
-  btn.classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');btn.classList.add('active');
 }
 
 async function loadRaValues(){
@@ -590,7 +737,6 @@ async function loadRaValues(){
     const res=await fetch('https://rosteraudit.com/wp-json/ra/v1/rankings/values?format_key=sf_ppr');
     if(!res.ok)throw new Error('API error '+res.status);
     const data=await res.json();
-    // data is { sleeper_id: { sf: val, "1qb": val } }
     Object.entries(data).forEach(([sid,v])=>{RA[sid]={sf:v.sf||v['1qb']||0};});
     msg.textContent='Dynasty values loaded ✓';
     setTimeout(()=>document.getElementById('loading-bar').style.display='none',1200);
@@ -600,20 +746,311 @@ async function loadRaValues(){
   }
 }
 
-async function init(){
+async function initDraft(){
   await loadRaValues();
   document.getElementById('app').style.display='block';
-  buildSummary();
-  buildOwnerFilter();
-  filterPicks();
-  buildRosterCards();
-  buildNeeds();
-  buildHighlights();
-  buildPositions();
-  buildChart();
+  buildSummary();buildOwnerFilter();filterPicks();buildRosterCards();buildNeeds();buildHighlights();buildPositions();buildChart();
 }
 
-init();
+initDraft();
+
+// ══════════════════════════════════════════════════════════════════════
+// IN-SEASON PAGE LOGIC
+// ══════════════════════════════════════════════════════════════════════
+const LEAGUE_ID = '1313849634820476928';
+
+// Full username → friendly name mapping
+const USERNAME_MAP = {
+  'jnylr':      {owner:'Jon',    team:'Globo Gym Purple Cobras'},
+  'katiejhobbs':  {owner:'Katie',  team:"Barbie's Dreamboats"},
+  'hamilton002':  {owner:'Nick',   team:'Saints of Anarchy'},
+  'ealingeagle':  {owner:'Graham', team:'Ealing Eagles'},
+  'jdstee1':    {owner:'Steel',  team:'Steel Trying'},
+  'nutleyr05':    {owner:'Bob N',  team:'San Frantasy Football'},
+  'bignutz88':    {owner:'Mark',   team:'Darth Raider'},
+  'damonki':    {owner:'Damon',  team:'Wyverns'},
+  'robparrett':   {owner:'Bobby P',team:'Hey Darnold!'},
+  'se7enthdemon': {owner:'Iain',   team:'Se7enthDemon'},
+  'hamish3386':   {owner:'Hamish', team:'Fridge Raiders'},
+  'rbh14':      {owner:'Rod',    team:'Sea Pandas'},
+};
+
+// Also index by team name for fallback
+const TEAMNAME_MAP = {};
+Object.values(USERNAME_MAP).forEach(v => { TEAMNAME_MAP[v.team.toLowerCase()] = v; });
+
+let S = {
+  league: null, users: [], rosters: [], players: {},
+  RA2: {}, FC: {}, valueSource: 'blend',
+  weights: {ra:50, fc:50}, rosterSort: 'blend',
+  allRosterRows: [],
+};
+
+function resolveOwner(user) {
+  if (!user) return {owner:'Unknown', team:'Unknown'};
+  // Try username match (case-insensitive)
+  const uname = (user.username || user.display_name || '').toLowerCase();
+  if (USERNAME_MAP[uname]) return USERNAME_MAP[uname];
+  // Try display_name match
+  const dname = (user.display_name || '').toLowerCase();
+  if (USERNAME_MAP[dname]) return USERNAME_MAP[dname];
+  // Try team name from metadata
+  const teamName = (user.metadata?.team_name || '').toLowerCase();
+  if (TEAMNAME_MAP[teamName]) return TEAMNAME_MAP[teamName];
+  // Fallback
+  return {owner: user.display_name || user.username || '?', team: user.metadata?.team_name || '?'};
+}
+
+function fmtV(v){if(!v||v===0)return'—';if(v>=1000)return(v/1000).toFixed(1)+'k';return Math.round(v).toString();}
+function posCol(pos){return{QB:'var(--qb)',RB:'var(--rb)',WR:'var(--wr)',TE:'var(--te)'}[pos]||'var(--muted)';}
+function posClass(pos){return 'b'+pos;}
+
+function updateWeights(changed){
+  const ra=parseInt(document.getElementById('w-ra').value);
+  document.getElementById('w-fc').value = changed==='ra'?100-ra:100-parseInt(document.getElementById('w-fc').value);
+  document.getElementById('w-ra').value = changed==='fc'?100-parseInt(document.getElementById('w-fc').value):ra;
+  S.weights.ra=parseInt(document.getElementById('w-ra').value);
+  S.weights.fc=parseInt(document.getElementById('w-fc').value);
+  document.getElementById('pct-ra').textContent=S.weights.ra+'%';
+  document.getElementById('pct-fc').textContent=S.weights.fc+'%';
+  if(S.rosters.length){renderPowerRankings();renderRosterTable();}
+}
+
+function blendVal(sid){
+  const ra=S.RA2[sid]||0; const fc=S.FC[sid]||0;
+  if(!ra&&!fc)return 0;if(!ra)return fc;if(!fc)return ra;
+  return Math.round((ra*S.weights.ra+fc*S.weights.fc)/100);
+}
+function getVal(sid){
+  if(S.valueSource==='ra')return S.RA2[sid]||0;
+  if(S.valueSource==='fc')return S.FC[sid]||0;
+  return blendVal(sid);
+}
+
+function setValSrc(src,btn){
+  S.valueSource=src;
+  btn.closest('.vs-toggle').querySelectorAll('.vs-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(S.rosters.length){renderPowerRankings();renderRosterTable();}
+}
+
+function showSeasonTab(id,btn){
+  document.querySelectorAll('.stab-pane').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.stab-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('stab-'+id).classList.add('active');btn.classList.add('active');
+}
+
+function rosterPosVals(roster){
+  const pv={QB:0,RB:0,WR:0,TE:0};
+  (roster?.players||[]).forEach(sid=>{
+    const pos=S.players[sid]?.position;
+    if(pos&&pv[pos]!==undefined)pv[pos]+=getVal(sid);
+  });
+  return pv;
+}
+function rosterTotal(roster){return(roster?.players||[]).reduce((s,sid)=>s+getVal(sid),0);}
+
+function gradeFor(total,max){
+  const p=max?total/max:0;
+  if(p>=0.85)return{g:'A+',cls:'grade-Ap'};if(p>=0.70)return{g:'A',cls:'grade-A'};
+  if(p>=0.55)return{g:'B',cls:'grade-B'};if(p>=0.40)return{g:'C',cls:'grade-C'};
+  return{g:'D',cls:'grade-D'};
+}
+
+function renderPowerRankings(){
+  if(!S.rosters.length||!S.users.length)return;
+  const sortBy=document.getElementById('pr-sort').value;
+  const items=S.rosters.map(r=>({
+    roster:r, user:S.users.find(u=>u.user_id===r.owner_id),
+    total:rosterTotal(r), pv:rosterPosVals(r),
+  }));
+  items.sort((a,b)=>sortBy==='total'?b.total-a.total:(b.pv[sortBy]||0)-(a.pv[sortBy]||0));
+  const maxTotal=Math.max(...items.map(t=>t.total))||1;
+  const maxPv={QB:0,RB:0,WR:0,TE:0};
+  items.forEach(t=>['QB','RB','WR','TE'].forEach(p=>{if(t.pv[p]>maxPv[p])maxPv[p]=t.pv[p];}));
+
+  const srcLabel=S.valueSource==='blend'?`RA ${S.weights.ra}% / FC ${S.weights.fc}%`:S.valueSource.toUpperCase();
+  const playerCount=new Set(S.rosters.flatMap(r=>r.players||[])).size;
+  const totalLeague=items.reduce((s,t)=>s+t.total,0);
+  document.getElementById('pr-stat-cards').innerHTML=[
+    {l:'Teams',v:S.rosters.length,c:''},{l:'Players tracked',v:playerCount,c:''},
+    {l:'Total league value',v:fmtV(totalLeague),c:'green'},{l:'Value source',v:srcLabel,c:'amber'},
+  ].map(c=>`<div class="stat-card"><div class="sc-label">${c.l}</div><div class="sc-value ${c.c}">${c.v}</div></div>`).join('');
+
+  document.getElementById('pr-grid').innerHTML=items.map((t,i)=>{
+    const rank=i+1;
+    const info=resolveOwner(t.user);
+    const{g,cls}=gradeFor(t.total,maxTotal);
+    const top5=(t.roster?.players||[])
+      .map(sid=>({sid,val:getVal(sid),pd:S.players[sid]}))
+      .filter(p=>p.val>0&&p.pd).sort((a,b)=>b.val-a.val).slice(0,5);
+
+    const posBars=['QB','RB','WR','TE'].map(pos=>{
+      const val=t.pv[pos]||0;const pct=maxPv[pos]?Math.round(val/maxPv[pos]*100):0;
+      return`<div class="pos-bar-row"><span class="pos-bar-label ${pos}">${pos}</span>
+        <div class="pos-bar-track"><div class="pos-bar-fill" style="width:${pct}%;background:${posCol(pos)}"></div></div>
+        <span class="pos-bar-vals">${fmtV(val)}</span></div>`;
+    }).join('');
+
+    const playerRows=top5.map(p=>{
+      const name=`${p.pd.first_name} ${p.pd.last_name}`;const pos=p.pd.position||'?';
+      return`<div class="pl-row"><span><span class="pl-pos badge ${posClass(pos)}">${pos}</span>
+        <span class="pl-name" onclick="openModal('${p.sid}')">${name}</span></span>
+        <span class="pl-val">${fmtV(p.val)}</span></div>`;
+    }).join('');
+
+    return`<div class="pr-card" onclick="togglePRCard(event,this)">
+      <div class="pr-header">
+        <div class="pr-rank ${rank<=3?'top3':''}">#${rank}</div>
+        <div class="pr-team"><div class="pr-owner">${info.owner}</div><div class="pr-teamname">${info.team}</div></div>
+        <div class="pr-score"><div class="pr-score-val">${fmtV(t.total)}</div>
+          <div class="pr-score-label"><span class="grade ${cls}">${g}</span></div></div>
+      </div>
+      <div class="pos-bars">${posBars}</div>
+      <div class="pr-detail">
+        <div class="pr-detail-grid">
+          <div class="pr-detail-stat"><div class="pds-label">Rank</div><div class="pds-val">#${rank} of ${items.length}</div></div>
+          <div class="pr-detail-stat"><div class="pds-label">Total value</div><div class="pds-val">${fmtV(t.total)}</div></div>
+          <div class="pr-detail-stat"><div class="pds-label">QB</div><div class="pds-val" style="color:var(--qb)">${fmtV(t.pv.QB)}</div></div>
+          <div class="pr-detail-stat"><div class="pds-label">RB</div><div class="pds-val" style="color:var(--rb)">${fmtV(t.pv.RB)}</div></div>
+          <div class="pr-detail-stat"><div class="pds-label">WR</div><div class="pds-val" style="color:var(--wr)">${fmtV(t.pv.WR)}</div></div>
+          <div class="pr-detail-stat"><div class="pds-label">TE</div><div class="pds-val" style="color:var(--te)">${fmtV(t.pv.TE)}</div></div>
+        </div>
+        <div><div class="pl-header">Top assets · click to view values</div>${playerRows||'<span style="color:var(--muted);font-size:11px">No value data yet</span>'}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function togglePRCard(e,el){
+  if(e.target.classList.contains('pl-name'))return;
+  const was=el.classList.contains('expanded');
+  document.querySelectorAll('.pr-card.expanded').forEach(c=>c.classList.remove('expanded'));
+  if(!was)el.classList.add('expanded');
+}
+
+function buildRosterRows(){
+  S.allRosterRows=[];
+  S.rosters.forEach(r=>{
+    const user=S.users.find(u=>u.user_id===r.owner_id);
+    const info=resolveOwner(user);
+    (r.players||[]).forEach(sid=>{
+      const pd=S.players[sid];if(!pd)return;
+      S.allRosterRows.push({sid,pd,owner:info.owner,team:info.team,
+        ra:S.RA2[sid]||0, fc:S.FC[sid]||0, blend:blendVal(sid)});
+    });
+  });
+  // Populate owner filter
+  const sel=document.getElementById('s-roster-owner');
+  sel.innerHTML='<option value="">All owners</option>';
+  [...new Set(S.allRosterRows.map(r=>r.owner))].sort().forEach(n=>{
+    const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o);
+  });
+}
+
+function renderRosterTable(){
+  S.allRosterRows.forEach(row=>{row.blend=blendVal(row.sid);});
+  const ownerF=document.getElementById('s-roster-owner')?.value||'';
+  const posF=document.getElementById('s-roster-pos')?.value||'';
+  let rows=S.allRosterRows.filter(r=>(!ownerF||r.owner===ownerF)&&(!posF||r.pd?.position===posF));
+  rows.sort((a,b)=>b[S.rosterSort]-a[S.rosterSort]);
+  if(!rows.length){
+    document.getElementById('s-roster-tbody').innerHTML=`<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">No players found</td></tr>`;return;
+  }
+  document.getElementById('s-roster-tbody').innerHTML=rows.map(row=>{
+    const pos=row.pd.position||'?';const name=`${row.pd.first_name} ${row.pd.last_name}`;
+    return`<tr><td style="cursor:pointer;font-weight:500" onclick="openModal('${row.sid}')">${name}</td>
+      <td><span class="badge ${posClass(pos)}">${pos}</span></td>
+      <td style="color:var(--muted);font-size:12px">${row.pd.team||'FA'}</td>
+      <td style="color:var(--muted);font-size:12px">${row.owner}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent)">${row.ra?fmtV(row.ra):'—'}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--green)">${row.fc?fmtV(row.fc):'—'}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--amber)">${row.blend?fmtV(row.blend):'—'}</td></tr>`;
+  }).join('');
+}
+
+function sortRosterBy(col){S.rosterSort=col;renderRosterTable();}
+
+function openModal(sid){
+  const pd=S.players[sid];if(!pd)return;
+  const name=`${pd.first_name} ${pd.last_name}`;
+  document.getElementById('modal-name').textContent=name;
+  document.getElementById('modal-meta').textContent=`${pd.position||'?'} · ${pd.team||'FA'}`;
+  const ra=S.RA2[sid]||0;const fc=S.FC[sid]||0;const blend=blendVal(sid);
+  document.getElementById('modal-values').innerHTML=`
+    <div class="mv-card"><div class="mv-source" style="color:var(--accent)">RosterAudit</div><div class="mv-val">${ra?fmtV(ra):'—'}</div><div class="mv-sub">SF value</div></div>
+    <div class="mv-card"><div class="mv-source" style="color:var(--green)">FantasyCalc</div><div class="mv-val">${fc?fmtV(fc):'—'}</div><div class="mv-sub">SF value</div></div>
+    <div class="mv-card"><div class="mv-source" style="color:var(--amber)">Blended</div><div class="mv-val">${blend?fmtV(blend):'—'}</div><div class="mv-sub">RA ${S.weights.ra}% / FC ${S.weights.fc}%</div></div>`;
+  document.getElementById('modal-links').innerHTML=`
+    <a class="modal-link" href="https://keeptradecut.com/dynasty-rankings?search=${encodeURIComponent(name)}" target="_blank">↗ KeepTradeCut</a>
+    <a class="modal-link" href="https://fantasycalc.com/dynasty-rankings?search=${encodeURIComponent(name)}" target="_blank">↗ FantasyCalc</a>
+    <a class="modal-link" href="https://rosteraudit.com" target="_blank">↗ RosterAudit</a>`;
+  document.getElementById('player-modal').classList.add('open');
+}
+function closeModal(){document.getElementById('player-modal').classList.remove('open');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+function setSStatus(text,type=''){
+  const p=document.getElementById('s-status');p.textContent=text;
+  p.className='status-pill'+(type?' '+type:'');
+}
+
+async function initSeason(){
+  setSStatus('Loading…');
+  try{
+    const [lr,ur,rr]=await Promise.all([
+      fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}`),
+      fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}/users`),
+      fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}/rosters`),
+    ]);
+    S.league=await lr.json();S.users=await ur.json();S.rosters=await rr.json();
+    document.getElementById('s-league-name').textContent=S.league.name||'Dynasty League';
+    document.getElementById('s-league-sub').textContent=`${S.league.total_rosters} teams · Season ${S.league.season} · ${S.league.status}`;
+  }catch(e){setSStatus('Sleeper error','err');return;}
+
+  // Load values in parallel
+  const [raOk,fcOk]=await Promise.all([loadSeasonRA(),loadFC()]);
+
+  setSStatus('Loading players…');
+  try{
+    const res=await fetch('https://api.sleeper.app/v1/players/nfl');
+    S.players=await res.json();
+  }catch(e){console.warn('Players load failed',e);}
+
+  setSStatus('Live ✓','live');
+  buildRosterRows();
+  renderPowerRankings();
+  renderRosterTable();
+}
+
+async function loadSeasonRA(){
+  try{
+    document.getElementById('ra-st').textContent='loading…';
+    const res=await fetch('https://rosteraudit.com/wp-json/ra/v1/rankings/values?format_key=sf_ppr');
+    if(!res.ok)throw new Error(res.status);
+    const data=await res.json();
+    Object.entries(data).forEach(([sid,v])=>{S.RA2[sid]=v.sf||v['1qb']||0;});
+    // Also sync to the shared RA object for the draft page
+    Object.entries(data).forEach(([sid,v])=>{RA[sid]={sf:v.sf||v['1qb']||0};});
+    document.getElementById('ra-st').textContent='✓ live';document.getElementById('ra-st').style.color='var(--green)';
+    return true;
+  }catch(e){document.getElementById('ra-st').textContent='⚠ failed';document.getElementById('ra-st').style.color='var(--red)';return false;}
+}
+
+async function loadFC(){
+  try{
+    document.getElementById('fc-st').textContent='loading…';
+    const res=await fetch('https://api.fantasycalc.com/values/current?isDynasty=true&numQbs=2&numTeams=12&ppr=0.5&includeAdp=false');
+    if(!res.ok)throw new Error(res.status);
+    const data=await res.json();
+    data.forEach(entry=>{
+      const sid=entry.player?.sleeperId?.toString();
+      if(sid)S.FC[sid]=entry.value||0;
+    });
+    document.getElementById('fc-st').textContent='✓ live';document.getElementById('fc-st').style.color='var(--green)';
+    return true;
+  }catch(e){document.getElementById('fc-st').textContent='⚠ failed';document.getElementById('fc-st').style.color='var(--red)';return false;}
+}
 </script>
 </body>
 </html>
