@@ -328,7 +328,7 @@ function buildRosterCards() {
       </div>
       ${posBars}
       <div class="rc-strength">
-        <span style="color:var(--muted)">Roster RA value: </span><span style="font-family:'DM Mono',monospace;color:#fff">${fmtVal(totalVal)}</span>
+        <span style="color:var(--muted)">Roster RA value: </span><span style="font-family:'DM Mono',monospace;color:var(--heading)">${fmtVal(totalVal)}</span>
         <span style="color:var(--muted);margin-left:10px">Rookies added: </span><span style="font-family:'DM Mono',monospace;color:var(--green)">+${fmtVal(rookieVal)}</span>
         ${hasROI ? `<span style="color:var(--muted);margin-left:10px">Pick cost: </span><span style="font-family:'DM Mono',monospace;color:var(--muted2)">${fmtVal(pickSlotTotal)}</span>
         <span style="color:var(--muted);margin-left:6px">→ ROI: </span><span style="font-family:'DM Mono',monospace;color:${roiColor};font-weight:600">${roiPct}%</span>` : ''}
