@@ -708,6 +708,27 @@ function buildRosterRows() {
   });
 }
 
+// ── Positional rank helper ───────────────────────────────────────────
+// Returns the rank within position based on blend value (1 = highest).
+// Rebuilds map each call — cheap enough since only called on render.
+function getPosRankMap() {
+  const byPos = {};
+  S.allRosterRows.forEach(r => {
+    const pos = r.pd?.position; if (!pos) return;
+    (byPos[pos] = byPos[pos] || []).push({sid: r.sid, val: blendVal(r.sid)});
+  });
+  const map = {};
+  Object.values(byPos).forEach(arr => {
+    arr.sort((a,b) => b.val - a.val);
+    arr.forEach((p,i) => { map[p.sid] = i + 1; });
+  });
+  return map;
+}
+window.getPosRank = function(sid) {
+  if (!S.allRosterRows?.length) return null;
+  return getPosRankMap()[sid] || null;
+};
+
 function renderRosterTable() {
   S.allRosterRows.forEach(row=>{ row.blend=blendVal(row.sid); });
   const ownerF=document.getElementById('s-roster-owner')?.value||'';
@@ -721,7 +742,7 @@ function renderRosterTable() {
     const pos=row.pd.position||'?'; const name=`${row.pd.first_name} ${row.pd.last_name}`;
     return `<tr>
       <td style="cursor:pointer" onclick="openModal('${row.sid}')"><div class="avatar-cell">${avatarImg(row.sid)}<span style="font-weight:500">${name}</span></div></td>
-      <td><span class="badge b${pos}">${pos}</span></td>
+      <td><span class="badge b${pos}" title="${pos}${getPosRank(row.sid)||''}">${pos}${getPosRank(row.sid)||''}</span></td>
       <td style="color:var(--muted);font-size:12px">${row.pd.team||'FA'}</td>
       <td style="color:var(--muted);font-size:12px">${row.owner}</td>
       <td style="color:var(--muted);font-size:12px">${row.team}</td>

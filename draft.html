@@ -189,6 +189,19 @@ function rosterAvgDiff(rid) {
 }
 
 // ── Summary cards ──────────────────────────────────────────────────
+// ── Positional rank helper (draft page) ─────────────────────────────
+window.getPosRank = function(sid) {
+  if (!window.PICKS) return null;
+  const player = PICKS.find(p => p.sid === sid);
+  if (!player) return null;
+  const pos = player.pos;
+  const sorted = PICKS.filter(p => p.pos === pos)
+    .sort((a,b) => (a.adp!==null?a.adp:999) - (b.adp!==null?b.adp:999));
+  const idx = sorted.findIndex(p => p.sid === sid);
+  return idx >= 0 ? idx + 1 : null;
+};
+
+
 function buildSummary() {
   const w = PICKS.filter(p=>p.diff!==null);
   const avg = w.reduce((s,p)=>s+p.diff,0)/w.length;
@@ -214,7 +227,7 @@ function pickRow(p, short=false) {
   return `<tr>
     <td class="pn">${p.r}.${String(p.s).padStart(2,'0')}</td>
     <td><div class="avatar-cell">${avatarImg(p.sid)}<span class="pw" style="cursor:pointer" onclick="openModal('${p.sid}')">${p.name}</span></div></td>
-    <td><span class="badge b${p.pos}">${p.pos}</span></td>
+    <td><span class="badge b${p.pos}">${p.pos}${(window.getPosRank&&window.getPosRank(p.sid))||''}</span></td>
     <td style="color:var(--muted);font-size:12px">${p.team}</td>
     <td class="av">${p.adp!==null?p.adp.toFixed(1):'—'}</td>
     <td class="${diffClass(p.diff)}">${fmtDiff(p.diff)}</td>

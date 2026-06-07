@@ -98,7 +98,9 @@ function openModal(sid) {
   const team = pd?.team     || draftPick?.team || '—';
 
   document.getElementById('modal-name').textContent = name;
-  document.getElementById('modal-meta').textContent = pos + ' · ' + team;
+  const posRank = (window.getPosRank && window.getPosRank(sid)) || null;
+  const posLabel = posRank ? pos + posRank : pos;
+  document.getElementById('modal-meta').textContent = posLabel + ' · ' + team;
   const av = document.getElementById('modal-avatar');
   av.style.display = 'block';
   av.src = sleeperImg(sid);
