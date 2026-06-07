@@ -108,6 +108,14 @@
 }
 .tc-pick-item:hover { background: var(--bg3); }
 .tc-pick-item.selected { background: var(--accent-dim); }
+.tc-picks-scroll {
+  max-height: 150px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  margin-bottom: .75rem;
+}
 .tc-pick-year {
   font-size: 10px;
   background: var(--bg4);
@@ -423,7 +431,7 @@
         <input class="tc-search" id="tc-search-a" placeholder="Search players…" oninput="tcFilterList('a')">
         <div class="tc-player-list" id="tc-list-a"></div>
         <div class="tc-picks-header">Future picks</div>
-        <div id="tc-picks-a"></div>
+        <div class="tc-picks-scroll"><div id="tc-picks-a"></div></div>
         <div style="font-size:11px;color:var(--muted);margin:.5rem 0 .25rem">Selected assets:</div>
         <div class="tc-selected-list" id="tc-selected-a">
           <div class="tc-empty-note">Nothing selected</div>
@@ -447,7 +455,7 @@
         <input class="tc-search" id="tc-search-b" placeholder="Search players…" oninput="tcFilterList('b')">
         <div class="tc-player-list" id="tc-list-b"></div>
         <div class="tc-picks-header">Future picks</div>
-        <div id="tc-picks-b"></div>
+        <div class="tc-picks-scroll"><div id="tc-picks-b"></div></div>
         <div style="font-size:11px;color:var(--muted);margin:.5rem 0 .25rem">Selected assets:</div>
         <div class="tc-selected-list" id="tc-selected-b">
           <div class="tc-empty-note">Nothing selected</div>
@@ -912,17 +920,23 @@ function tcRenderPickList(side, rid) {
   const picks = FUTURE_PICKS.filter(p => p.currentRoster === rid);
   const selIds = new Set(TC.selected[side].filter(x=>x.type==='pick').map(x=>x.id));
 
-  document.getElementById(`tc-picks-${side}`).innerHTML = picks.length
-    ? picks.map(p => {
-        const isSel = selIds.has(p.id);
-        const raVal = p.ra || 0;
-        return `<div class="tc-pick-item${isSel?' selected':''}" onclick="tcTogglePick('${side}','${p.id}')">
+  const picksEl = document.getElementById(`tc-picks-${side}`);
+  const scrollEl = picksEl.parentElement;
+  if (!picks.length) {
+    scrollEl.style.border = 'none';
+    picksEl.innerHTML = '<div style="font-size:11px;color:var(--muted);padding:4px 0">No future picks held</div>';
+  } else {
+    scrollEl.style.border = '';
+    picksEl.innerHTML = picks.map(p => {
+      const isSel = selIds.has(p.id);
+      const raVal = p.ra || 0;
+      return `<div class="tc-pick-item${isSel?' selected':''}" onclick="tcTogglePick('${side}','${p.id}')">
           <span class="tc-pick-year">${p.year}</span>
           <span class="tc-pick-round">Rd ${p.round} · ${p.slot<=4?'Early':p.slot<=8?'Mid':'Late'}</span>
           <span class="tc-pick-val">${raVal ? fmtVal(raVal) : '—'}</span>
         </div>`;
-      }).join('')
-    : '<div style="font-size:11px;color:var(--muted);padding:4px 0">No future picks held</div>';
+    }).join('');
+  }
 }
 
 function tcTogglePlayer(side, sid) {
