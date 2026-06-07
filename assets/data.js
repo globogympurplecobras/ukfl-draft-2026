@@ -151,3 +151,35 @@ const TEAMNAME_MAP = {};
 Object.values(USERNAME_MAP).forEach(v => { TEAMNAME_MAP[v.team.toLowerCase()] = v; });
 
 const LEAGUE_ID = '1313849634820476928';
+
+// 2027/28/29 future picks — 144 total (3 years × 4 rounds × 12 slots)
+// currentRoster defaults to originalRoster; update here as trades are recorded
+// ra/fc populated at runtime by tcLoadPickValues()
+const FUTURE_PICKS = (() => {
+  const picks = [];
+  const slotLabel = s => s <= 4 ? 'Early' : s <= 8 ? 'Mid' : 'Late';
+  const raSlot    = s => s <= 4 ? 'early' : s <= 8 ? 'mid'  : 'late';
+  for (const year of [2027, 2028, 2029]) {
+    for (let round = 1; round <= 4; round++) {
+      for (let slot = 1; slot <= 12; slot++) {
+        picks.push({
+          id:             `${year}_${round}_${slot}`,
+          year,
+          round,
+          slot,
+          label:          `${year} Rd${round} · ${slotLabel(slot)}`,
+          originalRoster: slot,   // slot 1–12 maps to roster ID 1–12
+          currentRoster:  slot,   // update when traded
+          raKey:          `${year}_${round}_${raSlot(slot)}`,
+          ra:             0,      // filled at runtime
+          fc:             0,
+        });
+      }
+    }
+  }
+  return picks;
+})();
+
+function getPicksForRoster(rosterId) {
+  return FUTURE_PICKS.filter(p => p.currentRoster === rosterId);
+}
