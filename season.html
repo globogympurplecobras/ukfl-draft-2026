@@ -1204,14 +1204,7 @@ function restoreSeasonHash() {
   }
 }
 
-// After RA values load, push pick values from RA data into FUTURE_PICKS
-function tcLoadPickValues() {
-  // RA pick keys format: "2027_1_early" etc. — these come back in the same
-  // values endpoint as player values. We read them straight from S.RA2 via raKey.
-  FUTURE_PICKS.forEach(p => {
-    p.ra = S.RA2[p.raKey] || 0;
-  });
-}
+// Pick values are baked into FUTURE_PICKS at init (see data.js PICK_BASE_VALUES).
 
 // ── Init ───────────────────────────────────────────────────────────
 async function initSeason() {
@@ -1242,9 +1235,6 @@ async function initSeason() {
     const res=await fetch('https://api.sleeper.app/v1/players/nfl');
     S.players=await res.json();
   } catch(e) { console.warn('Players load failed',e); }
-
-  // Populate pick values from RA data
-  tcLoadPickValues();
 
   setSStatus('Live ✓','live');
   buildRosterRows();

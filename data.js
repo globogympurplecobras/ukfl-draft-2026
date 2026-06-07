@@ -139,13 +139,25 @@ PICKS.forEach(p => {
 // Slot 1–4 = early, 5–8 = mid, 9–12 = late.
 // ra / fc values are populated at runtime by loadPickValues() in shared.js.
 
+// Pick base values by round+tier for a 12-team 2QB SF dynasty league (2027 baseline).
+// Each additional year out is discounted ~18%.
+const PICK_BASE_VALUES = {
+  '1_early': 2400, '1_mid': 1650, '1_late': 1200,
+  '2_early':  800, '2_mid':  575, '2_late':  400,
+  '3_early':  260, '3_mid':  180, '3_late':  130,
+  '4_early':  100, '4_mid':   75, '4_late':   55,
+};
+const PICK_YEAR_DISCOUNT = { 2027: 1.0, 2028: 0.82, 2029: 0.67 };
+
 const FUTURE_PICKS = (function() {
   const picks = [];
   [2027, 2028, 2029].forEach(year => {
+    const discount = PICK_YEAR_DISCOUNT[year] || 0.67;
     for (let r = 1; r <= 4; r++) {
       for (let s = 1; s <= 12; s++) {
         const tier  = s <= 4 ? 'early' : s <= 8 ? 'mid' : 'late';
         const owner = OWNER_INFO[s];
+        const baseVal = PICK_BASE_VALUES[`${r}_${tier}`] || 0;
         picks.push({
           id:            `${year}_R${r}_S${s}`,
           year,
@@ -153,10 +165,9 @@ const FUTURE_PICKS = (function() {
           slot:          s,
           label:         `${year} Rd ${r} — ${owner ? owner.owner : 'Team '+s}`,
           originalRoster: s,
-          currentRoster:  s,   // updated here when trades are recorded
-          raKey:         `${year}_${r}_${tier}`,
-          ra:            0,    // populated by loadPickValues()
-          fc:            0,    // FC doesn't publish future pick values currently
+          currentRoster:  s,
+          ra:            Math.round(baseVal * discount),
+          fc:            0,
         });
       }
     }
