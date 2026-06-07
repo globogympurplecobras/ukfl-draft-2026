@@ -140,14 +140,38 @@ PICKS.forEach(p => {
 // ra / fc values are populated at runtime by loadPickValues() in shared.js.
 
 // Pick base values by round+tier for a 12-team 2QB SF dynasty league (2027 baseline).
-// Each additional year out is discounted ~18%.
+// Values sourced from RosterAudit.com pick rankings (SF/PPR, June 2026).
+// Each additional year out is discounted ~33% (0.67x per year, per RA 2027→2028 ratio).
 const PICK_BASE_VALUES = {
-  '1_early': 2400, '1_mid': 1650, '1_late': 1200,
-  '2_early':  800, '2_mid':  575, '2_late':  400,
-  '3_early':  260, '3_mid':  180, '3_late':  130,
-  '4_early':  100, '4_mid':   75, '4_late':   55,
+  '1_early': 5122, '1_mid': 2725, '1_late': 1713,
+  '2_early':  936, '2_mid':  712, '2_late':  403,
+  '3_early':  255, '3_mid':  189, '3_late':  116,
+  '4_early':  100, '4_mid':  107, '4_late':   76,
 };
-const PICK_YEAR_DISCOUNT = { 2027: 1.0, 2028: 0.82, 2029: 0.67 };
+const PICK_YEAR_DISCOUNT = { 2027: 1.0, 2028: 0.67, 2029: 0.45 };
+
+// FantasyCalc pick values (SF/PPR, 12-team 2QB, June 2026).
+// FC only publishes round averages; tiers are split proportionally using RA early/mid/late ratios.
+const PICK_FC_VALUES = {
+  2027: {
+    '1_early': 4900, '1_mid': 2608, '1_late': 1639,
+    '2_early': 2174, '2_mid': 1653, '2_late':  936,
+    '3_early': 1500, '3_mid': 1112, '3_late':  682,
+    '4_early':  916, '4_mid':  980, '4_late':  697,
+  },
+  2028: {
+    '1_early': 3540, '1_mid': 1883, '1_late': 1184,
+    '2_early': 1896, '2_mid': 1442, '2_late':  817,
+    '3_early': 1397, '3_mid': 1036, '3_late':  635,
+    '4_early':  882, '4_mid':  944, '4_late':  670,
+  },
+  2029: {
+    '1_early': 3338, '1_mid': 1776, '1_late': 1116,
+    '2_early': 1784, '2_mid': 1357, '2_late':  768,
+    '3_early': 1385, '3_mid': 1027, '3_late':  630,
+    '4_early':  886, '4_mid':  948, '4_late':  674,
+  },
+};
 
 const FUTURE_PICKS = (function() {
   const picks = [];
@@ -156,8 +180,10 @@ const FUTURE_PICKS = (function() {
     for (let r = 1; r <= 4; r++) {
       for (let s = 1; s <= 12; s++) {
         const tier  = s <= 4 ? 'early' : s <= 8 ? 'mid' : 'late';
+        const key   = `${r}_${tier}`;
         const owner = OWNER_INFO[s];
-        const baseVal = PICK_BASE_VALUES[`${r}_${tier}`] || 0;
+        const baseVal = PICK_BASE_VALUES[key] || 0;
+        const fcVal   = (PICK_FC_VALUES[year] || {})[key] || 0;
         picks.push({
           id:            `${year}_R${r}_S${s}`,
           year,
@@ -167,7 +193,7 @@ const FUTURE_PICKS = (function() {
           originalRoster: s,
           currentRoster:  s,
           ra:            Math.round(baseVal * discount),
-          fc:            0,
+          fc:            fcVal,
         });
       }
     }

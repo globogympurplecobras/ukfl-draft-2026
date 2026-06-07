@@ -231,7 +231,16 @@
         </div>
       </div>
       <div class="tc-verdict-banner" id="tv-banner">—</div>
-      <p style="font-size:11px;color:var(--muted);margin-top:.6rem;text-align:center">Pick values from RosterAudit. Future pick FC values not published — RA only used for picks.</p>
+      <details style="margin-top:.8rem;font-size:11px;color:var(--muted)">
+        <summary style="cursor:pointer;text-align:center;list-style:none">ℹ️ How pick values are calculated</summary>
+        <div style="margin-top:.5rem;line-height:1.6;max-width:520px;margin-left:auto;margin-right:auto">
+          <p><strong style="color:var(--fg)">Tiers:</strong> Each round is split into Early (slots 1–4), Mid (5–8), and Late (9–12) based on where the pick falls in the draft order.</p>
+          <p><strong style="color:var(--fg)">RosterAudit values</strong> are taken directly from RA's published pick rankings for a 12-team 2QB SF league. A 2027 Early 1st is worth ~5,100 on RA.</p>
+          <p><strong style="color:var(--fg)">FantasyCalc values</strong> are based on FC's round averages (FC doesn't publish tier breakdowns), split proportionally using the same Early/Mid/Late ratios as RA. FC tends to value rounds 2–4 significantly higher than RA.</p>
+          <p><strong style="color:var(--fg)">Year discount:</strong> Picks further out are worth less. Based on RA's own figures, each year reduces value by ~33% — so a 2028 pick is worth about 67% of the same 2027 pick. FC's discount is softer, especially into 2029.</p>
+          <p><strong style="color:var(--fg)">Blended value:</strong> The calculator blends RA and FC based on the weight slider. Shifting toward FC will increase the value of later-round and further-out picks.</p>
+        </div>
+      </details>
     </div>
   </div>
 
