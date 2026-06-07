@@ -414,7 +414,7 @@
       <!-- SIDE A -->
       <div class="tc-side">
         <div class="tc-side-header">
-          <span class="tc-side-label">Side A</span>
+          <span class="tc-side-label">Side A Sends</span>
           <span class="tc-side-total" id="tc-total-a" style="color:var(--green)">—</span>
         </div>
         <select class="tc-team-select" id="tc-team-a" onchange="tcBuildLists('a')">
@@ -438,7 +438,7 @@
       <!-- SIDE B -->
       <div class="tc-side">
         <div class="tc-side-header">
-          <span class="tc-side-label">Side B</span>
+          <span class="tc-side-label">Side B Sends</span>
           <span class="tc-side-total" id="tc-total-b" style="color:var(--red)">—</span>
         </div>
         <select class="tc-team-select" id="tc-team-b" onchange="tcBuildLists('b')">
@@ -1002,17 +1002,27 @@ function tcRenderVerdict() {
   const tA = totals('a');
   const tB = totals('b');
 
-  function verdictFor(srcA, srcB, label) {
-    const diff = srcA - srcB;
-    const winner = Math.abs(diff) < 50 ? 'Even'
-      : diff > 0 ? 'Side A wins' : 'Side B wins';
-    const margin = Math.abs(diff);
-    return { winner, margin: fmtVal(margin) };
+  // diff > 0 means Side A sends more value → trade favours Side B
+  // diff < 0 means Side B sends more value → trade favours Side A
+  function verdictFor(srcA, srcB) {
+    const diff = srcA - srcB; // positive = A overpays
+    const abs = Math.abs(diff);
+    let grade, favours;
+    if (abs < 50) {
+      grade = 'Balanced'; favours = 'even';
+    } else if (abs < 200) {
+      grade = 'Slight edge'; favours = diff > 0 ? 'b' : 'a';
+    } else if (abs < 500) {
+      grade = 'Favours'; favours = diff > 0 ? 'b' : 'a';
+    } else {
+      grade = 'Heavily favours'; favours = diff > 0 ? 'b' : 'a';
+    }
+    return { grade, favours, margin: fmtVal(abs) };
   }
 
-  const vRA = verdictFor(tA.ra, tB.ra, 'RA');
-  const vFC = verdictFor(tA.fc, tB.fc, 'FC');
-  const vBL = verdictFor(tA.bl, tB.bl, 'Blend');
+  const vRA = verdictFor(tA.ra, tB.ra);
+  const vFC = verdictFor(tA.fc, tB.fc);
+  const vBL = verdictFor(tA.bl, tB.bl);
 
   const nameA = document.getElementById('tc-team-a');
   const nameB = document.getElementById('tc-team-b');
@@ -1022,14 +1032,15 @@ function tcRenderVerdict() {
   function renderWinner(v, elW, elM) {
     const w = document.getElementById(elW);
     const m = document.getElementById(elM);
-    if (v.winner === 'Even') {
-      w.textContent = 'Even'; w.style.color = 'var(--muted2)';
-    } else if (v.winner === 'Side A wins') {
-      w.textContent = `${labelA} wins`; w.style.color = 'var(--green)';
+    if (v.favours === 'even') {
+      w.textContent = 'Balanced'; w.style.color = 'var(--muted2)';
+      m.textContent = 'Close trade';
     } else {
-      w.textContent = `${labelB} wins`; w.style.color = 'var(--red)';
+      const beneficiary = v.favours === 'b' ? labelB : labelA;
+      const colour = v.favours === 'b' ? 'var(--red)' : 'var(--green)';
+      w.textContent = `${v.grade} ${beneficiary}`; w.style.color = colour;
+      m.textContent = `by ${v.margin}`;
     }
-    m.textContent = v.winner === 'Even' ? 'Close trade' : `by ${v.margin}`;
   }
 
   renderWinner(vRA, 'tv-ra-winner', 'tv-ra-margin');
@@ -1037,15 +1048,15 @@ function tcRenderVerdict() {
   renderWinner(vBL, 'tv-bl-winner', 'tv-bl-margin');
 
   // Consensus banner: 2/3 sources agree
-  const votes = [vRA, vFC, vBL].map(v => v.winner);
-  const aWins = votes.filter(v=>v==='Side A wins').length;
-  const bWins = votes.filter(v=>v==='Side B wins').length;
+  const votes = [vRA, vFC, vBL].map(v => v.favours);
+  const aFavours = votes.filter(v=>v==='a').length;
+  const bFavours = votes.filter(v=>v==='b').length;
   const banner = document.getElementById('tv-banner');
-  if (aWins >= 2) {
-    banner.textContent = `✓ Consensus: ${labelA} wins this trade`;
+  if (aFavours >= 2) {
+    banner.textContent = `✓ Consensus: trade favours ${labelA}`;
     banner.className = 'tc-verdict-banner a-wins';
-  } else if (bWins >= 2) {
-    banner.textContent = `✓ Consensus: ${labelB} wins this trade`;
+  } else if (bFavours >= 2) {
+    banner.textContent = `✓ Consensus: trade favours ${labelB}`;
     banner.className = 'tc-verdict-banner b-wins';
   } else {
     banner.textContent = 'Sources disagree — check each metric above';
