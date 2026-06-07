@@ -234,6 +234,79 @@ tbody tr:hover{background:rgba(255,255,255,0.025)}
 .modal-link{font-size:11px;padding:5px 12px;border-radius:var(--radius);border:1px solid var(--border2);color:var(--muted);text-decoration:none;transition:all .15s}
 .modal-link:hover{color:#fff;border-color:var(--accent)}
 
+/* ── NOTES ── */
+.note-area{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:'DM Sans',sans-serif;font-size:12px;padding:8px 10px;resize:vertical;min-height:52px;margin-top:8px;outline:none}
+.note-area:focus{border-color:var(--accent)}
+.note-area::placeholder{color:var(--muted)}
+.note-saved{font-size:10px;color:var(--green);margin-top:3px;opacity:0;transition:opacity .4s}
+.note-saved.show{opacity:1}
+
+/* ── TRADE CALCULATOR ── */
+.trade-wrap{display:grid;grid-template-columns:1fr auto 1fr;gap:1rem;align-items:start}
+@media(max-width:768px){.trade-wrap{grid-template-columns:1fr}}
+.trade-side{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-xl);padding:1.1rem}
+.trade-side-title{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:.75rem}
+.trade-player-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
+.trade-player-row:last-child{border:none}
+.trade-remove{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0 4px;line-height:1;transition:color .15s;flex-shrink:0}
+.trade-remove:hover{color:var(--red)}
+.trade-player-val{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.trade-total-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-top:.75rem;margin-bottom:2px}
+.trade-total{font-family:'DM Mono',monospace;font-size:1.1rem;font-weight:600;color:#fff;padding-top:.5rem;border-top:1px solid var(--border2)}
+.trade-search-wrap{position:relative;margin-bottom:.75rem}
+.trade-search{width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:12px;padding:7px 10px;border-radius:var(--radius);outline:none}
+.trade-search:focus{border-color:var(--accent)}
+.trade-search::placeholder{color:var(--muted)}
+.trade-dropdown{position:absolute;top:100%;left:0;right:0;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);z-index:100;max-height:200px;overflow-y:auto;display:none}
+.trade-dropdown.show{display:block}
+.trade-dd-item{padding:7px 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border)}
+.trade-dd-item:last-child{border:none}
+.trade-dd-item:hover{background:var(--bg3)}
+.trade-dd-val{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-left:auto}
+.trade-verdict{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-xl);padding:1.1rem;text-align:center;min-width:150px}
+.scale-track{width:100%;height:10px;background:var(--bg3);border-radius:5px;position:relative;overflow:hidden;margin:10px 0 4px}
+.scale-fill-left{position:absolute;left:0;top:0;height:100%;background:var(--accent);transition:width .5s cubic-bezier(.4,0,.2,1)}
+.scale-fill-right{position:absolute;right:0;top:0;height:100%;background:var(--green);transition:width .5s cubic-bezier(.4,0,.2,1)}
+.scale-mid{position:absolute;left:50%;top:0;transform:translateX(-50%);width:2px;height:100%;background:var(--border2)}
+.scale-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);font-family:'DM Mono',monospace}
+.verdict-tag{display:inline-block;font-size:12px;font-weight:600;font-family:'DM Mono',monospace;padding:4px 12px;border-radius:20px;margin-bottom:6px}
+.verdict-fair{background:rgba(255,255,255,0.06);color:var(--muted2)}
+.verdict-slight{background:var(--blue-bg);color:var(--accent)}
+.verdict-clear{background:var(--amber-bg);color:var(--amber)}
+.verdict-heavy{background:var(--red-bg);color:var(--red)}
+.verdict-label{font-size:11px;color:var(--muted);margin-top:4px}
+.trade-source-row{display:flex;gap:6px;margin-top:.75rem;flex-wrap:wrap;justify-content:center}
+.trade-src-badge{font-size:10px;font-family:'DM Mono',monospace;padding:3px 8px;border-radius:4px;background:var(--bg3);border:1px solid var(--border)}
+.trade-empty{color:var(--muted);font-size:12px;padding:.75rem 0;font-style:italic}
+
+/* ── NEEDS (in-season) ── */
+.needs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.needs-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-xl);padding:1rem 1.1rem}
+.needs-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem}
+.nc-owner{font-weight:600;font-size:14px;color:#fff}
+.nc-team{font-size:11px;color:var(--muted);margin-top:2px}
+.nc-pos-row{display:grid;grid-template-columns:28px 1fr 70px;gap:6px;align-items:center;margin-bottom:5px}
+.nc-bar-track{height:7px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden;position:relative}
+.nc-bar-fill{height:100%;border-radius:3px;position:absolute;left:0;top:0}
+.nc-vals{font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);text-align:right}
+.nc-thin-tag{font-size:10px;background:var(--red-bg);color:var(--red);border-radius:3px;padding:1px 5px;margin-top:.5rem;display:inline-block;margin-right:3px}
+.nc-ok-tag{font-size:10px;background:var(--green-bg);color:var(--green);border-radius:3px;padding:1px 5px;margin-top:.5rem;display:inline-block;margin-right:3px}
+
+/* ── WIN-NOW QUADRANT ── */
+.quadrant-wrap{width:100%;height:440px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-xl);position:relative}
+.quadrant-legend{display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:.75rem;font-size:11px;color:var(--muted)}
+.ql-item{display:flex;align-items:center;gap:5px}
+.ql-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+/* ── MODAL POSITION RANKS ── */
+.modal-pos-ranks{background:var(--bg3);border-radius:var(--radius);padding:.75rem 1rem;margin-bottom:1rem}
+.mpr-title{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:.5rem}
+.mpr-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:1px solid var(--border)}
+.mpr-row:last-child{border:none}
+.mpr-source{font-size:11px;color:var(--muted2)}
+.mpr-rank{font-family:'DM Mono',monospace;font-size:12px;font-weight:600;color:#fff}
+.mpr-rank.top5{color:var(--green)}.mpr-rank.top12{color:var(--amber)}
+
 /* coming soon */
 .coming-soon{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4rem 2rem;text-align:center;gap:.75rem}
 .cs-icon{font-size:2.5rem;opacity:.35}
@@ -378,6 +451,8 @@ footer a{color:var(--accent);text-decoration:none}
     <div class="season-tabs">
       <button class="stab-btn active" onclick="showSeasonTab('power',this)">Power Rankings</button>
       <button class="stab-btn" onclick="showSeasonTab('srosters',this)">Rosters</button>
+      <button class="stab-btn" onclick="showSeasonTab('sneeds',this)">Team Needs</button>
+      <button class="stab-btn" onclick="showSeasonTab('quadrant',this)">Win-Now vs Rebuild</button>
       <button class="stab-btn" onclick="showSeasonTab('trade',this)">Trade Calculator</button>
       <button class="stab-btn" onclick="showSeasonTab('tradedb',this)">Trade Database</button>
       <button class="stab-btn" onclick="showSeasonTab('injuries',this)">Injury Tracker</button>
@@ -439,9 +514,83 @@ footer a{color:var(--accent);text-decoration:none}
       </div>
     </div>
 
-    <!-- Coming soon tabs -->
+    <!-- Team Needs -->
+    <div id="stab-sneeds" class="stab-pane">
+      <div class="filters" style="margin-bottom:1rem">
+        <div class="vs-toggle">
+          <button class="vs-btn active" onclick="setValSrc('blend',this);renderSeasonNeeds()">Blend</button>
+          <button class="vs-btn" onclick="setValSrc('ra',this);renderSeasonNeeds()">RA</button>
+          <button class="vs-btn" onclick="setValSrc('fc',this);renderSeasonNeeds()">FC</button>
+        </div>
+        <select id="needs-sort" onchange="renderSeasonNeeds()" style="margin-left:8px">
+          <option value="total">Sort: Total value</option>
+          <option value="thin">Sort: Most needs</option>
+          <option value="name">Sort: Owner name</option>
+        </select>
+      </div>
+      <div class="needs-grid" id="season-needs-grid"><div style="color:var(--muted);font-size:13px;padding:2rem">Loading roster data…</div></div>
+      <p style="font-size:11px;color:var(--muted);margin-top:12px">A position flagged as <span style="color:var(--red)">thin</span> sits in the bottom third of the league for that position by value. Based on live Sleeper rosters.</p>
+    </div>
+
+    <!-- Win-Now vs Rebuild -->
+    <div id="stab-quadrant" class="stab-pane">
+      <div class="filters" style="margin-bottom:1rem">
+        <div class="vs-toggle">
+          <button class="vs-btn active" onclick="setValSrc('blend',this);renderQuadrant()">Blend</button>
+          <button class="vs-btn" onclick="setValSrc('ra',this);renderQuadrant()">RA</button>
+          <button class="vs-btn" onclick="setValSrc('fc',this);renderQuadrant()">FC</button>
+        </div>
+        <span style="font-size:11px;color:var(--muted);margin-left:8px">Age data from Sleeper player database</span>
+      </div>
+      <div class="quadrant-wrap"><canvas id="quadrant-chart"></canvas></div>
+      <div class="quadrant-legend" id="quadrant-legend"></div>
+      <p style="font-size:11px;color:var(--muted);margin-top:.75rem"><strong style="color:var(--text)">X-axis</strong> = roster youth (higher = younger roster). <strong style="color:var(--text)">Y-axis</strong> = total roster value. Top-right = dynasty powerhouse. Top-left = win-now. Bottom-right = rebuild. Bottom-left = tough spot.</p>
+    </div>
+
+    <!-- Trade Calculator -->
     <div id="stab-trade" class="stab-pane">
-      <div class="coming-soon"><div class="cs-icon">⚖️</div><div class="cs-title">Trade Calculator</div><div class="cs-desc">Multi-source trade evaluator with RA, FC, and blended values — coming next. Build both sides of a trade and see each source's verdict side by side.</div></div>
+      <div class="filters" style="margin-bottom:1rem">
+        <div class="vs-toggle">
+          <button class="vs-btn active" onclick="setValSrc('blend',this);updateTradeVerdict()">Blend</button>
+          <button class="vs-btn" onclick="setValSrc('ra',this);updateTradeVerdict()">RA</button>
+          <button class="vs-btn" onclick="setValSrc('fc',this);updateTradeVerdict()">FC</button>
+        </div>
+        <button onclick="clearTrade()" style="margin-left:auto;background:var(--bg3);border:1px solid var(--border2);color:var(--muted);font-size:11px;padding:4px 12px;border-radius:var(--radius);cursor:pointer">Clear all</button>
+      </div>
+      <div class="trade-wrap">
+        <div class="trade-side">
+          <div class="trade-side-title">Side A — giving</div>
+          <div class="trade-search-wrap">
+            <input class="trade-search" id="trade-search-a" placeholder="Search players…" oninput="tradeSearch('a')" autocomplete="off">
+            <div class="trade-dropdown" id="trade-dd-a"></div>
+          </div>
+          <div id="trade-players-a"><div class="trade-empty">No players added</div></div>
+          <div class="trade-total-label">Total value</div>
+          <div class="trade-total" id="trade-total-a">—</div>
+        </div>
+        <div class="trade-verdict">
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:.5rem">Verdict</div>
+          <div id="trade-verdict-tag" class="verdict-tag verdict-fair">—</div>
+          <div class="scale-track">
+            <div class="scale-fill-left" id="scale-left" style="width:0%"></div>
+            <div class="scale-fill-right" id="scale-right" style="width:0%"></div>
+            <div class="scale-mid"></div>
+          </div>
+          <div class="scale-labels"><span id="scale-label-a">A</span><span id="scale-label-b">B</span></div>
+          <div class="verdict-label" id="trade-verdict-desc">Add players to both sides</div>
+          <div class="trade-source-row" id="trade-source-row"></div>
+        </div>
+        <div class="trade-side">
+          <div class="trade-side-title">Side B — receiving</div>
+          <div class="trade-search-wrap">
+            <input class="trade-search" id="trade-search-b" placeholder="Search players…" oninput="tradeSearch('b')" autocomplete="off">
+            <div class="trade-dropdown" id="trade-dd-b"></div>
+          </div>
+          <div id="trade-players-b"><div class="trade-empty">No players added</div></div>
+          <div class="trade-total-label">Total value</div>
+          <div class="trade-total" id="trade-total-b">—</div>
+        </div>
+      </div>
     </div>
     <div id="stab-tradedb" class="stab-pane">
       <div class="coming-soon"><div class="cs-icon">📋</div><div class="cs-title">Trade Database</div><div class="cs-desc">All league trades with live pick resolution — when a pick gets used, this updates to show the player selected. Coming soon.</div></div>
@@ -468,6 +617,10 @@ footer a{color:var(--accent);text-decoration:none}
       </div>
     </div>
     <div class="modal-values" id="modal-values"></div>
+    <div class="modal-pos-ranks" id="modal-pos-ranks" style="display:none">
+      <div class="mpr-title">Position ranking</div>
+      <div id="modal-pos-ranks-body"></div>
+    </div>
     <div class="modal-links" id="modal-links"></div>
   </div>
 </div>
@@ -691,7 +844,10 @@ function buildRosterCards(){
       <div style="font-size:11px;color:${gradeColor};font-family:'DM Mono',monospace;margin-top:3px">${avgStr} avg diff</div></div></div>
       ${posBars}<div class="rc-strength"><span style="color:var(--muted)">Roster RA value: </span><span style="font-family:'DM Mono',monospace;color:#fff">${fmtVal(totalVal)}</span>
       <span style="color:var(--muted);margin-left:10px">Rookies added: </span><span style="font-family:'DM Mono',monospace;color:var(--green)">+${fmtVal(rookieVal)}</span></div>
-      <div class="rc-rookies"><div class="rc-rookie-label">2026 rookies · RA value · ADP diff</div>${rookieItems}</div></div>`;
+      <div class="rc-rookies"><div class="rc-rookie-label">2026 rookies · RA value · ADP diff</div>${rookieItems}</div>
+      <textarea class="note-area" placeholder="Notes for ${info.owner}…" oninput="saveNote('draft-note-${rid}',this)">${localStorage.getItem('draft-note-'+rid)||''}</textarea>
+      <div class="note-saved" id="note-saved-${rid}">✓ saved</div>
+      </div>`;
   }).join('');
 }
 
@@ -797,6 +953,12 @@ async function loadRaValues(){
   }
 }
 
+function saveNote(key,el){
+  localStorage.setItem(key,el.value);
+  const saved=el.nextElementSibling;
+  if(saved){saved.classList.add('show');clearTimeout(saved._t);saved._t=setTimeout(()=>saved.classList.remove('show'),1500);}
+}
+
 async function initDraft(){
   await loadRaValues();
   document.getElementById('app').style.display='block';
@@ -889,6 +1051,8 @@ function showSeasonTab(id,btn){
   document.querySelectorAll('.stab-pane').forEach(el=>el.classList.remove('active'));
   document.querySelectorAll('.stab-btn').forEach(el=>el.classList.remove('active'));
   document.getElementById('stab-'+id).classList.add('active');btn.classList.add('active');
+  if(id==='sneeds'&&S.rosters.length)renderSeasonNeeds();
+  if(id==='quadrant'&&S.rosters.length)renderQuadrant();
 }
 
 function rosterPosVals(roster){
@@ -968,17 +1132,230 @@ function renderPowerRankings(){
           <div class="pr-detail-stat"><div class="pds-label">TE</div><div class="pds-val" style="color:var(--te)">${fmtV(t.pv.TE)}</div></div>
         </div>
         <div><div class="pl-header">Top assets · click to view values</div>${playerRows||'<span style="color:var(--muted);font-size:11px">No value data yet</span>'}</div>
+        <textarea class="note-area" placeholder="Notes for ${info.owner}…" onclick="event.stopPropagation()" oninput="saveNote('pr-note-${t.roster?.roster_id||rank}',this)">${localStorage.getItem('pr-note-'+(t.roster?.roster_id||rank))||''}</textarea>
+        <div class="note-saved">✓ saved</div>
       </div>
     </div>`;
   }).join('');
 }
 
 function togglePRCard(e,el){
-  if(e.target.classList.contains('pl-name'))return;
+  if(e.target.tagName==='TEXTAREA'||e.target.classList.contains('pl-name'))return;
   const was=el.classList.contains('expanded');
   document.querySelectorAll('.pr-card.expanded').forEach(c=>c.classList.remove('expanded'));
   if(!was)el.classList.add('expanded');
 }
+
+// ── TEAM NEEDS (IN-SEASON) ───────────────────────────────
+function renderSeasonNeeds(){
+  if(!S.rosters.length)return;
+  const rosterPVs=S.rosters.map(r=>{
+    const user=S.users.find(u=>u.user_id===r.owner_id);
+    const info=resolveOwner(user);
+    const pv={QB:0,RB:0,WR:0,TE:0};
+    (r.players||[]).forEach(sid=>{
+      const pos=S.players[sid]?.position;
+      if(pos&&pv[pos]!==undefined)pv[pos]+=getVal(sid);
+    });
+    const total=Object.values(pv).reduce((s,v)=>s+v,0);
+    return{r,info,pv,total};
+  });
+  const thinThresh={};
+  ['QB','RB','WR','TE'].forEach(pos=>{
+    const sorted=[...rosterPVs.map(rv=>rv.pv[pos])].sort((a,b)=>a-b);
+    thinThresh[pos]=sorted[Math.floor(sorted.length/3)];
+  });
+  const maxPv={QB:1,RB:1,WR:1,TE:1};
+  ['QB','RB','WR','TE'].forEach(pos=>{maxPv[pos]=Math.max(...rosterPVs.map(rv=>rv.pv[pos]))||1;});
+  const sortMode=document.getElementById('needs-sort').value;
+  let sorted=[...rosterPVs];
+  if(sortMode==='total')sorted.sort((a,b)=>b.total-a.total);
+  else if(sortMode==='thin')sorted.sort((a,b)=>{
+    const ta=['QB','RB','WR','TE'].filter(p=>a.pv[p]<=thinThresh[p]).length;
+    const tb=['QB','RB','WR','TE'].filter(p=>b.pv[p]<=thinThresh[p]).length;
+    return tb-ta;
+  });
+  else sorted.sort((a,b)=>a.info.owner.localeCompare(b.info.owner));
+  const POS_COL_={QB:'#5b8af0',RB:'#3ecf8e',WR:'#f5a623',TE:'#c084fc'};
+  document.getElementById('season-needs-grid').innerHTML=sorted.map(rv=>{
+    const thinPos=['QB','RB','WR','TE'].filter(p=>rv.pv[p]<=thinThresh[p]);
+    const strongPos=['QB','RB','WR','TE'].filter(p=>rv.pv[p]>thinThresh[p]*1.5);
+    const bars=['QB','RB','WR','TE'].map(pos=>{
+      const val=rv.pv[pos]||0;const pct=Math.round(val/maxPv[pos]*100);
+      const thin=val<=thinThresh[pos];
+      return`<div class="nc-pos-row">
+        <span style="font-size:10px;font-family:'DM Mono',monospace;font-weight:600;color:${POS_COL_[pos]}">${pos}</span>
+        <div class="nc-bar-track"><div class="nc-bar-fill" style="width:${pct}%;background:${thin?'var(--red)':POS_COL_[pos]};opacity:${thin?0.6:0.85}"></div></div>
+        <span class="nc-vals">${fmtV(val)}</span>
+      </div>`;
+    }).join('');
+    return`<div class="needs-card">
+      <div class="needs-card-header">
+        <div><div class="nc-owner">${rv.info.owner}</div><div class="nc-team">${rv.info.team}</div></div>
+        <div style="text-align:right"><div style="font-family:'DM Mono',monospace;font-size:1rem;font-weight:600;color:#fff">${fmtV(rv.total)}</div><div style="font-size:10px;color:var(--muted)">total value</div></div>
+      </div>
+      ${bars}
+      <div style="margin-top:.6rem;display:flex;gap:4px;flex-wrap:wrap">
+        ${thinPos.map(p=>`<span class="nc-thin-tag">⚠ ${p} thin</span>`).join('')}
+        ${strongPos.map(p=>`<span class="nc-ok-tag">✓ ${p}</span>`).join('')}
+        ${thinPos.length===0?`<span style="font-size:10px;color:var(--green)">No obvious weaknesses</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── WIN-NOW VS REBUILD QUADRANT ───────────────────────────
+let _quadrantChart=null;
+function renderQuadrant(){
+  if(!S.rosters.length)return;
+  const points=S.rosters.map(r=>{
+    const user=S.users.find(u=>u.user_id===r.owner_id);
+    const info=resolveOwner(user);
+    let totalVal=0,weightedYouth=0;
+    (r.players||[]).forEach(sid=>{
+      const pd=S.players[sid];if(!pd)return;
+      const val=getVal(sid);if(!val)return;
+      const age=pd.age||26;
+      totalVal+=val;weightedYouth+=val*(30-age);
+    });
+    const youthScore=totalVal>0?weightedYouth/totalVal:0;
+    return{info,totalVal,youthScore};
+  }).filter(p=>p.totalVal>0);
+  const midX=(Math.min(...points.map(p=>p.youthScore))+Math.max(...points.map(p=>p.youthScore)))/2;
+  const midY=(Math.min(...points.map(p=>p.totalVal))+Math.max(...points.map(p=>p.totalVal)))/2;
+  const ptColors=points.map(p=>{
+    const hi=p.totalVal>=midY,young=p.youthScore>=midX;
+    if(hi&&young)return'#3ecf8e';if(hi&&!young)return'#f5a623';
+    if(!hi&&young)return'#5b8af0';return'#f06065';
+  });
+  const canvas=document.getElementById('quadrant-chart');
+  if(_quadrantChart){_quadrantChart.destroy();}
+  _quadrantChart=new Chart(canvas,{
+    type:'scatter',
+    data:{datasets:[{
+      data:points.map(p=>({x:p.youthScore,y:p.totalVal,label:p.info.owner})),
+      backgroundColor:ptColors,pointRadius:10,pointHoverRadius:13,
+    }]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{
+        const pt=points[ctx.dataIndex];
+        const hi=pt.totalVal>=midY,young=pt.youthScore>=midX;
+        const quad=hi&&young?'Dynasty Core':hi&&!young?'Win-Now':!hi&&young?'Rebuilding':'Tough Spot';
+        return[pt.info.owner,`Value: ${fmtV(pt.totalVal)}`,quad];
+      }}}},
+      scales:{
+        x:{title:{display:true,text:'Roster Youth Score (higher = younger)',color:'#7a8099',font:{size:11}},ticks:{color:'#7a8099'},grid:{color:'rgba(255,255,255,0.05)'}},
+        y:{title:{display:true,text:'Total Roster Value',color:'#7a8099',font:{size:11}},ticks:{color:'#7a8099',callback:v=>fmtV(v)},grid:{color:'rgba(255,255,255,0.05)'}},
+      },
+    },
+    plugins:[{id:'quadrantLines',afterDraw(chart){
+      const{ctx,scales:{x,y},chartArea}=chart;
+      const mxPx=x.getPixelForValue(midX),myPx=y.getPixelForValue(midY);
+      ctx.save();ctx.strokeStyle='rgba(255,255,255,0.1)';ctx.lineWidth=1.5;ctx.setLineDash([6,4]);
+      ctx.beginPath();ctx.moveTo(mxPx,chartArea.top);ctx.lineTo(mxPx,chartArea.bottom);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(chartArea.left,myPx);ctx.lineTo(chartArea.right,myPx);ctx.stroke();
+      ctx.restore();
+      ctx.save();ctx.font='10px DM Mono,monospace';ctx.fillStyle='rgba(255,255,255,0.2)';
+      ctx.textAlign='right';ctx.fillText('Dynasty Core',chartArea.right-5,chartArea.top+14);
+      ctx.textAlign='left';ctx.fillText('Win-Now',chartArea.left+5,chartArea.top+14);
+      ctx.textAlign='right';ctx.fillText('Rebuild',chartArea.right-5,chartArea.bottom-8);
+      ctx.textAlign='left';ctx.fillText('Tough Spot',chartArea.left+5,chartArea.bottom-8);
+      ctx.restore();
+      ctx.save();ctx.font='bold 10px DM Sans,sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';
+      points.forEach((pt,i)=>{
+        const px=x.getPixelForValue(pt.youthScore),py=y.getPixelForValue(pt.totalVal);
+        ctx.fillText(pt.info.owner,px,py-14);
+      });ctx.restore();
+    }}]
+  });
+  document.getElementById('quadrant-legend').innerHTML=[
+    {col:'#3ecf8e',label:'Dynasty Core — high value + young'},
+    {col:'#f5a623',label:'Win-Now — high value + older'},
+    {col:'#5b8af0',label:'Rebuild — lower value + young'},
+    {col:'#f06065',label:'Tough Spot — lower value + older'},
+  ].map(l=>`<div class="ql-item"><div class="ql-dot" style="background:${l.col}"></div><span>${l.label}</span></div>`).join('');
+}
+
+// ── TRADE CALCULATOR ─────────────────────────────────────
+const TRADE={a:[],b:[]};
+function tradeSearch(side){
+  const q=document.getElementById(`trade-search-${side}`).value.trim().toLowerCase();
+  const dd=document.getElementById(`trade-dd-${side}`);
+  if(q.length<2){dd.classList.remove('show');return;}
+  const allSids=[...new Set([...Object.keys(S.RA2),...Object.keys(S.FC)])].filter(sid=>getVal(sid)>0);
+  const results=allSids.map(sid=>{
+    const pd=S.players[sid];if(!pd)return null;
+    const name=`${pd.first_name||''} ${pd.last_name||''}`.trim().toLowerCase();
+    if(!name.includes(q))return null;
+    return{sid,name:`${pd.first_name} ${pd.last_name}`,pos:pd.position||'?',team:pd.team||'FA',val:getVal(sid)};
+  }).filter(Boolean).sort((a,b)=>b.val-a.val).slice(0,8);
+  if(!results.length){dd.classList.remove('show');return;}
+  dd.innerHTML=results.map(r=>`<div class="trade-dd-item" onclick="tradeAdd('${side}','${r.sid}','${r.name.replace(/'/g,"\\'")}','${r.pos}','${r.team}')">
+    ${avatarImg(r.sid,'player-avatar-sm')}
+    <span class="badge b${r.pos}">${r.pos}</span>
+    <span>${r.name}</span><span style="font-size:11px;color:var(--muted)">${r.team}</span>
+    <span class="trade-dd-val">${fmtV(r.val)}</span>
+  </div>`).join('');
+  dd.classList.add('show');
+}
+function tradeAdd(side,sid,name,pos,team){
+  if(TRADE[side].find(p=>p.sid===sid))return;
+  TRADE[side].push({sid,name,pos,team});
+  document.getElementById(`trade-search-${side}`).value='';
+  document.getElementById(`trade-dd-${side}`).classList.remove('show');
+  renderTradeSide(side);updateTradeVerdict();
+}
+function tradeRemove(side,sid){TRADE[side]=TRADE[side].filter(p=>p.sid!==sid);renderTradeSide(side);updateTradeVerdict();}
+function renderTradeSide(side){
+  const pl=TRADE[side];const container=document.getElementById(`trade-players-${side}`);
+  if(!pl.length){container.innerHTML='<div class="trade-empty">No players added</div>';document.getElementById(`trade-total-${side}`).textContent='—';return;}
+  const total=pl.reduce((s,p)=>s+getVal(p.sid),0);
+  container.innerHTML=pl.map(p=>`<div class="trade-player-row">
+    ${avatarImg(p.sid,'player-avatar-sm')}
+    <span class="badge b${p.pos}">${p.pos}</span>
+    <span style="font-size:12px;cursor:pointer" onclick="openModal('${p.sid}')">${p.name}</span>
+    <span class="trade-player-val">${fmtV(getVal(p.sid))}</span>
+    <button class="trade-remove" onclick="event.stopPropagation();tradeRemove('${side}','${p.sid}')">✕</button>
+  </div>`).join('');
+  document.getElementById(`trade-total-${side}`).textContent=fmtV(total);
+}
+function updateTradeVerdict(){
+  renderTradeSide('a');renderTradeSide('b');
+  const totA=TRADE.a.reduce((s,p)=>s+getVal(p.sid),0);
+  const totB=TRADE.b.reduce((s,p)=>s+getVal(p.sid),0);
+  const total=totA+totB;
+  const tag=document.getElementById('trade-verdict-tag');
+  const desc=document.getElementById('trade-verdict-desc');
+  if(!totA&&!totB){tag.className='verdict-tag verdict-fair';tag.textContent='—';desc.textContent='Add players to both sides';
+    document.getElementById('scale-left').style.width='0%';document.getElementById('scale-right').style.width='0%';
+    document.getElementById('trade-source-row').innerHTML='';return;}
+  const pctA=total?Math.round(totA/total*100):50;const pctB=100-pctA;
+  document.getElementById('scale-left').style.width=pctA+'%';
+  document.getElementById('scale-right').style.width=pctB+'%';
+  document.getElementById('scale-label-a').textContent=`A ${fmtV(totA)}`;
+  document.getElementById('scale-label-b').textContent=`B ${fmtV(totB)}`;
+  const diff=Math.abs(pctA-50);
+  let verdict,cls;
+  if(diff<3){verdict='Even trade';cls='verdict-fair';}
+  else if(diff<8){verdict=`Slight edge: ${pctA>pctB?'B gets more':'A gets more'}`;cls='verdict-slight';}
+  else if(diff<16){verdict=`Clear ${pctA>pctB?'B':'A'} advantage`;cls='verdict-clear';}
+  else{verdict=`Heavy ${pctA>pctB?'B':'A'} win`;cls='verdict-heavy';}
+  tag.className=`verdict-tag ${cls}`;tag.textContent=verdict;
+  desc.textContent=`A: ${fmtV(totA)} · B: ${fmtV(totB)}`;
+  const raA=TRADE.a.reduce((s,p)=>s+(S.RA2[p.sid]||0),0),raB=TRADE.b.reduce((s,p)=>s+(S.RA2[p.sid]||0),0);
+  const fcA=TRADE.a.reduce((s,p)=>s+(S.FC[p.sid]||0),0),fcB=TRADE.b.reduce((s,p)=>s+(S.FC[p.sid]||0),0);
+  const bA=TRADE.a.reduce((s,p)=>s+blendVal(p.sid),0),bB=TRADE.b.reduce((s,p)=>s+blendVal(p.sid),0);
+  function sv(a,b){if(!a&&!b)return'—';const d=Math.abs(a-b);if(d<50)return'Even';return a>b?`B+${fmtV(a-b)}`:`A+${fmtV(b-a)}`;}
+  document.getElementById('trade-source-row').innerHTML=`
+    <span class="trade-src-badge" style="color:var(--accent)">RA: ${sv(raA,raB)}</span>
+    <span class="trade-src-badge" style="color:var(--green)">FC: ${sv(fcA,fcB)}</span>
+    <span class="trade-src-badge" style="color:var(--amber)">Blend: ${sv(bA,bB)}</span>`;
+}
+function clearTrade(){TRADE.a=[];TRADE.b=[];renderTradeSide('a');renderTradeSide('b');updateTradeVerdict();}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.trade-search-wrap'))document.querySelectorAll('.trade-dropdown').forEach(d=>d.classList.remove('show'));
+});
 
 function buildRosterRows(){
   S.allRosterRows=[];
@@ -1023,14 +1400,14 @@ function renderRosterTable(){
 function sortRosterBy(col){S.rosterSort=col;renderRosterTable();}
 
 function openModal(sid){
-  // Try in-season player data first, fall back to draft picks
   const pd=S.players[sid];
   const draftPick=PICKS.find(p=>p.sid===sid);
   const name=pd?`${pd.first_name} ${pd.last_name}`:draftPick?.name||'Unknown Player';
   const pos=pd?.position||draftPick?.pos||'?';
   const team=pd?.team||draftPick?.team||'—';
+  const age=pd?.age?` · Age ${pd.age}`:'';
   document.getElementById('modal-name').textContent=name;
-  document.getElementById('modal-meta').textContent=`${pos} · ${team}`;
+  document.getElementById('modal-meta').textContent=`${pos} · ${team}${age}`;
   const avatarEl=document.getElementById('modal-avatar');
   avatarEl.style.display='block';
   avatarEl.src=sleeperImg(sid);
@@ -1040,6 +1417,25 @@ function openModal(sid){
     <div class="mv-card"><div class="mv-source" style="color:var(--accent)">RosterAudit</div><div class="mv-val">${ra?fmtV(ra):'—'}</div><div class="mv-sub">SF value</div></div>
     <div class="mv-card"><div class="mv-source" style="color:var(--green)">FantasyCalc</div><div class="mv-val">${fc?fmtV(fc):'—'}</div><div class="mv-sub">SF value</div></div>
     <div class="mv-card"><div class="mv-source" style="color:var(--amber)">Blended</div><div class="mv-val">${blend?fmtV(blend):'—'}</div><div class="mv-sub">RA ${S.weights.ra}% / FC ${S.weights.fc}%</div></div>`;
+  // Position rankings
+  const posRankEl=document.getElementById('modal-pos-ranks');
+  if(pos&&pos!=='?'&&Object.keys(S.players).length>0){
+    const allForPos=Object.keys(S.players).filter(id=>S.players[id]?.position===pos);
+    const raRanked=allForPos.filter(id=>S.RA2[id]>0).sort((a,b)=>(S.RA2[b]||0)-(S.RA2[a]||0));
+    const fcRanked=allForPos.filter(id=>S.FC[id]>0).sort((a,b)=>(S.FC[b]||0)-(S.FC[a]||0));
+    const raRank=raRanked.indexOf(sid)+1;const fcRank=fcRanked.indexOf(sid)+1;
+    if(raRank||fcRank){
+      function rkLabel(rank,total){
+        if(!rank)return'<span style="color:var(--muted)">—</span>';
+        const cls=rank<=5?'top5':rank<=12?'top12':'';
+        return`<span class="mpr-rank ${cls}">#${rank} of ${total}</span>`;
+      }
+      document.getElementById('modal-pos-ranks-body').innerHTML=`
+        <div class="mpr-row"><span class="mpr-source" style="color:var(--accent)">RosterAudit ${pos}</span>${rkLabel(raRank,raRanked.length)}</div>
+        <div class="mpr-row"><span class="mpr-source" style="color:var(--green)">FantasyCalc ${pos}</span>${rkLabel(fcRank,fcRanked.length)}</div>`;
+      posRankEl.style.display='block';
+    } else { posRankEl.style.display='none'; }
+  } else { posRankEl.style.display='none'; }
   document.getElementById('modal-links').innerHTML=`
     <a class="modal-link" href="https://keeptradecut.com/dynasty-rankings?search=${encodeURIComponent(name)}" target="_blank">↗ KeepTradeCut</a>
     <a class="modal-link" href="https://fantasycalc.com/dynasty-rankings?search=${encodeURIComponent(name)}" target="_blank">↗ FantasyCalc</a>
