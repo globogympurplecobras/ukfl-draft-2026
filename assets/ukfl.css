@@ -579,11 +579,51 @@ footer a { color:var(--gold);text-decoration:none; }
 .share-btn:hover { border-color:var(--gold);color:var(--gold); }
 .share-btn.copied { border-color:var(--green);color:var(--green); }
 
+/* ── MOBILE ─────────────────────────────────────────────────────────
+   Goal: no horizontal scroll on any viewport < 640px.
+   Strategy:
+   - Body/html hard-capped at 100vw, overflow-x hidden
+   - All containers use padding not fixed widths
+   - Tables scroll inside .tbl-wrap (already overflow-x:auto)
+   - Nav tabs scroll horizontally inside nav (no page overflow)
+   - Status bar and blend controls stack vertically
+   ──────────────────────────────────────────────────────────────── */
+
+html, body { max-width: 100%; overflow-x: hidden; }
+
 @media(max-width:640px) {
-  .top-nav { padding: 0 1rem; }
+  /* ── layout ── */
+  .top-nav { padding: 0 .75rem; gap: 0; }
   .top-nav-brand small { display:none; }
-  .draft-main,.season-main,.section-header,.season-status-bar { padding-left:1rem;padding-right:1rem; }
-  .roster-grid,.pr-grid,.needs-grid { grid-template-columns:1fr; }
-  .modal-values { grid-template-columns:1fr 1fr; }
-  .blend-controls { margin-left:0; }
+  .draft-main, .season-main, .section-header { padding-left:.75rem; padding-right:.75rem; }
+  .season-status-bar { padding-left:.75rem; padding-right:.75rem; }
+
+  /* ── nav tabs: scroll inside nav, never push page width ── */
+  .top-nav { overflow-x: auto; flex-wrap: nowrap; }
+  .page-tab { padding: .85rem .75rem; font-size: 12px; }
+
+  /* ── inner tabs ── */
+  .tabs, .season-tabs { overflow-x: auto; flex-wrap: nowrap; }
+  .tab-btn, .stab-btn { padding: .6rem .75rem; font-size: 12px; white-space: nowrap; }
+
+  /* ── cards / grids ── */
+  .cards, .stat-cards { grid-template-columns: repeat(2, 1fr); }
+  .roster-grid, .pr-grid, .needs-grid, .inj-grid { grid-template-columns: 1fr; }
+  .modal-values { grid-template-columns: 1fr 1fr; }
+  .pr-detail-grid { grid-template-columns: 1fr; }
+
+  /* ── status bar blend controls ── */
+  .season-status-inner { flex-direction: column; align-items: flex-start; gap: .75rem; }
+  .blend-controls { margin-left: 0; flex-wrap: wrap; }
+  .vb-sources { flex-wrap: wrap; }
+
+  /* ── section header ── */
+  .section-header { padding-top: 1rem; padding-bottom: .75rem; }
+
+  /* ── modals ── */
+  .modal { padding: 1.25rem 1rem; }
+  .modal-links { flex-direction: column; }
+
+  /* ── hub page ── */
+  .hub-grid { margin: 1.5rem auto; padding: 0 .75rem; gap: 12px; }
 }

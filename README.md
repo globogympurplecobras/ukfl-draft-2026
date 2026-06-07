@@ -44,7 +44,7 @@ All pages load `assets/data.js` then `assets/shared.js` via `<script>` tags befo
 
 **Fonts:** DM Sans (body) + DM Mono (values/numbers)  
 **Logo:** Inlined as base64 in `shared.js` as `LOGO_DATA_URI` — injected into `<img id="nav-logo">` on every page  
-**Light/dark theme:** toggled via `.light` class on `<html>`, persisted in `localStorage`
+**Light/dark theme:** follows `prefers-color-scheme` by default; toggled via `.light` class on `<html>`, manual choice persisted in `localStorage`
 
 ---
 
@@ -185,6 +185,10 @@ Simple hub with two cards linking to draft.html and season.html.
 - [x] **Value lost to injury** — `renderInjuries()` in season.html: flags IR/Out (definite) + Doubtful/Questionable (at risk), sorted by value lost, with stat cards
 - [x] **Draft grade metric** — `getPickSlotRA(round, slot)` on draft.html; each roster card shows Pick cost + ROI %; per-pick displays slot value → player value with colour coding; new "Sort: Pick ROI" option
 - [x] **Share link** — URL hash updated on tab switch and filter change on both pages; `restoreDraftHash()` / `restoreSeasonHash()` restore state on load
+
+### No backend needed (future pages)
+- [ ] **Historical rookie draft pages** — one page per past UKFL rookie draft, same model as `draft.html` (pick table, roster analysis, grades, ADP diff). Each year as a separate HTML file (`draft-2025.html`, `draft-2024.html` etc.) with a static `PICKS` snapshot in `data.js` or a per-year data file. Hub homepage updated to list all years.
+- [ ] **Records & awards page** — static `records.html` showing past champions, season MVPs, UKFL end-of-season awards, notable records (most points in a week, biggest blowout, etc.). Data stored as a static object in a `records-data.js` file; no backend required.
 
 ### Needs Supabase backend
 - [ ] **Trade database** — store all Sleeper league transactions; display with pick resolution (when a future pick is used, show the selected player)
