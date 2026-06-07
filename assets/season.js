@@ -348,9 +348,9 @@ function tcPickVals(pick) {
   const tierLabel = tcPickTierLabel(rank);
   const tierKey = tierLabel.toLowerCase();
   const key = `${pick.round}_${tierKey}`;
-  const discount = PICK_YEAR_DISCOUNT[pick.year] || 0.45;
+  const discount = PICK_YEAR_DISCOUNT[pick.year] || 0.67;
   const ra = Math.round((PICK_BASE_VALUES[key] || 0) * discount);
-  const fc = (PICK_FC_VALUES[pick.year] || {})[key] || 0;
+  const fc = pick.fc || 0;
   return { ra, fc, tierLabel };
 }
 
