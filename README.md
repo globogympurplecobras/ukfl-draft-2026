@@ -172,7 +172,7 @@ Simple hub with two cards linking to draft.html and season.html.
 | Team Needs | Cards + table view, live Sleeper rosters, thin threshold = bottom 1/3 | ✅ |
 | Trade Calculator | Team dropdowns, roster-filtered players, future picks 2027–29, blend verdict | ✅ |
 | Trade Database | Coming soon (needs Supabase) | ⏳ |
-| Injuries | Coming soon | ⏳ |
+| Injuries | Live roster scan — value lost to IR/Out by team, Questionable flagged | ✅ |
 | Matchups | Coming soon | ⏳ |
 
 ---
@@ -180,11 +180,11 @@ Simple hub with two cards linking to draft.html and season.html.
 ## To-Do List
 
 ### No backend needed
-- [ ] **Team name column in Rosters table** — `team` field exists in `allRosterRows`, just not rendered yet
-- [ ] **Team Needs readability** — bar colours too bold/saturated; tone them down
-- [ ] **Value lost to injury** — cross-ref `S.players[sid].injury_status` against roster; flag IR/Out players and sum value lost per team
-- [ ] **Draft grade metric** — on draft.html, compare pick slot value (RA pick value for that pick #) vs current player RA/FC value; use as additional grade signal
-- [ ] **Share link** — encode current page state (tab, filters, selections) into URL hash
+- [x] **Team name column in Rosters table** — added Fantasy team column after Owner in season.html Rosters tab
+- [x] **Team Needs readability** — non-thin bars now 70% opacity (`POS_COL + 'B3'`), thin bars `rgba(228,46,44,0.80)`; track background nudged to 8% white
+- [x] **Value lost to injury** — `renderInjuries()` in season.html: flags IR/Out (definite) + Doubtful/Questionable (at risk), sorted by value lost, with stat cards
+- [x] **Draft grade metric** — `getPickSlotRA(round, slot)` on draft.html; each roster card shows Pick cost + ROI %; per-pick displays slot value → player value with colour coding; new "Sort: Pick ROI" option
+- [x] **Share link** — URL hash updated on tab switch and filter change on both pages; `restoreDraftHash()` / `restoreSeasonHash()` restore state on load
 
 ### Needs Supabase backend
 - [ ] **Trade database** — store all Sleeper league transactions; display with pick resolution (when a future pick is used, show the selected player)

@@ -553,13 +553,29 @@ footer a { color:var(--gold);text-decoration:none; }
 .nc-team { font-size:11px;color:var(--muted);margin-top:1px; }
 .nc-pos-row { display:grid;grid-template-columns:30px 1fr 80px;gap:6px;align-items:center;margin-bottom:4px; }
 .nc-pos-label { font-size:10px;font-family:'DM Mono',monospace;font-weight:600; }
-.nc-bar-track { height:10px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden;position:relative; }
+.nc-bar-track { height:10px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;position:relative; }
 .nc-bar-fill { height:100%;border-radius:3px;position:absolute;left:0;top:0; }
 .nc-val-label { font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);text-align:right; }
 .nc-alert { display:inline-block;font-size:10px;padding:1px 6px;border-radius:3px;font-family:'DM Mono',monospace;font-weight:600; }
 .nc-alert.thin { background:var(--red-bg);color:var(--red); }
 .nc-alert.ok   { background:var(--green-bg);color:var(--green); }
 .nc-summary { margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted); }
+
+/* ── INJURY TRACKER ── */
+.inj-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px; }
+.inj-card { background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.2rem; }
+.inj-card:hover { border-color:var(--border2); }
+.inj-card-header { display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem; }
+.inj-player-row { display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px; }
+.inj-player-row:last-child { border-bottom:none; }
+.inj-badge { font-size:10px;font-family:'DM Mono',monospace;font-weight:600;padding:1px 6px;border-radius:3px;text-transform:uppercase; }
+.inj-badge.out  { background:var(--red-bg);color:var(--red); }
+.inj-badge.risk { background:var(--amber-bg);color:var(--amber); }
+
+/* ── SHARE LINK ── */
+.share-btn { font-size:11px;background:none;border:1px solid var(--border2);color:var(--muted);padding:3px 10px;border-radius:4px;cursor:pointer;font-family:'DM Mono',monospace; }
+.share-btn:hover { border-color:var(--gold);color:var(--gold); }
+.share-btn.copied { border-color:var(--green);color:var(--green); }
 
 @media(max-width:640px) {
   .top-nav { padding: 0 1rem; }

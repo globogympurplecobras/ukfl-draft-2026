@@ -70,6 +70,7 @@
         <select id="f-roster-sort" onchange="buildRosterCards()">
           <option value="strength">Sort: Roster strength</option>
           <option value="grade">Sort: Draft grade</option>
+          <option value="roi">Sort: Pick ROI</option>
           <option value="name">Sort: Owner name</option>
         </select>
       </div>
@@ -149,6 +150,17 @@ const FC  = {};   // {sid: number}
 function getRAVal(sid)  { return window.RA[sid]?.sf || 0; }
 function getFCVal(sid)  { return FC[sid] || 0; }
 
+// ── Pick slot RA value ─────────────────────────────────────────────
+// Looks up RA's published value for a given pick position (2026 draft).
+// Returns 0 if RA hasn't published 2026 slot values.
+function getPickSlotRA(round, slot) {
+  const tier = slot <= 4 ? 'early' : slot <= 8 ? 'mid' : 'late';
+  return window.RA[`2026_${round}_${tier}`]?.sf || 0;
+}
+function anyPickSlotValues() {
+  return PICKS.some(p => getPickSlotRA(p.r, p.s) > 0);
+}
+
 // ── Roster helpers ─────────────────────────────────────────────────
 function getRosterPosValues(rid) {
   const ids = ROSTER_IDS[rid] || [];
@@ -223,6 +235,7 @@ function filterPicks() {
   else if (srt==='reach') rows = [...rows].sort((a,b)=>(a.diff??999)-(b.diff??999));
   else rows = [...rows].sort((a,b)=>a.pick-b.pick);
   document.getElementById('picks-body').innerHTML = rows.map(p=>pickRow(p)).join('');
+  updateDraftHash();
 }
 
 function buildOwnerFilter() {
@@ -239,7 +252,16 @@ function buildRosterCards() {
   let rids = Object.keys(OWNER_INFO).map(Number);
   if (srt==='strength') rids.sort((a,b)=>rosterTotalValue(b)-rosterTotalValue(a));
   else if (srt==='grade') rids.sort((a,b)=>(rosterAvgDiff(b)??-99)-(rosterAvgDiff(a)??-99));
-  else rids.sort((a,b)=>OWNER_INFO[a].owner.localeCompare(OWNER_INFO[b].owner));
+  else if (srt==='roi') {
+    const roiOf = rid => {
+      const picks = PICKS.filter(p=>p.roster===rid);
+      const slotTotal = picks.reduce((s,p) => s + getPickSlotRA(p.r, p.s), 0);
+      if (!slotTotal) return rosterAvgDiff(rid) ?? -99;
+      const rookieRA = picks.reduce((s,p) => s + getRAVal(p.sid), 0);
+      return rookieRA / slotTotal;
+    };
+    rids.sort((a,b) => roiOf(b) - roiOf(a));
+  } else rids.sort((a,b)=>OWNER_INFO[a].owner.localeCompare(OWNER_INFO[b].owner));
 
   const maxPosVal = {QB:0,RB:0,WR:0,TE:0};
   rids.forEach(rid => {
@@ -247,6 +269,7 @@ function buildRosterCards() {
     ['QB','RB','WR','TE'].forEach(pos => { maxPosVal[pos]=Math.max(maxPosVal[pos],(ex[pos]||0)+(rk[pos]||0)); });
   });
 
+  updateDraftHash();
   document.getElementById('roster-grid').innerHTML = rids.map(rid => {
     const info = OWNER_INFO[rid];
     const avg  = rosterAvgDiff(rid);
@@ -256,6 +279,12 @@ function buildRosterCards() {
     const exPv     = getRosterPosValues(rid); const rkPv = getRookiePosValues(rid);
     const avgStr   = avg!==null?(avg>=0?'+':'')+avg.toFixed(1):'—';
     const gradeColor = avg===null?'var(--muted)':avg>=2?'var(--green)':avg<=-2?'var(--red)':'var(--amber)';
+    // Pick ROI: compare total player RA value vs total RA value of pick slots used
+    const pickSlotTotal = picks.reduce((s,p) => s + getPickSlotRA(p.r, p.s), 0);
+    const hasROI = pickSlotTotal > 0;
+    const roi = hasROI ? rookieVal / pickSlotTotal : null;
+    const roiPct = roi !== null ? Math.round(roi * 100) : null;
+    const roiColor = roi===null?'var(--muted)':roi>=1.1?'var(--green)':roi>=0.85?'var(--muted2)':'var(--amber)';
 
     const posBars = ['QB','RB','WR','TE'].map(pos => {
       const exV=exPv[pos]||0; const rkV=rkPv[pos]||0; const maxV=maxPosVal[pos]||1;
@@ -274,13 +303,16 @@ function buildRosterCards() {
       const val = getRAVal(p.sid);
       const dStr = p.diff!==null?(p.diff>0?'+':'')+p.diff.toFixed(1):'—';
       const dColor = p.diff===null?'var(--muted)':p.diff>=2?'var(--green)':p.diff<=-2?'var(--red)':'var(--muted)';
+      const slotRA = getPickSlotRA(p.r, p.s);
+      const pickRoiColor = !slotRA||!val?'var(--muted)':val>=slotRA*1.1?'var(--green)':val>=slotRA*0.85?'var(--muted2)':'var(--amber)';
       return `<div class="rc-rookie-item">
         <span style="display:flex;align-items:center;gap:6px">
           ${avatarImg(p.sid,'player-avatar-sm')}
           <span><span class="badge b${p.pos}" style="font-size:9px;padding:1px 5px">${p.pos}</span> ${p.name}</span>
         </span>
         <span style="display:flex;gap:8px;align-items:center">
-          ${val?`<span style="color:var(--muted);font-family:'DM Mono',monospace;font-size:11px">${fmtVal(val)}</span>`:''}
+          ${slotRA?`<span style="color:var(--muted);font-family:'DM Mono',monospace;font-size:10px" title="Pick slot RA value">${fmtVal(slotRA)}→</span>`:''}
+          ${val?`<span style="color:${pickRoiColor};font-family:'DM Mono',monospace;font-size:11px">${fmtVal(val)}</span>`:''}
           <span style="color:${dColor};font-family:'DM Mono',monospace;font-size:11px">${dStr}</span>
         </span>
       </div>`;
@@ -297,7 +329,9 @@ function buildRosterCards() {
       ${posBars}
       <div class="rc-strength">
         <span style="color:var(--muted)">Roster RA value: </span><span style="font-family:'DM Mono',monospace;color:#fff">${fmtVal(totalVal)}</span>
-        <span style="color:var(--muted);margin-left:10px">Rookies: </span><span style="font-family:'DM Mono',monospace;color:var(--green)">+${fmtVal(rookieVal)}</span>
+        <span style="color:var(--muted);margin-left:10px">Rookies added: </span><span style="font-family:'DM Mono',monospace;color:var(--green)">+${fmtVal(rookieVal)}</span>
+        ${hasROI ? `<span style="color:var(--muted);margin-left:10px">Pick cost: </span><span style="font-family:'DM Mono',monospace;color:var(--muted2)">${fmtVal(pickSlotTotal)}</span>
+        <span style="color:var(--muted);margin-left:6px">→ ROI: </span><span style="font-family:'DM Mono',monospace;color:${roiColor};font-weight:600">${roiPct}%</span>` : ''}
       </div>
       <div class="rc-rookies">
         <div class="rc-rookie-label">2026 rookies · RA value · ADP diff</div>
@@ -436,6 +470,60 @@ function showTab(id, btn) {
   document.querySelectorAll('.tab-btn').forEach(el=>el.classList.remove('active'));
   document.getElementById('tab-'+id).classList.add('active');
   btn.classList.add('active');
+  updateDraftHash();
+}
+
+// ── URL hash ───────────────────────────────────────────────────────
+function getActiveTab() {
+  const tabs = ['picks','rosters','needs','highlights','positions','chart'];
+  return tabs.find(t => document.getElementById('tab-'+t)?.classList.contains('active')) || 'picks';
+}
+
+function updateDraftHash() {
+  const tab = getActiveTab();
+  const parts = [tab];
+  if (tab === 'picks') {
+    const owner = document.getElementById('f-owner')?.value;
+    const pos   = document.getElementById('f-pos')?.value;
+    const rnd   = document.getElementById('f-rnd')?.value;
+    const sort  = document.getElementById('f-sort')?.value;
+    if (owner) parts.push('owner=' + encodeURIComponent(owner));
+    if (pos)   parts.push('pos=' + pos);
+    if (rnd)   parts.push('rnd=' + rnd);
+    if (sort && sort !== 'pick') parts.push('sort=' + sort);
+  } else if (tab === 'rosters') {
+    const rsort = document.getElementById('f-roster-sort')?.value;
+    if (rsort && rsort !== 'strength') parts.push('rsort=' + rsort);
+  }
+  history.replaceState(null, '', '#' + parts.join('&'));
+}
+
+function restoreDraftHash() {
+  const hash = location.hash.slice(1);
+  if (!hash) return;
+  const [tab, ...rawParams] = hash.split('&');
+  const params = {};
+  rawParams.forEach(p => { const [k,v] = p.split('='); params[k] = decodeURIComponent(v||''); });
+
+  const validTabs = ['picks','rosters','needs','highlights','positions','chart'];
+  if (validTabs.includes(tab)) {
+    const btn = [...document.querySelectorAll('.tab-btn')].find(b => b.getAttribute('onclick')?.includes(`'${tab}'`));
+    if (btn) {
+      document.querySelectorAll('.tab-pane').forEach(el=>el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el=>el.classList.remove('active'));
+      document.getElementById('tab-'+tab).classList.add('active');
+      btn.classList.add('active');
+    }
+    if (tab === 'picks') {
+      if (params.owner) document.getElementById('f-owner').value = params.owner;
+      if (params.pos)   document.getElementById('f-pos').value   = params.pos;
+      if (params.rnd)   document.getElementById('f-rnd').value   = params.rnd;
+      if (params.sort)  document.getElementById('f-sort').value  = params.sort;
+      filterPicks();
+    } else if (tab === 'rosters') {
+      if (params.rsort) { document.getElementById('f-roster-sort').value = params.rsort; buildRosterCards(); }
+    }
+  }
 }
 
 // ── Load values ────────────────────────────────────────────────────
@@ -467,6 +555,7 @@ async function init() {
   buildHighlights();
   buildPositions();
   buildChart();
+  restoreDraftHash();
 }
 
 init();

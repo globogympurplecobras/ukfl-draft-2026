@@ -359,7 +359,7 @@
     </div>
     <div class="tbl-wrap">
       <table>
-        <thead><tr><th>Player</th><th>Pos</th><th>NFL Team</th><th>Owner</th>
+        <thead><tr><th>Player</th><th>Pos</th><th>NFL Team</th><th>Owner</th><th>Fantasy team</th>
           <th onclick="sortRosterBy('ra')" style="cursor:pointer" title="Sort by RA">RA ↕</th>
           <th onclick="sortRosterBy('fc')" style="cursor:pointer" title="Sort by FC">FC ↕</th>
           <th onclick="sortRosterBy('blend')" style="cursor:pointer" title="Sort by Blend">Blend ↕</th>
@@ -488,8 +488,9 @@
 
   <!-- INJURIES -->
   <div id="stab-injuries" class="stab-pane">
-    <div class="coming-soon"><div class="cs-icon">🏥</div><div class="cs-title">Injury Value Tracker</div>
-    <div class="cs-desc">Live roster scan showing value lost to IR/injury by team — coming soon.</div></div>
+    <div id="injury-content">
+      <div class="coming-soon"><div class="cs-icon">🏥</div><div class="cs-title">Loading injury data…</div></div>
+    </div>
   </div>
 
   <!-- MATCHUPS -->
@@ -553,14 +554,14 @@ function updateWeights(changed) {
   S.weights.fc = parseInt(document.getElementById('w-fc').value);
   document.getElementById('pct-ra').textContent = S.weights.ra+'%';
   document.getElementById('pct-fc').textContent = S.weights.fc+'%';
-  if (S.rosters.length) { renderPowerRankings(); renderRosterTable(); renderNeeds(); }
+  if (S.rosters.length) { renderPowerRankings(); renderRosterTable(); renderNeeds(); renderInjuries(); }
 }
 
 function setValSrc(src, btn) {
   S.valueSource = src;
   btn.closest('.vs-toggle').querySelectorAll('.vs-btn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
-  if (S.rosters.length) { renderPowerRankings(); renderRosterTable(); renderNeeds(); }
+  if (S.rosters.length) { renderPowerRankings(); renderRosterTable(); renderNeeds(); renderInjuries(); }
 }
 
 function showSeasonTab(id, btn) {
@@ -568,6 +569,7 @@ function showSeasonTab(id, btn) {
   document.querySelectorAll('.stab-btn').forEach(el=>el.classList.remove('active'));
   document.getElementById('stab-'+id).classList.add('active');
   btn.classList.add('active');
+  history.replaceState(null, '', '#' + id);
 }
 
 function setSStatus(text, type='') {
@@ -705,7 +707,7 @@ function renderRosterTable() {
   let rows=S.allRosterRows.filter(r=>(!ownerF||r.owner===ownerF)&&(!posF||r.pd?.position===posF));
   rows.sort((a,b)=>b[S.rosterSort]-a[S.rosterSort]);
   if (!rows.length) {
-    document.getElementById('s-roster-tbody').innerHTML=`<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">No players found</td></tr>`;return;
+    document.getElementById('s-roster-tbody').innerHTML=`<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:2rem">No players found</td></tr>`;return;
   }
   document.getElementById('s-roster-tbody').innerHTML=rows.map(row=>{
     const pos=row.pd.position||'?'; const name=`${row.pd.first_name} ${row.pd.last_name}`;
@@ -714,6 +716,7 @@ function renderRosterTable() {
       <td><span class="badge b${pos}">${pos}</span></td>
       <td style="color:var(--muted);font-size:12px">${row.pd.team||'FA'}</td>
       <td style="color:var(--muted);font-size:12px">${row.owner}</td>
+      <td style="color:var(--muted);font-size:12px">${row.team}</td>
       <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--gold)">${row.ra?fmtVal(row.ra):'—'}</td>
       <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--green)">${row.fc?fmtVal(row.fc):'—'}</td>
       <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--wr)">${row.blend?fmtVal(row.blend):'—'}</td>
@@ -763,7 +766,7 @@ function renderNeeds() {
       const val=pv[pos]||0; const maxV=maxPv[pos]||1;
       const pct=Math.round(val/maxV*100);
       const isThin=val<=thinThresh[pos];
-      const barColor=isThin?'var(--red)':POS_COL[pos];
+      const barColor=isThin?'rgba(228,46,44,0.80)':POS_COL[pos]+'B3';
       return `<div class="nc-pos-row">
         <span class="nc-pos-label" style="color:${POS_COL[pos]}">${pos}</span>
         <div class="nc-bar-track"><div class="nc-bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
@@ -1063,6 +1066,119 @@ function tcClear() {
   tcRenderVerdict();
 }
 
+// ── Injury Tracker ────────────────────────────────────────────────
+const OUT_STATUSES  = new Set(['IR','Out','PUP','PUP-R','NFI-A','NFI-R','Susp','COVID-19','Sus']);
+const RISK_STATUSES = new Set(['Doubtful','Questionable']);
+
+function renderInjuries() {
+  const el = document.getElementById('injury-content');
+  if (!el) return;
+  if (!S.players || !Object.keys(S.players).length) {
+    el.innerHTML = '<div class="coming-soon"><div class="cs-icon">🏥</div><div class="cs-title">Waiting for player data…</div></div>';
+    return;
+  }
+
+  const teams = S.rosters.map(r => {
+    const user = S.users.find(u => u.user_id === r.owner_id);
+    const info = resolveOwner(user);
+    const injured = [], atRisk = [];
+    (r.players || []).forEach(sid => {
+      const pd = S.players[sid]; if (!pd) return;
+      const status = pd.injury_status;
+      const val = getVal(sid);
+      const name = `${pd.first_name} ${pd.last_name}`;
+      const pos  = pd.position || '?';
+      const entry = { sid, name, pos, val, status };
+      if (OUT_STATUSES.has(status))   injured.push(entry);
+      else if (RISK_STATUSES.has(status)) atRisk.push(entry);
+    });
+    injured.sort((a,b) => b.val - a.val);
+    atRisk.sort((a,b) => b.val - a.val);
+    const totalInjuredVal = injured.reduce((s,p) => s + p.val, 0);
+    const totalAtRiskVal  = atRisk.reduce((s,p)  => s + p.val, 0);
+    return { info, injured, atRisk, totalInjuredVal, totalAtRiskVal };
+  }).filter(t => t.injured.length > 0 || t.atRisk.length > 0);
+
+  teams.sort((a,b) =>
+    (b.totalInjuredVal + b.totalAtRiskVal * 0.5) -
+    (a.totalInjuredVal + a.totalAtRiskVal * 0.5)
+  );
+
+  if (!teams.length) {
+    el.innerHTML = `<div class="coming-soon">
+      <div class="cs-icon">✅</div>
+      <div class="cs-title">No injuries reported</div>
+      <div class="cs-desc">All players on active rosters are healthy — nothing flagged by Sleeper.</div>
+    </div>`;
+    return;
+  }
+
+  const totalOut      = teams.reduce((s,t) => s + t.injured.length, 0);
+  const totalRisk     = teams.reduce((s,t) => s + t.atRisk.length, 0);
+  const totalValLost  = teams.reduce((s,t) => s + t.totalInjuredVal, 0);
+  const mostHit       = teams[0];
+
+  let html = `<div class="stat-cards" style="margin-bottom:1.25rem">
+    ${[
+      {l:'Players IR/Out', v:totalOut,             c:'red'},
+      {l:'Questionable',   v:totalRisk,             c:'amber'},
+      {l:'Value on IR/Out',v:fmtVal(totalValLost),  c:'red'},
+      {l:'Most affected',  v:mostHit.info.owner,    c:''},
+    ].map(c=>`<div class="stat-card"><div class="sc-label">${c.l}</div><div class="sc-value ${c.c}">${c.v}</div></div>`).join('')}
+  </div><div class="inj-grid">`;
+
+  teams.forEach(t => {
+    const rows = [
+      ...t.injured.map(p => ({...p, cat:'out'})),
+      ...t.atRisk.map(p  => ({...p, cat:'risk'})),
+    ];
+    const playerRows = rows.map(p => {
+      const badge = `<span class="inj-badge ${p.cat}">${p.status}</span>`;
+      const valColor = p.cat==='out' ? 'var(--red)' : 'var(--amber)';
+      return `<div class="inj-player-row">
+        <span style="display:flex;align-items:center;gap:6px">
+          ${avatarImg(p.sid,'player-avatar-sm')}
+          <span class="badge b${p.pos}" style="font-size:9px;padding:1px 5px">${p.pos}</span>
+          <span style="font-size:12px;font-weight:500;cursor:pointer" onclick="openModal('${p.sid}')">${p.name}</span>
+        </span>
+        <span style="display:flex;align-items:center;gap:8px">
+          ${badge}
+          <span style="font-family:'DM Mono',monospace;font-size:11px;color:${valColor}">${p.val ? fmtVal(p.val) : '—'}</span>
+        </span>
+      </div>`;
+    }).join('');
+
+    html += `<div class="inj-card">
+      <div class="inj-card-header">
+        <div><div class="nc-owner">${t.info.owner}</div><div class="nc-team">${t.info.team}</div></div>
+        <div style="text-align:right">
+          ${t.totalInjuredVal  ? `<div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--red)">Out: ${fmtVal(t.totalInjuredVal)}</div>` : ''}
+          ${t.totalAtRiskVal   ? `<div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--amber)">At risk: ${fmtVal(t.totalAtRiskVal)}</div>` : ''}
+        </div>
+      </div>
+      ${playerRows}
+    </div>`;
+  });
+
+  html += `</div><p style="font-size:11px;color:var(--muted);margin-top:10px">IR/Out = definite absences. Doubtful/Questionable = uncertain. Values use current blend settings.</p>`;
+  el.innerHTML = html;
+}
+
+// ── URL hash ───────────────────────────────────────────────────────
+function restoreSeasonHash() {
+  const hash = location.hash.slice(1);
+  if (!hash) return;
+  const validTabs = ['power','srosters','needs','trade','tradedb','injuries','matchups'];
+  if (!validTabs.includes(hash)) return;
+  const btn = [...document.querySelectorAll('.stab-btn')].find(b => b.getAttribute('onclick')?.includes(`'${hash}'`));
+  if (btn) {
+    document.querySelectorAll('.stab-pane').forEach(el=>el.classList.remove('active'));
+    document.querySelectorAll('.stab-btn').forEach(el=>el.classList.remove('active'));
+    document.getElementById('stab-'+hash).classList.add('active');
+    btn.classList.add('active');
+  }
+}
+
 // After RA values load, push pick values from RA data into FUTURE_PICKS
 function tcLoadPickValues() {
   // RA pick keys format: "2027_1_early" etc. — these come back in the same
@@ -1110,7 +1226,9 @@ async function initSeason() {
   renderPowerRankings();
   renderRosterTable();
   renderNeeds();
+  renderInjuries();
   tcBuildTeamDropdowns();
+  restoreSeasonHash();
 }
 
 initSeason();
