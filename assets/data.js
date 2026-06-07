@@ -152,26 +152,36 @@ Object.values(USERNAME_MAP).forEach(v => { TEAMNAME_MAP[v.team.toLowerCase()] = 
 
 const LEAGUE_ID = '1313849634820476928';
 
+// Pick base values by round+tier for a 12-team 2QB SF dynasty league (2027 baseline).
+// Each additional year out is discounted ~18%.
+const PICK_BASE_VALUES = {
+  '1_early': 2400, '1_mid': 1650, '1_late': 1200,
+  '2_early':  800, '2_mid':  575, '2_late':  400,
+  '3_early':  260, '3_mid':  180, '3_late':  130,
+  '4_early':  100, '4_mid':   75, '4_late':   55,
+};
+const PICK_YEAR_DISCOUNT = { 2027: 1.0, 2028: 0.82, 2029: 0.67 };
+
 // 2027/28/29 future picks — 144 total (3 years × 4 rounds × 12 slots)
-// currentRoster defaults to originalRoster; update here as trades are recorded
-// ra/fc populated at runtime by tcLoadPickValues()
 const FUTURE_PICKS = (() => {
   const picks = [];
   const slotLabel = s => s <= 4 ? 'Early' : s <= 8 ? 'Mid' : 'Late';
-  const raSlot    = s => s <= 4 ? 'early' : s <= 8 ? 'mid'  : 'late';
+  const tierKey   = s => s <= 4 ? 'early' : s <= 8 ? 'mid'  : 'late';
   for (const year of [2027, 2028, 2029]) {
+    const discount = PICK_YEAR_DISCOUNT[year] || 0.67;
     for (let round = 1; round <= 4; round++) {
       for (let slot = 1; slot <= 12; slot++) {
+        const tier = tierKey(slot);
+        const baseVal = PICK_BASE_VALUES[`${round}_${tier}`] || 0;
         picks.push({
           id:             `${year}_${round}_${slot}`,
           year,
           round,
           slot,
           label:          `${year} Rd${round} · ${slotLabel(slot)}`,
-          originalRoster: slot,   // slot 1–12 maps to roster ID 1–12
-          currentRoster:  slot,   // update when traded
-          raKey:          `${year}_${round}_${raSlot(slot)}`,
-          ra:             0,      // filled at runtime
+          originalRoster: slot,
+          currentRoster:  slot,
+          ra:             Math.round(baseVal * discount),
           fc:             0,
         });
       }
