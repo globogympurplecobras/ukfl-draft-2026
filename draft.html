@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 Draft · UKFL Dynasty Hub</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ukfl.css">
+</head>
+<body>
+
+<nav class="top-nav">
+  <a class="top-nav-logo" href="index.html">
+    <img id="nav-logo" src="" alt="UKFL">
+    <span class="top-nav-brand">UKFL<small>Dynasty Hub</small></span>
+  </a>
+  <a href="index.html" class="page-tab">← Home</a>
+  <button class="page-tab active">📋 2026 Draft</button>
+  <a href="season.html" class="page-tab">🏈 In-Season</a>
+  <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+</nav>
+
+<div class="section-header">
+  <div class="section-eyebrow">12-team · Superflex · Half PPR · +0.5 rushing first downs</div>
+  <h1 class="section-title">2026 Rookie Draft Analyser</h1>
+  <p class="section-desc"><strong>Diff = pick# minus SF ADP.</strong> Positive = value (player fell past ADP). Negative = reach. Values from <a href="https://rosteraudit.com" target="_blank">RosterAudit</a> &amp; <a href="https://fantasycalc.com" target="_blank">FantasyCalc</a>.</p>
+</div>
+
+<div class="draft-main">
+  <div class="loading-bar" id="loading-bar">
+    <div class="loading-dot"></div>
+    <span id="loading-msg">Loading live dynasty values…</span>
+  </div>
+
+  <div id="app" style="display:none">
+    <div class="cards" id="summary-cards"></div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('picks',this)">All picks</button>
+      <button class="tab-btn" onclick="showTab('rosters',this)">Roster analysis</button>
+      <button class="tab-btn" onclick="showTab('needs',this)">Needs &amp; fills</button>
+      <button class="tab-btn" onclick="showTab('highlights',this)">Reaches &amp; values</button>
+      <button class="tab-btn" onclick="showTab('positions',this)">Positions</button>
+      <button class="tab-btn" onclick="showTab('chart',this)">Chart</button>
+    </div>
+
+    <!-- ALL PICKS -->
+    <div id="tab-picks" class="tab-pane active">
+      <div class="filters">
+        <select id="f-owner" onchange="filterPicks()"><option value="">All owners</option></select>
+        <select id="f-pos" onchange="filterPicks()"><option value="">All positions</option><option>QB</option><option>RB</option><option>WR</option><option>TE</option></select>
+        <select id="f-rnd" onchange="filterPicks()"><option value="">All rounds</option><option value="1">Round 1</option><option value="2">Round 2</option><option value="3">Round 3</option><option value="4">Round 4</option></select>
+        <select id="f-sort" onchange="filterPicks()">
+          <option value="pick">Sort: Pick #</option>
+          <option value="value">Sort: Best value first</option>
+          <option value="reach">Sort: Biggest reach first</option>
+        </select>
+      </div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Pick</th><th>Player</th><th>Pos</th><th>NFL</th><th>SF ADP</th><th>ADP diff</th><th>RA value</th><th>FC value</th><th>Rating</th><th>Owner</th></tr></thead>
+        <tbody id="picks-body"></tbody>
+      </table></div>
+    </div>
+
+    <!-- ROSTER ANALYSIS -->
+    <div id="tab-rosters" class="tab-pane">
+      <div class="filters">
+        <select id="f-roster-sort" onchange="buildRosterCards()">
+          <option value="strength">Sort: Roster strength</option>
+          <option value="grade">Sort: Draft grade</option>
+          <option value="name">Sort: Owner name</option>
+        </select>
+      </div>
+      <div class="roster-grid" id="roster-grid"></div>
+      <p class="ra-credit" style="margin-top:12px">Values: <a href="https://rosteraudit.com" target="_blank">RosterAudit</a> &amp; <a href="https://fantasycalc.com" target="_blank">FantasyCalc</a></p>
+    </div>
+
+    <!-- NEEDS & FILLS -->
+    <div id="tab-needs" class="tab-pane">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Owner</th><th>Team</th><th>Roster value</th><th>QB</th><th>RB</th><th>WR</th><th>TE</th><th>Needs addressed</th><th>Still thin</th></tr></thead>
+        <tbody id="needs-body"></tbody>
+      </table></div>
+      <p style="font-size:11px;color:var(--muted);margin-top:10px">Position depth = RA value score (existing → after rookies). "Thin" = bottom third of league for that position.</p>
+    </div>
+
+    <!-- HIGHLIGHTS -->
+    <div id="tab-highlights" class="tab-pane">
+      <p class="section-label">Biggest reaches — taken before ADP (negative diff)</p>
+      <div class="tbl-wrap" style="margin-bottom:1.5rem"><table>
+        <thead><tr><th>Pick</th><th>Player</th><th>Pos</th><th>NFL</th><th>SF ADP</th><th>Diff</th><th>RA value</th><th>Owner</th></tr></thead>
+        <tbody id="reaches-body"></tbody>
+      </table></div>
+      <p class="section-label">Best value picks — fell past ADP (positive diff)</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Pick</th><th>Player</th><th>Pos</th><th>NFL</th><th>SF ADP</th><th>Diff</th><th>RA value</th><th>Owner</th></tr></thead>
+        <tbody id="values-body"></tbody>
+      </table></div>
+    </div>
+
+    <!-- POSITIONS -->
+    <div id="tab-positions" class="tab-pane">
+      <div class="tbl-wrap" style="margin-bottom:1.5rem"><table>
+        <thead><tr><th>Position</th><th>Count</th><th>Avg ADP diff*</th><th>Total RA value added</th><th>R1</th><th>R2</th><th>R3</th><th>R4</th></tr></thead>
+        <tbody id="pos-body"></tbody>
+      </table></div>
+      <p style="font-size:11px;color:var(--muted);margin-bottom:1rem">*Avg diff uses only picks with known ADP.</p>
+      <div style="position:relative;width:100%;height:220px"><canvas id="posChart"></canvas></div>
+    </div>
+
+    <!-- CHART -->
+    <div id="tab-chart" class="tab-pane">
+      <div class="chart-legend" id="chart-legend"></div>
+      <div class="chart-wrap"><canvas id="mainChart"></canvas></div>
+      <p class="chart-note">Points <em>above</em> the diagonal = value (fell past ADP). Points <em>below</em> = reach. Bubble size = RosterAudit value.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Player modal -->
+<div class="modal-overlay" id="player-modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-avatar-wrap">
+      <img id="modal-avatar" class="modal-avatar-lg" src="" onerror="this.style.display='none'" loading="lazy">
+      <div>
+        <div class="modal-player-name" id="modal-name">—</div>
+        <div class="modal-meta" id="modal-meta">—</div>
+      </div>
+    </div>
+    <div class="modal-values" id="modal-values"></div>
+    <div class="modal-links" id="modal-links"></div>
+  </div>
+</div>
+
+<footer>2026 Rookie Draft · 12-team Superflex · ADP: Dynasty Data Lab &amp; CBS Sports, May 2026 · Values: <a href="https://rosteraudit.com">RosterAudit</a> &amp; <a href="https://fantasycalc.com">FantasyCalc</a></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/shared.js"></script>
+<script>
+document.getElementById('nav-logo').src = LOGO_DATA_URI;
+
+// ── State ──────────────────────────────────────────────────────────
+window.RA = {};   // {sid: {sf: number}}
+const FC  = {};   // {sid: number}
+
+function getRAVal(sid)  { return window.RA[sid]?.sf || 0; }
+function getFCVal(sid)  { return FC[sid] || 0; }
+
+// ── Roster helpers ─────────────────────────────────────────────────
+function getRosterPosValues(rid) {
+  const ids = ROSTER_IDS[rid] || [];
+  const pv = {QB:0,RB:0,WR:0,TE:0};
+  ids.forEach(sid => {
+    const pos = PLAYER_POS[sid]; const val = getRAVal(sid);
+    if (pos && pv[pos] !== undefined) pv[pos] += val;
+  });
+  return pv;
+}
+function getRookiePosValues(rid) {
+  const pv = {QB:0,RB:0,WR:0,TE:0};
+  PICKS.filter(p => p.roster === rid).forEach(p => { pv[p.pos] += getRAVal(p.sid); });
+  return pv;
+}
+function rosterTotalValue(rid) {
+  return (ROSTER_IDS[rid]||[]).reduce((s,sid) => s + getRAVal(sid), 0);
+}
+function rookieValueAdded(rid) {
+  return PICKS.filter(p=>p.roster===rid).reduce((s,p)=>s+getRAVal(p.sid),0);
+}
+function rosterAvgDiff(rid) {
+  const picks = PICKS.filter(p=>p.roster===rid&&p.diff!==null);
+  if (!picks.length) return null;
+  return Math.round(picks.reduce((s,p)=>s+p.diff,0)/picks.length*10)/10;
+}
+
+// ── Summary cards ──────────────────────────────────────────────────
+function buildSummary() {
+  const w = PICKS.filter(p=>p.diff!==null);
+  const avg = w.reduce((s,p)=>s+p.diff,0)/w.length;
+  const reaches = w.filter(p=>p.diff<=-5).length;
+  const values  = w.filter(p=>p.diff>=6).length;
+  const totalRA = PICKS.reduce((s,p)=>s+getRAVal(p.sid),0);
+  document.getElementById('summary-cards').innerHTML = [
+    {l:'Total picks',       v:48,                                    c:''},
+    {l:'With ADP data',     v:w.length,                              c:''},
+    {l:'League avg diff',   v:(avg>=0?'+':'')+avg.toFixed(1),        c:avg>=0?'green':'red'},
+    {l:'Big reaches',       v:reaches,                               c:'red'},
+    {l:'Great value picks', v:values,                                c:'green'},
+    {l:'Total RA added',    v:fmtVal(totalRA),                       c:'green'},
+  ].map(c=>`<div class="card"><div class="card-label">${c.l}</div><div class="card-value ${c.c}">${c.v}</div></div>`).join('');
+}
+
+// ── Pick row ───────────────────────────────────────────────────────
+function pickRow(p, short=false) {
+  const {text,cls} = ratingInfo(p.diff);
+  const ra = getRAVal(p.sid); const fc = getFCVal(p.sid);
+  const raStr = ra ? fmtVal(ra) : '—'; const fcStr = fc ? fmtVal(fc) : '—';
+  const raColor = ra ? ra>3000?'var(--green)':ra>1500?'var(--amber)':'var(--muted)' : 'var(--muted)';
+  return `<tr>
+    <td class="pn">${p.r}.${String(p.s).padStart(2,'0')}</td>
+    <td><div class="avatar-cell">${avatarImg(p.sid)}<span class="pw" style="cursor:pointer" onclick="openModal('${p.sid}')">${p.name}</span></div></td>
+    <td><span class="badge b${p.pos}">${p.pos}</span></td>
+    <td style="color:var(--muted);font-size:12px">${p.team}</td>
+    <td class="av">${p.adp!==null?p.adp.toFixed(1):'—'}</td>
+    <td class="${diffClass(p.diff)}">${fmtDiff(p.diff)}</td>
+    <td style="color:${raColor};font-family:'DM Mono',monospace;font-size:12px">${raStr}</td>
+    ${short?'':`<td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--green)">${fcStr}</td><td><span class="badge ${cls}">${text}</span></td>`}
+    <td class="on">${p.owner}</td></tr>`;
+}
+
+function filterPicks() {
+  const owner = document.getElementById('f-owner').value;
+  const pos   = document.getElementById('f-pos').value;
+  const rnd   = document.getElementById('f-rnd').value;
+  const srt   = document.getElementById('f-sort').value;
+  let rows = PICKS.filter(p =>
+    (!owner||p.owner===owner) && (!pos||p.pos===pos) && (!rnd||p.r===+rnd)
+  );
+  if (srt==='value') rows = [...rows].sort((a,b)=>(b.diff??-999)-(a.diff??-999));
+  else if (srt==='reach') rows = [...rows].sort((a,b)=>(a.diff??999)-(b.diff??999));
+  else rows = [...rows].sort((a,b)=>a.pick-b.pick);
+  document.getElementById('picks-body').innerHTML = rows.map(p=>pickRow(p)).join('');
+}
+
+function buildOwnerFilter() {
+  const names = [...new Set(PICKS.map(p=>p.owner))].sort();
+  const sel = document.getElementById('f-owner');
+  names.forEach(n => {
+    const o = document.createElement('option'); o.value=n; o.textContent=n; sel.appendChild(o);
+  });
+}
+
+// ── Roster cards ───────────────────────────────────────────────────
+function buildRosterCards() {
+  const srt = document.getElementById('f-roster-sort').value;
+  let rids = Object.keys(OWNER_INFO).map(Number);
+  if (srt==='strength') rids.sort((a,b)=>rosterTotalValue(b)-rosterTotalValue(a));
+  else if (srt==='grade') rids.sort((a,b)=>(rosterAvgDiff(b)??-99)-(rosterAvgDiff(a)??-99));
+  else rids.sort((a,b)=>OWNER_INFO[a].owner.localeCompare(OWNER_INFO[b].owner));
+
+  const maxPosVal = {QB:0,RB:0,WR:0,TE:0};
+  rids.forEach(rid => {
+    const ex=getRosterPosValues(rid); const rk=getRookiePosValues(rid);
+    ['QB','RB','WR','TE'].forEach(pos => { maxPosVal[pos]=Math.max(maxPosVal[pos],(ex[pos]||0)+(rk[pos]||0)); });
+  });
+
+  document.getElementById('roster-grid').innerHTML = rids.map(rid => {
+    const info = OWNER_INFO[rid];
+    const avg  = rosterAvgDiff(rid);
+    const {g,cls} = gradeInfo(avg);
+    const totalVal = rosterTotalValue(rid); const rookieVal = rookieValueAdded(rid);
+    const picks    = PICKS.filter(p=>p.roster===rid);
+    const exPv     = getRosterPosValues(rid); const rkPv = getRookiePosValues(rid);
+    const avgStr   = avg!==null?(avg>=0?'+':'')+avg.toFixed(1):'—';
+    const gradeColor = avg===null?'var(--muted)':avg>=2?'var(--green)':avg<=-2?'var(--red)':'var(--amber)';
+
+    const posBars = ['QB','RB','WR','TE'].map(pos => {
+      const exV=exPv[pos]||0; const rkV=rkPv[pos]||0; const maxV=maxPosVal[pos]||1;
+      const exPct=Math.round(exV/maxV*100); const rkPct=Math.round(rkV/maxV*100);
+      return `<div class="rc-pos-row">
+        <span class="rc-pos-label">${pos}</span>
+        <div class="rc-bar-wrap">
+          <div class="rc-bar-fill" style="width:${exPct}%;background:${POS_COL[pos]};opacity:0.5"></div>
+          <div class="rc-bar-rookie" style="left:${exPct}%;width:${rkPct}%;background:${POS_COL[pos]}"></div>
+        </div>
+        <span class="rc-count">${fmtVal(exV)}<span style="color:${rkV>0?POS_COL[pos]:'var(--muted)'};margin-left:2px">+${fmtVal(rkV)}</span></span>
+      </div>`;
+    }).join('');
+
+    const rookieItems = picks.length ? picks.map(p => {
+      const val = getRAVal(p.sid);
+      const dStr = p.diff!==null?(p.diff>0?'+':'')+p.diff.toFixed(1):'—';
+      const dColor = p.diff===null?'var(--muted)':p.diff>=2?'var(--green)':p.diff<=-2?'var(--red)':'var(--muted)';
+      return `<div class="rc-rookie-item">
+        <span style="display:flex;align-items:center;gap:6px">
+          ${avatarImg(p.sid,'player-avatar-sm')}
+          <span><span class="badge b${p.pos}" style="font-size:9px;padding:1px 5px">${p.pos}</span> ${p.name}</span>
+        </span>
+        <span style="display:flex;gap:8px;align-items:center">
+          ${val?`<span style="color:var(--muted);font-family:'DM Mono',monospace;font-size:11px">${fmtVal(val)}</span>`:''}
+          <span style="color:${dColor};font-family:'DM Mono',monospace;font-size:11px">${dStr}</span>
+        </span>
+      </div>`;
+    }).join('') : '<div style="font-size:12px;color:var(--red)">⚠️ No picks made</div>';
+
+    return `<div class="roster-card">
+      <div class="rc-header">
+        <div><div class="rc-name">${info.owner}</div><div class="rc-team">${info.team}</div></div>
+        <div style="text-align:right">
+          <div class="badge ${cls}" style="font-size:14px;padding:3px 10px">${g}</div>
+          <div style="font-size:11px;color:${gradeColor};font-family:'DM Mono',monospace;margin-top:3px">${avgStr} avg diff</div>
+        </div>
+      </div>
+      ${posBars}
+      <div class="rc-strength">
+        <span style="color:var(--muted)">Roster RA value: </span><span style="font-family:'DM Mono',monospace;color:#fff">${fmtVal(totalVal)}</span>
+        <span style="color:var(--muted);margin-left:10px">Rookies: </span><span style="font-family:'DM Mono',monospace;color:var(--green)">+${fmtVal(rookieVal)}</span>
+      </div>
+      <div class="rc-rookies">
+        <div class="rc-rookie-label">2026 rookies · RA value · ADP diff</div>
+        ${rookieItems}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Needs table ────────────────────────────────────────────────────
+function buildNeeds() {
+  const allPosVals = {QB:[],RB:[],WR:[],TE:[]};
+  Object.keys(OWNER_INFO).map(Number).forEach(rid => {
+    const ex=getRosterPosValues(rid); const rk=getRookiePosValues(rid);
+    ['QB','RB','WR','TE'].forEach(pos => allPosVals[pos].push((ex[pos]||0)+(rk[pos]||0)));
+  });
+  const thinThresh = {};
+  ['QB','RB','WR','TE'].forEach(pos => {
+    const sorted = [...allPosVals[pos]].sort((a,b)=>a-b);
+    thinThresh[pos] = sorted[Math.floor(sorted.length/3)];
+  });
+
+  const rows = Object.keys(OWNER_INFO).map(Number).sort((a,b) => {
+    const thin = rid => ['QB','RB','WR','TE'].filter(pos => {
+      const ex=getRosterPosValues(rid); const rk=getRookiePosValues(rid);
+      return (ex[pos]||0)+(rk[pos]||0) <= thinThresh[pos];
+    }).length;
+    return thin(b)-thin(a);
+  });
+
+  const maxTV = Math.max(...rows.map(rosterTotalValue))||1;
+
+  document.getElementById('needs-body').innerHTML = rows.map(rid => {
+    const info = OWNER_INFO[rid];
+    const totalVal = rosterTotalValue(rid); const rookieVal = rookieValueAdded(rid);
+    const exPv = getRosterPosValues(rid); const rkPv = getRookiePosValues(rid);
+    const posCells = ['QB','RB','WR','TE'].map(pos => {
+      const exV=exPv[pos]||0; const rkV=rkPv[pos]||0; const afterV=exV+rkV;
+      const thin=afterV<=thinThresh[pos]; const wasThin=exV<=thinThresh[pos];
+      const color=thin?'var(--red)':wasThin?'var(--green)':'var(--text)'; const tag=thin?'⚠️':wasThin&&!thin?'✓':'';
+      return `<td style="font-size:12px;color:${color};font-family:'DM Mono',monospace">${fmtVal(exV)}→${fmtVal(afterV)} ${tag}</td>`;
+    }).join('');
+    const filled    = ['QB','RB','WR','TE'].filter(pos => { const exV=exPv[pos]||0; const rkV=rkPv[pos]||0; return exV<=thinThresh[pos]&&(exV+rkV)>thinThresh[pos]; });
+    const stillThin = ['QB','RB','WR','TE'].filter(pos => { return (exPv[pos]||0)+(rkPv[pos]||0)<=thinThresh[pos]; });
+    const valColor  = totalVal>maxTV*0.8?'var(--green)':totalVal<maxTV*0.5?'var(--red)':'var(--text)';
+    return `<tr>
+      <td class="pw">${info.owner}</td><td class="on">${info.team}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px;color:${valColor}">${fmtVal(totalVal)}<span style="color:var(--green);margin-left:4px">+${fmtVal(rookieVal)}</span></td>
+      ${posCells}
+      <td style="font-size:12px;color:var(--green)">${filled.length?filled.join(', '):'—'}</td>
+      <td style="font-size:12px;color:var(--red)">${stillThin.length?stillThin.join(', '):'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Highlights ─────────────────────────────────────────────────────
+function buildHighlights() {
+  const w = PICKS.filter(p=>p.diff!==null);
+  document.getElementById('reaches-body').innerHTML = [...w].sort((a,b)=>a.diff-b.diff).filter(p=>p.diff<-1.5).map(p=>pickRow(p,true)).join('');
+  document.getElementById('values-body').innerHTML  = [...w].sort((a,b)=>b.diff-a.diff).filter(p=>p.diff>1.5).map(p=>pickRow(p,true)).join('');
+}
+
+// ── Positions tab ──────────────────────────────────────────────────
+let posChartInst = null;
+function buildPositions() {
+  document.getElementById('pos-body').innerHTML = '';
+  ['QB','RB','WR','TE'].forEach(pos => {
+    const pp=PICKS.filter(p=>p.pos===pos); const w=pp.filter(p=>p.diff!==null);
+    const avg=w.length?w.reduce((s,p)=>s+p.diff,0)/w.length:null;
+    const totalRaVal=pp.reduce((s,p)=>s+getRAVal(p.sid),0);
+    const rounds=[1,2,3,4].map(r=>pp.filter(p=>p.r===r).length);
+    const avgStr=avg!==null?(avg>=0?'+':'')+avg.toFixed(1):'—';
+    document.getElementById('pos-body').innerHTML += `<tr>
+      <td><span class="badge b${pos}">${pos}</span></td><td>${pp.length}</td>
+      <td class="${avg!==null?diffClass(avg):'dz'}">${avgStr}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--green)">${fmtVal(totalRaVal)}</td>
+      ${rounds.map(n=>`<td style="color:var(--muted);font-size:12px">${n||'—'}</td>`).join('')}
+    </tr>`;
+  });
+  if (posChartInst) posChartInst.destroy();
+  posChartInst = new Chart(document.getElementById('posChart'), {
+    type:'bar',
+    data:{labels:['R1','R2','R3','R4'],datasets:[
+      {label:'QB',data:[2,0,2,1],backgroundColor:'#F06A2788'},
+      {label:'RB',data:[3,2,3,6],backgroundColor:'#4DBF9188'},
+      {label:'WR',data:[6,8,5,2],backgroundColor:'#60A8F088'},
+      {label:'TE',data:[1,2,2,3],backgroundColor:'#D16FE488'},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'var(--muted)',font:{size:12},boxWidth:12}}},
+      scales:{x:{stacked:true,ticks:{color:'var(--muted)'},grid:{color:'rgba(255,255,255,0.05)'}},
+              y:{stacked:true,ticks:{color:'var(--muted)',stepSize:2},grid:{color:'rgba(255,255,255,0.05)'}}}}
+  });
+}
+
+// ── Main chart ─────────────────────────────────────────────────────
+let mainChartInst = null;
+function buildChart() {
+  const w = PICKS.filter(p=>p.adp!==null);
+  const maxRa = Math.max(...w.map(p=>getRAVal(p.sid)));
+  const datasets = ['QB','RB','WR','TE'].map(pos => ({
+    label:pos,
+    data:w.filter(p=>p.pos===pos).map(p => {
+      const raV=getRAVal(p.sid)||500;
+      return {x:p.pick,y:p.adp,n:p.name,owner:p.owner,diff:p.diff,r:Math.max(5,Math.round(raV/maxRa*20)),sid:p.sid};
+    }),
+    backgroundColor:POS_COL[pos]+'BB',
+    pointRadius:ctx=>ctx.raw.r,
+    pointHoverRadius:ctx=>ctx.raw.r+3,
+  }));
+  const mx = Math.max(...w.map(p=>Math.max(p.pick,p.adp)))+3;
+  datasets.push({label:'Fair value',data:[{x:0,y:0},{x:mx,y:mx}],type:'line',borderColor:'rgba(255,255,255,0.12)',borderDash:[5,5],borderWidth:1.5,pointRadius:0,fill:false});
+  if (mainChartInst) mainChartInst.destroy();
+  mainChartInst = new Chart(document.getElementById('mainChart'), {
+    type:'scatter',data:{datasets},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{
+        if(ctx.dataset.label==='Fair value')return null;
+        const d=ctx.raw;
+        return[`${d.n} (${d.owner})`,`Pick ${d.x}  ·  ADP ${d.y.toFixed(1)}  ·  diff ${fmtDiff(d.diff)}`,`RA: ${fmtVal(getRAVal(d.sid))}`];
+      }}}},
+      scales:{
+        x:{title:{display:true,text:'Pick number',color:'var(--muted)',font:{size:12}},min:0,ticks:{color:'var(--muted)'},grid:{color:'rgba(255,255,255,0.05)'}},
+        y:{title:{display:true,text:'SF ADP',color:'var(--muted)',font:{size:12}},min:0,ticks:{color:'var(--muted)'},grid:{color:'rgba(255,255,255,0.05)'}},
+      }
+    }
+  });
+  document.getElementById('chart-legend').innerHTML = ['QB','RB','WR','TE'].map(pos=>
+    `<span class="legend-item"><span class="legend-dot" style="background:${POS_COL[pos]}"></span>${pos}</span>`
+  ).join('') + '<span class="legend-item" style="margin-left:8px;font-size:11px;color:var(--muted)">Bubble size = RA value</span>';
+}
+
+// ── Tab switching ──────────────────────────────────────────────────
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-pane').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── Load values ────────────────────────────────────────────────────
+async function init() {
+  const msg = document.getElementById('loading-msg');
+  const raTarget = {};
+  const fcTarget = {};
+
+  msg.textContent = 'Loading RosterAudit values…';
+  const raResult = await loadRosterAudit(raTarget);
+  Object.entries(raTarget).forEach(([sid,v]) => { window.RA[sid] = {sf:v}; });
+  document.getElementById('ra-st') && (document.getElementById('ra-st').textContent = raResult.ok ? (raResult.source==='cache'?'✓ cached':'✓ live') : '⚠ failed');
+
+  msg.textContent = 'Loading FantasyCalc values…';
+  const fcResult = await loadFantasyCalc(fcTarget);
+  Object.assign(FC, fcTarget);
+
+  const srcNote = (!raResult.ok && !fcResult.ok) ? ' (no live values — ADP analysis still works)' :
+                  (raResult.source==='cache' || fcResult.source==='cache') ? ' ✓ (using cached values)' : ' ✓';
+  msg.textContent = 'Values loaded' + srcNote;
+  setTimeout(() => document.getElementById('loading-bar').style.display='none', 1500);
+
+  document.getElementById('app').style.display = 'block';
+  buildSummary();
+  buildOwnerFilter();
+  filterPicks();
+  buildRosterCards();
+  buildNeeds();
+  buildHighlights();
+  buildPositions();
+  buildChart();
+}
+
+init();
+</script>
+</body>
+</html>

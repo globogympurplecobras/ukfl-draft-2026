@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>In-Season Hub · UKFL Dynasty Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ukfl.css">
+</head>
+<body>
+
+<nav class="top-nav">
+  <a class="top-nav-logo" href="index.html">
+    <img id="nav-logo" src="" alt="UKFL">
+    <span class="top-nav-brand">UKFL<small>Dynasty Hub</small></span>
+  </a>
+  <a href="index.html" class="page-tab">← Home</a>
+  <a href="draft.html" class="page-tab">📋 2026 Draft</a>
+  <button class="page-tab active">🏈 In-Season</button>
+  <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+</nav>
+
+<!-- Status bar -->
+<div class="season-status-bar">
+  <div class="season-status-inner">
+    <span class="status-pill" id="s-status">Loading…</span>
+    <div class="vb-sources">
+      <div class="vb-source"><span class="vb-dot ra"></span>RosterAudit <span class="vb-st" id="ra-st">—</span></div>
+      <div class="vb-div"></div>
+      <div class="vb-source"><span class="vb-dot fc"></span>FantasyCalc <span class="vb-st" id="fc-st">—</span></div>
+      <div class="vb-div"></div>
+      <div class="vb-source"><span class="vb-dot blend"></span>Blend</div>
+    </div>
+    <div class="blend-controls">
+      <div class="blend-grp">
+        <span style="color:var(--gold)">RA</span>
+        <input type="range" id="w-ra" min="0" max="100" value="50" oninput="updateWeights('ra')">
+        <span class="blend-pct" id="pct-ra">50%</span>
+      </div>
+      <div class="blend-grp">
+        <span style="color:var(--green)">FC</span>
+        <input type="range" id="w-fc" min="0" max="100" value="50" oninput="updateWeights('fc')">
+        <span class="blend-pct" id="pct-fc">50%</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section-header" style="padding-bottom:0">
+  <div class="section-eyebrow">Live · Sleeper API</div>
+  <h1 class="section-title" id="s-league-name">In-Season Hub</h1>
+  <p class="section-desc" id="s-league-sub" style="margin-bottom:.75rem">Connecting to Sleeper…</p>
+</div>
+
+<div class="season-main">
+  <div class="season-tabs">
+    <button class="stab-btn active" onclick="showSeasonTab('power',this)">Power Rankings</button>
+    <button class="stab-btn" onclick="showSeasonTab('srosters',this)">Rosters</button>
+    <button class="stab-btn" onclick="showSeasonTab('needs',this)">Team Needs</button>
+    <button class="stab-btn" onclick="showSeasonTab('trade',this)">Trade Calculator</button>
+    <button class="stab-btn" onclick="showSeasonTab('tradedb',this)">Trade Database</button>
+    <button class="stab-btn" onclick="showSeasonTab('injuries',this)">Injuries</button>
+    <button class="stab-btn" onclick="showSeasonTab('matchups',this)">Matchups</button>
+  </div>
+
+  <!-- POWER RANKINGS -->
+  <div id="stab-power" class="stab-pane active">
+    <div class="stat-cards" id="pr-stat-cards">
+      <div class="stat-card"><div class="sc-label">Teams</div><div class="sc-value skeleton" style="height:1.8rem;width:3rem;margin-top:4px"></div></div>
+      <div class="stat-card"><div class="sc-label">Players tracked</div><div class="sc-value skeleton" style="height:1.8rem;width:4rem;margin-top:4px"></div></div>
+      <div class="stat-card"><div class="sc-label">Total league value</div><div class="sc-value skeleton" style="height:1.8rem;width:5rem;margin-top:4px"></div></div>
+      <div class="stat-card"><div class="sc-label">Value source</div><div class="sc-value skeleton" style="height:1.8rem;width:5rem;margin-top:4px"></div></div>
+    </div>
+    <div class="filters" style="margin-bottom:.75rem">
+      <span style="font-size:11px;color:var(--muted)">Sort by:</span>
+      <select id="pr-sort" onchange="renderPowerRankings()">
+        <option value="total">Total roster value</option>
+        <option value="QB">QB strength</option>
+        <option value="RB">RB strength</option>
+        <option value="WR">WR strength</option>
+        <option value="TE">TE strength</option>
+      </select>
+      <div class="vs-toggle" style="margin-left:4px">
+        <button class="vs-btn active" onclick="setValSrc('blend',this)">Blend</button>
+        <button class="vs-btn" onclick="setValSrc('ra',this)">RA</button>
+        <button class="vs-btn" onclick="setValSrc('fc',this)">FC</button>
+      </div>
+    </div>
+    <div class="pr-grid" id="pr-grid">
+      <div class="pr-card" style="pointer-events:none">
+        <div style="height:18px;width:55%;background:var(--bg3);border-radius:4px;margin-bottom:8px" class="skeleton"></div>
+        <div style="height:11px;width:75%;background:var(--bg3);border-radius:4px;margin-bottom:14px" class="skeleton"></div>
+        <div style="height:7px;background:var(--bg3);border-radius:4px;margin-bottom:6px" class="skeleton"></div>
+        <div style="height:7px;background:var(--bg3);border-radius:4px;margin-bottom:6px" class="skeleton"></div>
+        <div style="height:7px;background:var(--bg3);border-radius:4px" class="skeleton"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROSTERS -->
+  <div id="stab-srosters" class="stab-pane">
+    <div class="filters">
+      <select id="s-roster-owner" onchange="renderRosterTable()"><option value="">All owners</option></select>
+      <select id="s-roster-pos" onchange="renderRosterTable()">
+        <option value="">All positions</option><option>QB</option><option>RB</option><option>WR</option><option>TE</option>
+      </select>
+      <div class="vs-toggle" style="margin-left:auto">
+        <button class="vs-btn active" onclick="setValSrc('blend',this)">Blend</button>
+        <button class="vs-btn" onclick="setValSrc('ra',this)">RA</button>
+        <button class="vs-btn" onclick="setValSrc('fc',this)">FC</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Player</th><th>Pos</th><th>NFL Team</th><th>Owner</th>
+          <th onclick="sortRosterBy('ra')" style="cursor:pointer" title="Sort by RA">RA ↕</th>
+          <th onclick="sortRosterBy('fc')" style="cursor:pointer" title="Sort by FC">FC ↕</th>
+          <th onclick="sortRosterBy('blend')" style="cursor:pointer" title="Sort by Blend">Blend ↕</th>
+        </tr></thead>
+        <tbody id="s-roster-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TEAM NEEDS -->
+  <div id="stab-needs" class="stab-pane">
+    <div class="filters" style="margin-bottom:1rem">
+      <span style="font-size:11px;color:var(--muted)">View:</span>
+      <div class="vs-toggle">
+        <button class="vs-btn active" onclick="setNeedsView('cards',this)">Cards</button>
+        <button class="vs-btn" onclick="setNeedsView('table',this)">Table</button>
+      </div>
+      <div class="vs-toggle" style="margin-left:4px">
+        <button class="vs-btn active" onclick="setValSrc('blend',this)">Blend</button>
+        <button class="vs-btn" onclick="setValSrc('ra',this)">RA</button>
+        <button class="vs-btn" onclick="setValSrc('fc',this)">FC</button>
+      </div>
+    </div>
+
+    <!-- Cards view -->
+    <div id="needs-cards-view">
+      <div class="needs-grid" id="needs-cards"></div>
+    </div>
+
+    <!-- Table view -->
+    <div id="needs-table-view" style="display:none">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Owner</th><th>Team</th><th>Roster value</th><th>QB</th><th>RB</th><th>WR</th><th>TE</th><th>Thin positions</th></tr></thead>
+        <tbody id="needs-tbody"></tbody>
+      </table></div>
+    </div>
+    <p style="font-size:11px;color:var(--muted);margin-top:10px">Position depth uses live Sleeper rosters crossed with blended RA/FC values. "Thin" = bottom third of league for that position.</p>
+  </div>
+
+  <!-- TRADE CALCULATOR -->
+  <div id="stab-trade" class="stab-pane">
+    <div class="coming-soon"><div class="cs-icon">⚖️</div><div class="cs-title">Trade Calculator</div>
+    <div class="cs-desc">Multi-source trade evaluator with team dropdowns, roster-filtered player lists, future picks, and RA/FC/blended verdict side by side — coming soon.</div></div>
+  </div>
+
+  <!-- TRADE DATABASE -->
+  <div id="stab-tradedb" class="stab-pane">
+    <div class="coming-soon"><div class="cs-icon">📋</div><div class="cs-title">Trade Database</div>
+    <div class="cs-desc">All league trades with live pick resolution — when a pick gets used, this updates to show the player selected.</div></div>
+  </div>
+
+  <!-- INJURIES -->
+  <div id="stab-injuries" class="stab-pane">
+    <div class="coming-soon"><div class="cs-icon">🏥</div><div class="cs-title">Injury Value Tracker</div>
+    <div class="cs-desc">Live roster scan showing value lost to IR/injury by team — coming soon.</div></div>
+  </div>
+
+  <!-- MATCHUPS -->
+  <div id="stab-matchups" class="stab-pane">
+    <div class="coming-soon"><div class="cs-icon">🏈</div><div class="cs-title">Weekly Matchups</div>
+    <div class="cs-desc">Live week-by-week matchups, scores, and roster-value-based win probability — coming soon.</div></div>
+  </div>
+</div>
+
+<!-- Player modal -->
+<div class="modal-overlay" id="player-modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-avatar-wrap">
+      <img id="modal-avatar" class="modal-avatar-lg" src="" onerror="this.style.display='none'" loading="lazy">
+      <div>
+        <div class="modal-player-name" id="modal-name">—</div>
+        <div class="modal-meta" id="modal-meta">—</div>
+      </div>
+    </div>
+    <div class="modal-values" id="modal-values"></div>
+    <div class="modal-links" id="modal-links"></div>
+  </div>
+</div>
+
+<footer>In-Season Hub · Values: <a href="https://rosteraudit.com" target="_blank">RosterAudit</a> &amp; <a href="https://fantasycalc.com" target="_blank">FantasyCalc</a> · Rosters: <a href="https://sleeper.com" target="_blank">Sleeper API</a></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/shared.js"></script>
+<script>
+document.getElementById('nav-logo').src = LOGO_DATA_URI;
+
+// ── Season state ───────────────────────────────────────────────────
+window.S = {
+  league: null, users: [], rosters: [], players: {},
+  RA2: {}, FC: {},
+  valueSource: 'blend',
+  weights: {ra:50, fc:50},
+  rosterSort: 'blend',
+  allRosterRows: [],
+  needsView: 'cards',
+};
+
+// ── Value helpers ──────────────────────────────────────────────────
+function blendVal(sid) {
+  const ra=S.RA2[sid]||0; const fc=S.FC[sid]||0;
+  if (!ra&&!fc) return 0; if (!ra) return fc; if (!fc) return ra;
+  return Math.round((ra*S.weights.ra + fc*S.weights.fc)/100);
+}
+function getVal(sid) {
+  if (S.valueSource==='ra')    return S.RA2[sid]||0;
+  if (S.valueSource==='fc')    return S.FC[sid]||0;
+  return blendVal(sid);
+}
+
+function updateWeights(changed) {
+  const ra=parseInt(document.getElementById('w-ra').value);
+  if (changed==='ra') document.getElementById('w-fc').value = 100-ra;
+  else document.getElementById('w-ra').value = 100-parseInt(document.getElementById('w-fc').value);
+  S.weights.ra = parseInt(document.getElementById('w-ra').value);
+  S.weights.fc = parseInt(document.getElementById('w-fc').value);
+  document.getElementById('pct-ra').textContent = S.weights.ra+'%';
+  document.getElementById('pct-fc').textContent = S.weights.fc+'%';
+  if (S.rosters.length) { renderPowerRankings(); renderRosterTable(); renderNeeds(); }
+}
+
+function setValSrc(src, btn) {
+  S.valueSource = src;
+  btn.closest('.vs-toggle').querySelectorAll('.vs-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if (S.rosters.length) { renderPowerRankings(); renderRosterTable(); renderNeeds(); }
+}
+
+function showSeasonTab(id, btn) {
+  document.querySelectorAll('.stab-pane').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.stab-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('stab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function setSStatus(text, type='') {
+  const p=document.getElementById('s-status'); p.textContent=text;
+  p.className='status-pill'+(type?' '+type:'');
+}
+
+// ── Roster value helpers ───────────────────────────────────────────
+function rosterPosVals(roster) {
+  const pv={QB:0,RB:0,WR:0,TE:0};
+  (roster?.players||[]).forEach(sid => {
+    const pos=S.players[sid]?.position;
+    if (pos&&pv[pos]!==undefined) pv[pos]+=getVal(sid);
+  });
+  return pv;
+}
+function rosterTotal(roster) {
+  return (roster?.players||[]).reduce((s,sid)=>s+getVal(sid),0);
+}
+function gradeFor(total, max) {
+  const p=max?total/max:0;
+  if (p>=0.85) return{g:'A+',cls:'grade-Ap'};
+  if (p>=0.70) return{g:'A', cls:'grade-A'};
+  if (p>=0.55) return{g:'B', cls:'grade-B'};
+  if (p>=0.40) return{g:'C', cls:'grade-C'};
+  return{g:'D',cls:'grade-D'};
+}
+
+// ── Power Rankings ─────────────────────────────────────────────────
+function renderPowerRankings() {
+  if (!S.rosters.length||!S.users.length) return;
+  const sortBy=document.getElementById('pr-sort').value;
+  const items=S.rosters.map(r=>({
+    roster:r, user:S.users.find(u=>u.user_id===r.owner_id),
+    total:rosterTotal(r), pv:rosterPosVals(r),
+  }));
+  items.sort((a,b)=>sortBy==='total'?b.total-a.total:(b.pv[sortBy]||0)-(a.pv[sortBy]||0));
+  const maxTotal=Math.max(...items.map(t=>t.total))||1;
+  const maxPv={QB:0,RB:0,WR:0,TE:0};
+  items.forEach(t=>['QB','RB','WR','TE'].forEach(p=>{if(t.pv[p]>maxPv[p])maxPv[p]=t.pv[p];}));
+
+  const srcLabel=S.valueSource==='blend'?`RA ${S.weights.ra}% / FC ${S.weights.fc}%`:S.valueSource.toUpperCase();
+  const playerCount=new Set(S.rosters.flatMap(r=>r.players||[])).size;
+  const totalLeague=items.reduce((s,t)=>s+t.total,0);
+
+  document.getElementById('pr-stat-cards').innerHTML=[
+    {l:'Teams',v:S.rosters.length,c:''},{l:'Players tracked',v:playerCount,c:''},
+    {l:'Total league value',v:fmtVal(totalLeague),c:'green'},{l:'Value source',v:srcLabel,c:'amber'},
+  ].map(c=>`<div class="stat-card"><div class="sc-label">${c.l}</div><div class="sc-value ${c.c}">${c.v}</div></div>`).join('');
+
+  document.getElementById('pr-grid').innerHTML=items.map((t,i)=>{
+    const rank=i+1;
+    const info=resolveOwner(t.user);
+    const {g,cls}=gradeFor(t.total,maxTotal);
+    const top5=(t.roster?.players||[])
+      .map(sid=>({sid,val:getVal(sid),pd:S.players[sid]}))
+      .filter(p=>p.val>0&&p.pd).sort((a,b)=>b.val-a.val).slice(0,5);
+
+    const posBars=['QB','RB','WR','TE'].map(pos=>{
+      const val=t.pv[pos]||0; const pct=maxPv[pos]?Math.round(val/maxPv[pos]*100):0;
+      return `<div class="pos-bar-row">
+        <span class="pos-bar-label ${pos}">${pos}</span>
+        <div class="pos-bar-track"><div class="pos-bar-fill" style="width:${pct}%;background:${POS_COL[pos]}"></div></div>
+        <span class="pos-bar-vals">${fmtVal(val)}</span>
+      </div>`;
+    }).join('');
+
+    const playerRows=top5.map(p=>{
+      const name=`${p.pd.first_name} ${p.pd.last_name}`;const pos=p.pd.position||'?';
+      return `<div class="pl-row">
+        <span style="display:flex;align-items:center;gap:6px">
+          ${avatarImg(p.sid,'player-avatar-sm')}
+          <span class="badge b${pos}" style="font-size:9px;padding:1px 5px">${pos}</span>
+          <span class="pl-name" onclick="openModal('${p.sid}')">${name}</span>
+        </span>
+        <span class="pl-val">${fmtVal(p.val)}</span>
+      </div>`;
+    }).join('');
+
+    return `<div class="pr-card" onclick="togglePRCard(event,this)">
+      <div class="pr-header">
+        <div class="pr-rank ${rank<=3?'top3':''}">#${rank}</div>
+        <div class="pr-team"><div class="pr-owner">${info.owner}</div><div class="pr-teamname">${info.team}</div></div>
+        <div class="pr-score"><div class="pr-score-val">${fmtVal(t.total)}</div>
+          <div class="pr-score-label"><span class="grade ${cls}">${g}</span></div></div>
+      </div>
+      <div class="pos-bars">${posBars}</div>
+      <div class="pr-detail">
+        <div class="pr-detail-grid">
+          <div class="pr-detail-stat"><div class="pds-label">Rank</div><div class="pds-val">#${rank} of ${items.length}</div></div>
+          <div class="pr-detail-stat"><div class="pds-label">Total value</div><div class="pds-val">${fmtVal(t.total)}</div></div>
+          <div class="pr-detail-stat"><div class="pds-label">QB</div><div class="pds-val" style="color:var(--qb)">${fmtVal(t.pv.QB)}</div></div>
+          <div class="pr-detail-stat"><div class="pds-label">RB</div><div class="pds-val" style="color:var(--rb)">${fmtVal(t.pv.RB)}</div></div>
+          <div class="pr-detail-stat"><div class="pds-label">WR</div><div class="pds-val" style="color:var(--wr)">${fmtVal(t.pv.WR)}</div></div>
+          <div class="pr-detail-stat"><div class="pds-label">TE</div><div class="pds-val" style="color:var(--te)">${fmtVal(t.pv.TE)}</div></div>
+        </div>
+        <div><div class="pl-header">Top assets · click to view</div>
+          ${playerRows||'<span style="color:var(--muted);font-size:11px">No value data yet</span>'}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function togglePRCard(e,el) {
+  if (e.target.classList.contains('pl-name')) return;
+  const was=el.classList.contains('expanded');
+  document.querySelectorAll('.pr-card.expanded').forEach(c=>c.classList.remove('expanded'));
+  if (!was) el.classList.add('expanded');
+}
+
+// ── Rosters table ──────────────────────────────────────────────────
+function buildRosterRows() {
+  S.allRosterRows=[];
+  S.rosters.forEach(r => {
+    const user=S.users.find(u=>u.user_id===r.owner_id);
+    const info=resolveOwner(user);
+    (r.players||[]).forEach(sid => {
+      const pd=S.players[sid]; if (!pd) return;
+      S.allRosterRows.push({sid,pd,owner:info.owner,team:info.team,
+        ra:S.RA2[sid]||0, fc:S.FC[sid]||0, blend:blendVal(sid)});
+    });
+  });
+  const sel=document.getElementById('s-roster-owner');
+  sel.innerHTML='<option value="">All owners</option>';
+  [...new Set(S.allRosterRows.map(r=>r.owner))].sort().forEach(n=>{
+    const o=document.createElement('option'); o.value=n; o.textContent=n; sel.appendChild(o);
+  });
+}
+
+function renderRosterTable() {
+  S.allRosterRows.forEach(row=>{ row.blend=blendVal(row.sid); });
+  const ownerF=document.getElementById('s-roster-owner')?.value||'';
+  const posF=document.getElementById('s-roster-pos')?.value||'';
+  let rows=S.allRosterRows.filter(r=>(!ownerF||r.owner===ownerF)&&(!posF||r.pd?.position===posF));
+  rows.sort((a,b)=>b[S.rosterSort]-a[S.rosterSort]);
+  if (!rows.length) {
+    document.getElementById('s-roster-tbody').innerHTML=`<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">No players found</td></tr>`;return;
+  }
+  document.getElementById('s-roster-tbody').innerHTML=rows.map(row=>{
+    const pos=row.pd.position||'?'; const name=`${row.pd.first_name} ${row.pd.last_name}`;
+    return `<tr>
+      <td style="cursor:pointer" onclick="openModal('${row.sid}')"><div class="avatar-cell">${avatarImg(row.sid)}<span style="font-weight:500">${name}</span></div></td>
+      <td><span class="badge b${pos}">${pos}</span></td>
+      <td style="color:var(--muted);font-size:12px">${row.pd.team||'FA'}</td>
+      <td style="color:var(--muted);font-size:12px">${row.owner}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--gold)">${row.ra?fmtVal(row.ra):'—'}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--green)">${row.fc?fmtVal(row.fc):'—'}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--wr)">${row.blend?fmtVal(row.blend):'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function sortRosterBy(col) { S.rosterSort=col; renderRosterTable(); }
+
+// ── Team Needs ─────────────────────────────────────────────────────
+function setNeedsView(view, btn) {
+  S.needsView = view;
+  btn.closest('.vs-toggle').querySelectorAll('.vs-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('needs-cards-view').style.display = view==='cards'?'block':'none';
+  document.getElementById('needs-table-view').style.display = view==='table'?'block':'none';
+}
+
+function renderNeeds() {
+  if (!S.rosters.length) return;
+
+  // Build position value totals per roster using live Sleeper data
+  const rosterItems = S.rosters.map(r => {
+    const user=S.users.find(u=>u.user_id===r.owner_id);
+    const info=resolveOwner(user);
+    const pv={QB:0,RB:0,WR:0,TE:0};
+    (r.players||[]).forEach(sid=>{
+      const pos=S.players[sid]?.position;
+      if (pos&&pv[pos]!==undefined) pv[pos]+=getVal(sid);
+    });
+    const total=Object.values(pv).reduce((s,v)=>s+v,0);
+    return {roster:r, info, pv, total};
+  });
+
+  // Thin threshold = bottom third per position
+  const thinThresh={QB:0,RB:0,WR:0,TE:0};
+  ['QB','RB','WR','TE'].forEach(pos=>{
+    const vals=[...rosterItems.map(t=>t.pv[pos]||0)].sort((a,b)=>a-b);
+    thinThresh[pos]=vals[Math.floor(vals.length/3)];
+  });
+
+  const maxPv={QB:0,RB:0,WR:0,TE:0};
+  rosterItems.forEach(t=>['QB','RB','WR','TE'].forEach(p=>{if(t.pv[p]>maxPv[p])maxPv[p]=t.pv[p];}));
+
+  // Sort: most needs first
+  rosterItems.sort((a,b)=>{
+    const thin=t=>['QB','RB','WR','TE'].filter(pos=>t.pv[pos]<=thinThresh[pos]).length;
+    return thin(b)-thin(a);
+  });
+
+  // Cards view
+  document.getElementById('needs-cards').innerHTML = rosterItems.map(t=>{
+    const {info, pv, total} = t;
+    const thinPos=['QB','RB','WR','TE'].filter(pos=>pv[pos]<=thinThresh[pos]);
+    const okPos=['QB','RB','WR','TE'].filter(pos=>pv[pos]>thinThresh[pos]);
+
+    const posBars=['QB','RB','WR','TE'].map(pos=>{
+      const val=pv[pos]||0; const maxV=maxPv[pos]||1;
+      const pct=Math.round(val/maxV*100);
+      const isThin=val<=thinThresh[pos];
+      const barColor=isThin?'var(--red)':POS_COL[pos];
+      return `<div class="nc-pos-row">
+        <span class="nc-pos-label" style="color:${POS_COL[pos]}">${pos}</span>
+        <div class="nc-bar-track"><div class="nc-bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
+        <span class="nc-val-label" style="color:${isThin?'var(--red)':'var(--muted)'}">${fmtVal(val)}${isThin?' ⚠':''}  </span>
+      </div>`;
+    }).join('');
+
+    const alertBadges = thinPos.length
+      ? thinPos.map(pos=>`<span class="nc-alert thin">${pos} thin</span>`).join(' ')
+      : `<span class="nc-alert ok">Balanced</span>`;
+
+    return `<div class="needs-card">
+      <div class="nc-header">
+        <div><div class="nc-owner">${info.owner}</div><div class="nc-team">${info.team}</div></div>
+        <div style="text-align:right;font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)">${fmtVal(total)}</div>
+      </div>
+      ${posBars}
+      <div class="nc-summary">${alertBadges}</div>
+    </div>`;
+  }).join('');
+
+  // Table view
+  const maxTV = Math.max(...rosterItems.map(t=>t.total))||1;
+  document.getElementById('needs-tbody').innerHTML = rosterItems.map(t=>{
+    const {info, pv, total} = t;
+    const posCells=['QB','RB','WR','TE'].map(pos=>{
+      const val=pv[pos]||0; const thin=val<=thinThresh[pos];
+      return `<td style="font-size:12px;color:${thin?'var(--red)':'var(--text)'};font-family:'DM Mono',monospace">${fmtVal(val)} ${thin?'⚠️':''}</td>`;
+    }).join('');
+    const thinPos=['QB','RB','WR','TE'].filter(pos=>pv[pos]<=thinThresh[pos]);
+    const valColor=total>maxTV*0.8?'var(--green)':total<maxTV*0.5?'var(--red)':'var(--text)';
+    return `<tr>
+      <td class="pw">${info.owner}</td><td class="on">${info.team}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px;color:${valColor}">${fmtVal(total)}</td>
+      ${posCells}
+      <td style="font-size:12px;color:var(--red)">${thinPos.length?thinPos.join(', '):'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Init ───────────────────────────────────────────────────────────
+async function initSeason() {
+  setSStatus('Loading…');
+
+  // Sleeper data
+  try {
+    const [lr,ur,rr] = await Promise.all([
+      fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}`),
+      fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}/users`),
+      fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}/rosters`),
+    ]);
+    S.league=await lr.json(); S.users=await ur.json(); S.rosters=await rr.json();
+    document.getElementById('s-league-name').textContent = S.league.name||'Dynasty League';
+    document.getElementById('s-league-sub').textContent  = `${S.league.total_rosters} teams · Season ${S.league.season} · ${S.league.status}`;
+  } catch(e) { setSStatus('Sleeper error','err'); return; }
+
+  // Values in parallel
+  const raResult = await loadRosterAudit(S.RA2);
+  document.getElementById('ra-st').textContent  = raResult.ok ? (raResult.source==='cache'?'✓ cached':'✓ live') : '⚠ failed';
+  document.getElementById('ra-st').style.color  = raResult.ok ? 'var(--green)' : 'var(--red)';
+  // Sync to shared RA
+  Object.entries(S.RA2).forEach(([sid,v]) => { window.RA[sid] = {sf:v}; });
+
+  const fcResult = await loadFantasyCalc(S.FC);
+  document.getElementById('fc-st').textContent  = fcResult.ok ? (fcResult.source==='cache'?'✓ cached':'✓ live') : '⚠ failed';
+  document.getElementById('fc-st').style.color  = fcResult.ok ? 'var(--green)' : 'var(--red)';
+
+  setSStatus('Loading players…');
+  try {
+    const res=await fetch('https://api.sleeper.app/v1/players/nfl');
+    S.players=await res.json();
+  } catch(e) { console.warn('Players load failed',e); }
+
+  setSStatus('Live ✓','live');
+  buildRosterRows();
+  renderPowerRankings();
+  renderRosterTable();
+  renderNeeds();
+}
+
+initSeason();
+</script>
+</body>
+</html>
