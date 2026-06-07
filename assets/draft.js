@@ -3,7 +3,8 @@ document.getElementById('nav-logo').src = LOGO_DATA_URI;
 
 // ── State ──────────────────────────────────────────────────────────
 window.RA = {};   // {sid: {sf: number}}
-const FC  = {};   // {sid: number}
+window.FC = {};   // {sid: number} — also on window so shared modal can read it
+const FC  = window.FC;
 
 function getRAVal(sid)  { return window.RA[sid]?.sf || 0; }
 function getFCVal(sid)  { return FC[sid] || 0; }
@@ -80,18 +81,42 @@ function buildSummary() {
 function pickRow(p, short=false) {
   const {text,cls} = ratingInfo(p.diff);
   const ra = getRAVal(p.sid); const fc = getFCVal(p.sid);
-  const raStr = ra ? fmtVal(ra) : '—'; const fcStr = fc ? fmtVal(fc) : '—';
+  const raStr = ra ? fmtVal(ra) : '—';
   const raColor = ra ? ra>3000?'var(--green)':ra>1500?'var(--amber)':'var(--muted)' : 'var(--muted)';
+  const posRank = window.getPosRank && window.getPosRank(p.sid);
+  const posBadge = `<span class="badge b${p.pos}">${p.pos}${posRank ? ' ' + posRank : ''}</span>`;
+
+  if (short) {
+    // Highlights table: Pick | Player | Pos | NFL | ADP | Diff | RA value | Owner
+    return `<tr>
+      <td class="pn">${p.r}.${String(p.s).padStart(2,'0')}</td>
+      <td><div class="avatar-cell">${avatarImg(p.sid)}<span class="pw" style="cursor:pointer" onclick="openModal('${p.sid}')">${p.name}</span></div></td>
+      <td>${posBadge}</td>
+      <td style="color:var(--muted);font-size:12px">${p.team}</td>
+      <td class="av">${p.adp!==null?p.adp.toFixed(1):'—'}</td>
+      <td class="${diffClass(p.diff)}">${fmtDiff(p.diff)}</td>
+      <td style="color:${raColor};font-family:'DM Mono',monospace;font-size:12px">${raStr}</td>
+      <td class="on">${p.owner}</td></tr>`;
+  }
+
+  // All picks table: Pick | Player | Owner | Pos | ADP | ADP Diff | Pick Value | Player Value | Value Diff | Rating
+  const pickVal = getPickSlotRA(p.r, p.s);
+  const pickValStr = pickVal ? fmtVal(pickVal) : '—';
+  const valDiff = (ra && pickVal) ? ra - pickVal : null;
+  const valDiffDisplay = valDiff !== null ? (valDiff >= 0 ? '+' : '-') + fmtVal(Math.abs(Math.round(valDiff))) : '—';
+  const valDiffColor = valDiff === null ? 'var(--muted)' : valDiff >= 0 ? 'var(--green)' : 'var(--red)';
+
   return `<tr>
     <td class="pn">${p.r}.${String(p.s).padStart(2,'0')}</td>
     <td><div class="avatar-cell">${avatarImg(p.sid)}<span class="pw" style="cursor:pointer" onclick="openModal('${p.sid}')">${p.name}</span></div></td>
-    <td><span class="badge b${p.pos}">${p.pos}${(window.getPosRank&&window.getPosRank(p.sid))||''}</span></td>
-    <td style="color:var(--muted);font-size:12px">${p.team}</td>
+    <td class="on">${p.owner}</td>
+    <td>${posBadge}</td>
     <td class="av">${p.adp!==null?p.adp.toFixed(1):'—'}</td>
     <td class="${diffClass(p.diff)}">${fmtDiff(p.diff)}</td>
+    <td style="color:var(--muted);font-family:'DM Mono',monospace;font-size:12px">${pickValStr}</td>
     <td style="color:${raColor};font-family:'DM Mono',monospace;font-size:12px">${raStr}</td>
-    ${short?'':`<td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--green)">${fcStr}</td><td><span class="badge ${cls}">${text}</span></td>`}
-    <td class="on">${p.owner}</td></tr>`;
+    <td style="color:${valDiffColor};font-family:'DM Mono',monospace;font-size:12px">${valDiffDisplay}</td>
+    <td><span class="badge ${cls}">${text}</span></td></tr>`;
 }
 
 function filterPicks() {

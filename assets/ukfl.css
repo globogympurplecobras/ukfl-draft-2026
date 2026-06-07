@@ -315,7 +315,7 @@ tbody tr:hover { background: rgba(224,170,62,0.04); }
 .badge {
   display: inline-block;
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 400;
   padding: 2px 7px;
   border-radius: 4px;
   letter-spacing: 0.04em;
@@ -479,7 +479,7 @@ tbody tr:hover { background: rgba(224,170,62,0.04); }
 
 .pos-bars { display:flex;flex-direction:column;gap:5px; }
 .pos-bar-row { display:grid;grid-template-columns:26px 1fr 90px;gap:6px;align-items:center; }
-.pos-bar-label { font-size:10px;font-family:'DM Mono',monospace;font-weight:600; }
+.pos-bar-label { font-size:10px;font-family:'DM Mono',monospace;font-weight:400; }
 .pos-bar-label.QB { color: var(--qb); }
 .pos-bar-label.RB { color: var(--rb); }
 .pos-bar-label.WR { color: var(--wr); }
@@ -554,7 +554,7 @@ footer a { color:var(--gold);text-decoration:none; }
 .nc-owner { font-weight:600;font-size:14px;color:var(--heading); }
 .nc-team { font-size:11px;color:var(--muted);margin-top:1px; }
 .nc-pos-row { display:grid;grid-template-columns:30px 1fr 80px;gap:6px;align-items:center;margin-bottom:4px; }
-.nc-pos-label { font-size:10px;font-family:'DM Mono',monospace;font-weight:600; }
+.nc-pos-label { font-size:10px;font-family:'DM Mono',monospace;font-weight:400; }
 .nc-bar-track { height:10px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;position:relative; }
 .nc-bar-fill { height:100%;border-radius:3px;position:absolute;left:0;top:0; }
 .nc-val-label { font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);text-align:right; }
@@ -570,7 +570,7 @@ footer a { color:var(--gold);text-decoration:none; }
 .inj-card-header { display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem; }
 .inj-player-row { display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px; }
 .inj-player-row:last-child { border-bottom:none; }
-.inj-badge { font-size:10px;font-family:'DM Mono',monospace;font-weight:600;padding:1px 6px;border-radius:3px;text-transform:uppercase; }
+.inj-badge { font-size:10px;font-family:'DM Mono',monospace;font-weight:400;padding:1px 6px;border-radius:3px;text-transform:uppercase; }
 .inj-badge.out  { background:var(--red-bg);color:var(--red); }
 .inj-badge.risk { background:var(--amber-bg);color:var(--amber); }
 

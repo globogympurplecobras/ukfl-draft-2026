@@ -79,15 +79,15 @@ const PLAYER_POS = {
 
 const PICKS = [
   {pick:1, r:1,s:1, name:"Jeremiyah Love",    pos:"RB",team:"ARI",roster:6, sid:"13287",adp:1.0},
-  {pick:2, r:1,s:2, name:"Fernando Mendoza",   pos:"QB",team:"LV", roster:10,sid:"13269",adp:3.1},
-  {pick:3, r:1,s:3, name:"Carnell Tate",        pos:"WR",team:"TEN",roster:2, sid:"13279",adp:2.7},
-  {pick:4, r:1,s:4, name:"Jordyn Tyson",        pos:"WR",team:"NO", roster:12,sid:"13281",adp:4.0},
-  {pick:5, r:1,s:5, name:"Makai Lemon",          pos:"WR",team:"PHI",roster:6, sid:"13294",adp:5.1},
-  {pick:6, r:1,s:6, name:"Jadarian Price",      pos:"RB",team:"SEA",roster:11,sid:"13286",adp:5.5},
-  {pick:7, r:1,s:7, name:"Kenyon Sadiq",        pos:"TE",team:"NYJ",roster:8, sid:"13330",adp:7.7},
-  {pick:8, r:1,s:8, name:"Ty Simpson",          pos:"QB",team:"LAR",roster:9, sid:"13275",adp:10.2},
-  {pick:9, r:1,s:9, name:"Omar Cooper",          pos:"WR",team:"NYJ",roster:5, sid:"13276",adp:10.1},
-  {pick:10,r:1,s:10,name:"KC Concepcion",       pos:"WR",team:"CLE",roster:10,sid:"13298",adp:7.7},
+  {pick:2, r:1,s:2, name:"Fernando Mendoza",   pos:"QB",team:"LV", roster:10,sid:"13269",adp:2.8},
+  {pick:3, r:1,s:3, name:"Carnell Tate",        pos:"WR",team:"TEN",roster:2, sid:"13279",adp:3.3},
+  {pick:4, r:1,s:4, name:"Jordyn Tyson",        pos:"WR",team:"NO", roster:12,sid:"13281",adp:3.5},
+  {pick:5, r:1,s:5, name:"Makai Lemon",          pos:"WR",team:"PHI",roster:6, sid:"13294",adp:4.9},
+  {pick:6, r:1,s:6, name:"Jadarian Price",      pos:"RB",team:"SEA",roster:11,sid:"13286",adp:6.8},
+  {pick:7, r:1,s:7, name:"Kenyon Sadiq",        pos:"TE",team:"NYJ",roster:8, sid:"13330",adp:7.9},
+  {pick:8, r:1,s:8, name:"Ty Simpson",          pos:"QB",team:"LAR",roster:9, sid:"13275",adp:10.4},
+  {pick:9, r:1,s:9, name:"Omar Cooper",          pos:"WR",team:"NYJ",roster:5, sid:"13276",adp:9.3},
+  {pick:10,r:1,s:10,name:"KC Concepcion",       pos:"WR",team:"CLE",roster:10,sid:"13298",adp:6.3},
   {pick:11,r:1,s:11,name:"Chris Brazzell",      pos:"WR",team:"CAR",roster:8, sid:"13353",adp:14.0},
   {pick:12,r:1,s:12,name:"Jonah Coleman",       pos:"RB",team:"DEN",roster:10,sid:"13345",adp:13.0},
   {pick:13,r:2,s:1, name:"Eli Stowers",          pos:"TE",team:"PHI",roster:9, sid:"13349",adp:11.0},
@@ -193,3 +193,7 @@ const FUTURE_PICKS = (() => {
 function getPicksForRoster(rosterId) {
   return FUTURE_PICKS.filter(p => p.currentRoster === rosterId);
 }
+
+// Expose const-declared globals on window so shared.js can reference them
+window.PICKS        = PICKS;
+window.OWNER_INFO   = OWNER_INFO;

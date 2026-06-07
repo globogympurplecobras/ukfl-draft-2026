@@ -95,18 +95,34 @@ function openModal(sid) {
   const draftPick = (window.PICKS || []).find(p => p.sid === sid);
   const name = pd ? pd.first_name + ' ' + pd.last_name : (draftPick?.name || 'Unknown Player');
   const pos  = pd?.position || draftPick?.pos || '?';
-  const team = pd?.team     || draftPick?.team || '—';
+  const nflTeam = pd?.team || draftPick?.team || '—';
 
   document.getElementById('modal-name').textContent = name;
+
+  // Position rank with space (e.g. "RB 3")
   const posRank = (window.getPosRank && window.getPosRank(sid)) || null;
-  const posLabel = posRank ? pos + posRank : pos;
-  document.getElementById('modal-meta').textContent = posLabel + ' · ' + team;
+  const posLabel = posRank ? pos + ' ' + posRank : pos;
+
+  // UKFL team & pick info from draft data
+  let ukflInfo = '';
+  if (draftPick) {
+    const ownerInfo = (window.OWNER_INFO || {})[draftPick.roster];
+    const pickStr = draftPick.r + '.' + String(draftPick.s).padStart(2, '0');
+    ukflInfo = (ownerInfo ? ownerInfo.team + ' · ' : '') + 'Pick ' + pickStr;
+  }
+
+  document.getElementById('modal-meta').innerHTML =
+    '<span>' + posLabel + ' · ' + nflTeam + '</span>' +
+    (ukflInfo ? '<br><span style="font-size:11px;color:var(--muted)">' + ukflInfo + '</span>' : '');
+
   const av = document.getElementById('modal-avatar');
   av.style.display = 'block';
   av.src = sleeperImg(sid);
 
-  const ra = (state.RA2 && state.RA2[sid]) || (window.RA[sid]?.sf) || 0;
-  const fc = (state.FC  && state.FC[sid])  || 0;
+  // Values: RA from either season state or draft page window.RA
+  const ra = (state.RA2 && state.RA2[sid]) || (window.RA && window.RA[sid]?.sf) || 0;
+  // FC: check season state, then draft page FC object
+  const fc = (state.FC && state.FC[sid]) || (window.FC && window.FC[sid]) || 0;
   const raW = state.weights?.ra ?? 50;
   const fcW = state.weights?.fc ?? 50;
   const blend = ra && fc ? Math.round((ra * raW + fc * fcW) / 100) : (ra || fc);
