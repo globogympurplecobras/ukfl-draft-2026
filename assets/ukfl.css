@@ -18,9 +18,10 @@
   --border2: rgba(255,255,255,0.16);
 
   /* ── text ── */
-  --text:   #eef0f6;
-  --muted:  #7d8baa;
-  --muted2: #a0adcc;
+  --text:    #eef0f6;
+  --heading: #ffffff;
+  --muted:   #7d8baa;
+  --muted2:  #a0adcc;
 
   /* ── UKFL brand ── */
   --gold:   #E0AA3E;
@@ -64,9 +65,10 @@
   --bg4:   #dce2f0;
   --border:  rgba(22,34,65,0.1);
   --border2: rgba(22,34,65,0.18);
-  --text:  #0d1220;
-  --muted: #5a6680;
-  --muted2:#3d4d6a;
+  --text:    #0d1220;
+  --heading: #0d1220;
+  --muted:   #5a6680;
+  --muted2:  #3d4d6a;
   --accent:      #c08820;
   --accent-dim:  rgba(192,136,32,0.12);
   --accent-glow: rgba(192,136,32,0.25);
@@ -196,7 +198,7 @@ body {
   font-size: clamp(1.3rem,3vw,1.8rem);
   font-weight: 600;
   letter-spacing: -0.025em;
-  color: #fff;
+  color: var(--heading);
 }
 .section-desc { color: var(--muted); font-size: 13px; margin-top: 4px; }
 .section-desc strong { color: var(--text); font-weight: 500; }
@@ -252,7 +254,7 @@ body {
 .card-value, .sc-value {
   font-size: 1.5rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--heading);
   font-family: 'DM Mono', monospace;
 }
 .card-value.green, .sc-value.green { color: var(--green); }
@@ -420,12 +422,12 @@ tbody tr:hover { background: rgba(224,170,62,0.04); }
 .modal-close:hover { color: var(--gold); }
 .modal-avatar-wrap { display:flex;align-items:center;gap:12px;margin-bottom:1.25rem; }
 .modal-avatar-lg { width:60px;height:60px;border-radius:12px;object-fit:cover;object-position:top center;background:var(--bg3);border:2px solid var(--border2);flex-shrink:0; }
-.modal-player-name { font-size:1.15rem;font-weight:600;color:#fff;margin-bottom:3px; }
+.modal-player-name { font-size:1.15rem;font-weight:600;color:var(--heading);margin-bottom:3px; }
 .modal-meta { font-size:12px;color:var(--muted);margin-bottom:1.25rem; }
 .modal-values { display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1.25rem; }
 .mv-card { background:var(--bg3);border-radius:var(--radius);padding:.7rem .9rem;text-align:center; }
 .mv-source { font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px; }
-.mv-val { font-family:'DM Mono',monospace;font-size:1.1rem;font-weight:500;color:#fff; }
+.mv-val { font-family:'DM Mono',monospace;font-size:1.1rem;font-weight:500;color:var(--heading); }
 .mv-sub { font-size:10px;color:var(--muted);margin-top:2px; }
 .modal-links { display:flex;gap:8px;flex-wrap:wrap; }
 .modal-link { font-size:11px;padding:5px 12px;border-radius:var(--radius);border:1px solid var(--border2);color:var(--muted);text-decoration:none; }
@@ -436,7 +438,7 @@ tbody tr:hover { background: rgba(224,170,62,0.04); }
 .roster-card { background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.1rem 1.25rem; }
 .roster-card:hover { border-color: var(--border2); }
 .rc-header { display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.9rem;gap:8px; }
-.rc-name { font-weight:600;font-size:15px;color:#fff; }
+.rc-name { font-weight:600;font-size:15px;color:var(--heading); }
 .rc-team { font-size:11px;color:var(--muted);margin-top:2px; }
 .rc-pos-row { display:flex;gap:6px;margin-bottom:6px;align-items:center; }
 .rc-pos-label { font-size:11px;color:var(--muted);width:22px;font-family:'DM Mono',monospace; }
@@ -469,10 +471,10 @@ tbody tr:hover { background: rgba(224,170,62,0.04); }
 .pr-rank { font-family:'DM Mono',monospace;font-size:1.4rem;font-weight:500;color:var(--muted);min-width:2.5rem; }
 .pr-rank.top3 { color: var(--gold); }
 .pr-team { flex:1;min-width:0; }
-.pr-owner { font-weight:600;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.pr-owner { font-weight:600;font-size:14px;color:var(--heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
 .pr-teamname { font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px; }
 .pr-score { text-align:right;flex-shrink:0; }
-.pr-score-val { font-family:'DM Mono',monospace;font-size:1.1rem;font-weight:500;color:#fff; }
+.pr-score-val { font-family:'DM Mono',monospace;font-size:1.1rem;font-weight:500;color:var(--heading); }
 .pr-score-label { font-size:10px;color:var(--muted);margin-top:2px; }
 
 .pos-bars { display:flex;flex-direction:column;gap:5px; }
@@ -491,7 +493,7 @@ tbody tr:hover { background: rgba(224,170,62,0.04); }
 .pr-detail-grid { display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:.75rem; }
 .pr-detail-stat { background:var(--bg4);border-radius:var(--radius);padding:.6rem .75rem; }
 .pds-label { font-size:10px;color:var(--muted);margin-bottom:2px;text-transform:uppercase;letter-spacing:0.06em; }
-.pds-val { font-family:'DM Mono',monospace;font-size:13px;color:#fff; }
+.pds-val { font-family:'DM Mono',monospace;font-size:13px;color:var(--heading); }
 .pl-header { font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:5px; }
 .pl-row { display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--border);font-size:11px; }
 .pl-row:last-child { border:none; }
@@ -549,7 +551,7 @@ footer a { color:var(--gold);text-decoration:none; }
 .needs-card { background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.2rem; }
 .needs-card:hover { border-color:var(--border2); }
 .nc-header { display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.8rem; }
-.nc-owner { font-weight:600;font-size:14px;color:#fff; }
+.nc-owner { font-weight:600;font-size:14px;color:var(--heading); }
 .nc-team { font-size:11px;color:var(--muted);margin-top:1px; }
 .nc-pos-row { display:grid;grid-template-columns:30px 1fr 80px;gap:6px;align-items:center;margin-bottom:4px; }
 .nc-pos-label { font-size:10px;font-family:'DM Mono',monospace;font-weight:600; }

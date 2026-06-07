@@ -59,20 +59,33 @@ function avatarImg(sid, cls = 'player-avatar') {
 const POS_COL = { QB: '#F06A27', RB: '#4DBF91', WR: '#60A8F0', TE: '#FAAC58' };
 
 // ── Theme toggle ────────────────────────────────────────────────────
-function toggleTheme() {
-  const isLight = document.documentElement.classList.toggle('light');
+function applyTheme(isLight) {
+  document.documentElement.classList.toggle('light', isLight);
   document.querySelectorAll('.theme-toggle').forEach(btn => {
     btn.textContent = isLight ? '☀️' : '🌙';
   });
+}
+
+function toggleTheme() {
+  const isLight = !document.documentElement.classList.contains('light');
+  applyTheme(isLight);
+  // Explicit user choice overrides system preference
   localStorage.setItem('ukfl-theme', isLight ? 'light' : 'dark');
 }
+
 (function () {
-  if (localStorage.getItem('ukfl-theme') === 'light') {
-    document.documentElement.classList.add('light');
-    document.addEventListener('DOMContentLoaded', () => {
-      document.querySelectorAll('.theme-toggle').forEach(btn => btn.textContent = '☀️');
-    });
-  }
+  const stored = localStorage.getItem('ukfl-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+  // Use stored preference if set; otherwise follow system
+  const isLight = stored ? stored === 'light' : !prefersDark.matches;
+  applyTheme(isLight);
+
+  // Listen for system theme changes (only if user hasn't set a preference)
+  prefersDark.addEventListener('change', e => {
+    if (!localStorage.getItem('ukfl-theme')) {
+      applyTheme(!e.matches);
+    }
+  });
 })();
 
 // ── Player modal ─────────────────────────────────────────────────────
