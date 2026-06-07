@@ -449,7 +449,7 @@ function tcTogglePick(side, pickId) {
     TC.selected[side].splice(existing, 1);
   } else {
     const p = FUTURE_PICKS.find(x => x.id === pickId);
-    if (p) TC.selected[side].push({ type:'pick', id:p.id, name:p.label, ra:p.ra, fc:0 });
+    if (p) TC.selected[side].push({ type:'pick', id:p.id, name:p.label, ra:p.ra, fc:p.fc });
   }
   // Re-render pick list to update selected state
   const rid = parseInt(document.getElementById(`tc-team-${side}`).value);
