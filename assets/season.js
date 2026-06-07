@@ -314,6 +314,46 @@ const TC = {
   playerLists: { a: [], b: [] },
 };
 
+// Returns a map of OWNER_INFO slot → power rank (1 = strongest roster).
+// Rank 1–4 = top teams → their picks are Late; 5–8 → Mid; 9–12 → Early.
+function tcPowerRankMap() {
+  const entries = Object.entries(OWNER_INFO).map(([rid, info]) => {
+    let total = 0;
+    if (S.rosters.length) {
+      const sr = S.rosters.find(r => {
+        const user = S.users.find(u => u.user_id === r.owner_id);
+        return user && resolveOwner(user).owner === info.owner;
+      });
+      total = sr ? rosterTotal(sr) : 0;
+    }
+    return { rid: +rid, total };
+  });
+  entries.sort((a, b) => b.total - a.total);
+  const map = {};
+  entries.forEach((e, i) => { map[e.rid] = i + 1; });
+  return map;
+}
+
+// Convert power rank → pick tier string
+function tcPickTierLabel(rank) {
+  if (rank <= 4) return 'Late';
+  if (rank <= 8) return 'Mid';
+  return 'Early';
+}
+
+// Get ra/fc values for a future pick based on the original owner's power rank
+function tcPickVals(pick) {
+  const rankMap = tcPowerRankMap();
+  const rank = rankMap[pick.originalRoster] || pick.slot;
+  const tierLabel = tcPickTierLabel(rank);
+  const tierKey = tierLabel.toLowerCase();
+  const key = `${pick.round}_${tierKey}`;
+  const discount = PICK_YEAR_DISCOUNT[pick.year] || 0.45;
+  const ra = Math.round((PICK_BASE_VALUES[key] || 0) * discount);
+  const fc = (PICK_FC_VALUES[pick.year] || {})[key] || 0;
+  return { ra, fc, tierLabel };
+}
+
 // Blend a value using TC's own weight sliders
 function tcBlend(ra, fc) {
   if (!ra && !fc) return 0;
@@ -420,11 +460,11 @@ function tcRenderPickList(side, rid) {
     scrollEl.style.border = '';
     picksEl.innerHTML = picks.map(p => {
       const isSel = selIds.has(p.id);
-      const raVal = p.ra || 0;
+      const { ra, tierLabel } = tcPickVals(p);
       return `<div class="tc-pick-item${isSel?' selected':''}" onclick="tcTogglePick('${side}','${p.id}')">
           <span class="tc-pick-year">${p.year}</span>
-          <span class="tc-pick-round">Rd ${p.round} · ${p.slot<=4?'Early':p.slot<=8?'Mid':'Late'}</span>
-          <span class="tc-pick-val">${raVal ? fmtVal(raVal) : '—'}</span>
+          <span class="tc-pick-round">Rd ${p.round} · ${tierLabel}</span>
+          <span class="tc-pick-val">${ra ? fmtVal(ra) : '—'}</span>
         </div>`;
     }).join('');
   }
@@ -449,7 +489,11 @@ function tcTogglePick(side, pickId) {
     TC.selected[side].splice(existing, 1);
   } else {
     const p = FUTURE_PICKS.find(x => x.id === pickId);
-    if (p) TC.selected[side].push({ type:'pick', id:p.id, name:p.label, ra:p.ra, fc:p.fc });
+    if (p) {
+      const { ra, fc, tierLabel } = tcPickVals(p);
+      const name = `${p.year} Rd ${p.round} · ${tierLabel} (${OWNER_INFO[p.originalRoster]?.owner || '?'})`;
+      TC.selected[side].push({ type:'pick', id:p.id, name, ra, fc });
+    }
   }
   // Re-render pick list to update selected state
   const rid = parseInt(document.getElementById(`tc-team-${side}`).value);
