@@ -399,7 +399,7 @@ function tcFilterList(side) {
         const bl = tcBlend(p.ra, p.fc);
         const isSel = selIds.has(p.id);
         return `<div class="tc-player-item${isSel?' selected':''}" onclick="tcTogglePlayer('${side}','${p.id}')">
-          <span class="badge b${p.pos}" style="font-size:9px;padding:1px 5px">${p.pos}</span>
+          <span class="badge b${p.pos}" style="font-size:9px;padding:1px 5px">${p.pos}${getPosRank(p.id)||''}</span>
           <span class="tc-player-name">${p.name}</span>
           <span class="tc-player-val">${bl ? fmtVal(bl) : '—'}</span>
         </div>`;
@@ -483,7 +483,7 @@ function tcRenderSelectedLists() {
       const bl = tcBlend(x.ra, x.fc);
       const icon = x.type === 'pick' ? '🏈' : '';
       return `<div class="tc-selected-item">
-        ${icon ? `<span>${icon}</span>` : `<span class="badge b${x.pos}" style="font-size:9px;padding:1px 5px">${x.pos||''}</span>`}
+        ${icon ? `<span>${icon}</span>` : `<span class="badge b${x.pos}" style="font-size:9px;padding:1px 5px">${(x.pos||'')}${x.type==='player'?(getPosRank(x.id)||''): ''}</span>`}
         <span class="tc-selected-name">${x.name}</span>
         <span class="tc-selected-val">${bl ? fmtVal(bl) : '—'}</span>
         <span class="tc-remove" onclick="tcRemoveAsset('${side}','${x.id}')">✕</span>
