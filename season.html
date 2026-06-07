@@ -7,6 +7,252 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/ukfl.css">
+<style>
+/* ── Trade Calculator ─────────────────────────────────────────── */
+.tc-layout {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 700px) {
+  .tc-layout { grid-template-columns: 1fr; }
+  .tc-vs { text-align: center; padding: .5rem 0; }
+}
+.tc-side {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  min-height: 280px;
+}
+.tc-side-header {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .75rem;
+}
+.tc-side-label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.tc-side-total {
+  margin-left: auto;
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+}
+.tc-team-select {
+  width: 100%;
+  margin-bottom: .75rem;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.tc-search {
+  width: 100%;
+  margin-bottom: .5rem;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.tc-search::placeholder { color: var(--muted); }
+.tc-player-list {
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  margin-bottom: .75rem;
+}
+.tc-player-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  transition: background .12s;
+  font-size: 12px;
+}
+.tc-player-item:last-child { border-bottom: none; }
+.tc-player-item:hover { background: var(--bg3); }
+.tc-player-item.selected { background: var(--accent-dim); }
+.tc-player-name { flex: 1; font-weight: 500; }
+.tc-player-val { font-family: 'DM Mono', monospace; color: var(--muted); font-size: 11px; }
+.tc-picks-header {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  margin: .5rem 0 .3rem;
+}
+.tc-pick-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  cursor: pointer;
+  border-radius: 5px;
+  transition: background .12s;
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+.tc-pick-item:hover { background: var(--bg3); }
+.tc-pick-item.selected { background: var(--accent-dim); }
+.tc-pick-year {
+  font-size: 10px;
+  background: var(--bg4);
+  color: var(--muted);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-family: 'DM Mono', monospace;
+}
+.tc-pick-round {
+  font-weight: 600;
+  color: var(--text);
+  flex: 1;
+}
+.tc-pick-val { font-family: 'DM Mono', monospace; color: var(--muted); font-size: 11px; }
+
+/* Selected assets */
+.tc-selected-list {
+  min-height: 48px;
+  background: var(--bg3);
+  border-radius: 6px;
+  padding: 6px;
+  margin-top: .5rem;
+}
+.tc-selected-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  background: var(--bg4);
+  border-radius: 5px;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+.tc-selected-item:last-child { margin-bottom: 0; }
+.tc-remove {
+  margin-left: auto;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 2px;
+}
+.tc-remove:hover { color: var(--red); }
+.tc-selected-name { flex: 1; font-weight: 500; }
+.tc-selected-val { font-family: 'DM Mono', monospace; color: var(--muted); font-size: 11px; }
+
+/* VS divider */
+.tc-vs {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 3.5rem;
+  gap: .5rem;
+}
+.tc-vs-label {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* Verdict */
+.tc-verdict {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.25rem;
+  margin-top: 1rem;
+}
+.tc-verdict-title {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-bottom: .75rem;
+}
+.tc-verdict-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .75rem;
+  margin-bottom: .75rem;
+}
+.tc-verdict-card {
+  background: var(--bg3);
+  border-radius: 8px;
+  padding: .6rem .75rem;
+  text-align: center;
+}
+.tc-verdict-src {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  margin-bottom: 4px;
+}
+.tc-verdict-winner {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.tc-verdict-margin {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+.tc-verdict-banner {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  padding: .6rem;
+  border-radius: 6px;
+  background: var(--bg3);
+}
+.tc-verdict-banner.a-wins { background: rgba(62,207,142,.12); color: var(--green); }
+.tc-verdict-banner.b-wins { background: rgba(228,46,44,.1); color: var(--red); }
+.tc-verdict-banner.fair   { background: var(--bg3); color: var(--muted2); }
+
+/* Blend slider inside trade calc */
+.tc-blend {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: .75rem;
+  flex-wrap: wrap;
+}
+.tc-blend input[type=range] { width: 100px; }
+.tc-clear-btn {
+  font-size: 11px;
+  background: none;
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  padding: 3px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.tc-clear-btn:hover { border-color: var(--red); color: var(--red); }
+.tc-empty-note {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  padding: .75rem 0;
+}
+</style>
 </head>
 <body>
 
@@ -137,13 +383,9 @@
         <button class="vs-btn" onclick="setValSrc('fc',this)">FC</button>
       </div>
     </div>
-
-    <!-- Cards view -->
     <div id="needs-cards-view">
       <div class="needs-grid" id="needs-cards"></div>
     </div>
-
-    <!-- Table view -->
     <div id="needs-table-view" style="display:none">
       <div class="tbl-wrap"><table>
         <thead><tr><th>Owner</th><th>Team</th><th>Roster value</th><th>QB</th><th>RB</th><th>WR</th><th>TE</th><th>Thin positions</th></tr></thead>
@@ -155,8 +397,87 @@
 
   <!-- TRADE CALCULATOR -->
   <div id="stab-trade" class="stab-pane">
-    <div class="coming-soon"><div class="cs-icon">⚖️</div><div class="cs-title">Trade Calculator</div>
-    <div class="cs-desc">Multi-source trade evaluator with team dropdowns, roster-filtered player lists, future picks, and RA/FC/blended verdict side by side — coming soon.</div></div>
+    <div class="tc-blend">
+      <span style="color:var(--gold);font-weight:500">RA</span>
+      <input type="range" id="tc-w-ra" min="0" max="100" value="50" oninput="tcUpdateWeights('ra')">
+      <span id="tc-pct-ra" style="color:var(--gold);font-family:'DM Mono',monospace;min-width:2.8rem">50%</span>
+      <span style="color:var(--muted)">·</span>
+      <span style="color:var(--green);font-weight:500">FC</span>
+      <input type="range" id="tc-w-fc" min="0" max="100" value="50" oninput="tcUpdateWeights('fc')">
+      <span id="tc-pct-fc" style="color:var(--green);font-family:'DM Mono',monospace;min-width:2.8rem">50%</span>
+      <span style="margin-left:auto;display:flex;gap:.5rem">
+        <button class="tc-clear-btn" onclick="tcClear()">Clear all</button>
+      </span>
+    </div>
+
+    <div class="tc-layout">
+      <!-- SIDE A -->
+      <div class="tc-side">
+        <div class="tc-side-header">
+          <span class="tc-side-label">Side A</span>
+          <span class="tc-side-total" id="tc-total-a" style="color:var(--green)">—</span>
+        </div>
+        <select class="tc-team-select" id="tc-team-a" onchange="tcBuildLists('a')">
+          <option value="">— Select team —</option>
+        </select>
+        <input class="tc-search" id="tc-search-a" placeholder="Search players…" oninput="tcFilterList('a')">
+        <div class="tc-player-list" id="tc-list-a"></div>
+        <div class="tc-picks-header">Future picks</div>
+        <div id="tc-picks-a"></div>
+        <div style="font-size:11px;color:var(--muted);margin:.5rem 0 .25rem">Selected assets:</div>
+        <div class="tc-selected-list" id="tc-selected-a">
+          <div class="tc-empty-note">Nothing selected</div>
+        </div>
+      </div>
+
+      <!-- VS -->
+      <div class="tc-vs">
+        <span class="tc-vs-label">⇄</span>
+      </div>
+
+      <!-- SIDE B -->
+      <div class="tc-side">
+        <div class="tc-side-header">
+          <span class="tc-side-label">Side B</span>
+          <span class="tc-side-total" id="tc-total-b" style="color:var(--red)">—</span>
+        </div>
+        <select class="tc-team-select" id="tc-team-b" onchange="tcBuildLists('b')">
+          <option value="">— Select team —</option>
+        </select>
+        <input class="tc-search" id="tc-search-b" placeholder="Search players…" oninput="tcFilterList('b')">
+        <div class="tc-player-list" id="tc-list-b"></div>
+        <div class="tc-picks-header">Future picks</div>
+        <div id="tc-picks-b"></div>
+        <div style="font-size:11px;color:var(--muted);margin:.5rem 0 .25rem">Selected assets:</div>
+        <div class="tc-selected-list" id="tc-selected-b">
+          <div class="tc-empty-note">Nothing selected</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VERDICT -->
+    <div class="tc-verdict" id="tc-verdict" style="display:none">
+      <div class="tc-verdict-title">Trade verdict</div>
+      <div class="tc-verdict-grid">
+        <div class="tc-verdict-card">
+          <div class="tc-verdict-src" style="color:var(--gold)">RosterAudit</div>
+          <div class="tc-verdict-winner" id="tv-ra-winner">—</div>
+          <div class="tc-verdict-margin" id="tv-ra-margin">—</div>
+        </div>
+        <div class="tc-verdict-card">
+          <div class="tc-verdict-src" style="color:var(--green)">FantasyCalc</div>
+          <div class="tc-verdict-winner" id="tv-fc-winner">—</div>
+          <div class="tc-verdict-margin" id="tv-fc-margin">—</div>
+        </div>
+        <div class="tc-verdict-card">
+          <div class="tc-verdict-src" style="color:var(--wr)">Blended</div>
+          <div class="tc-verdict-winner" id="tv-bl-winner">—</div>
+          <div class="tc-verdict-margin" id="tv-bl-margin">—</div>
+        </div>
+      </div>
+      <div class="tc-verdict-banner" id="tv-banner">—</div>
+      <p style="font-size:11px;color:var(--muted);margin-top:.6rem;text-align:center">Pick values from RosterAudit. Future pick FC values not published — RA only used for picks.</p>
+    </div>
   </div>
 
   <!-- TRADE DATABASE -->
@@ -219,8 +540,8 @@ function blendVal(sid) {
   return Math.round((ra*S.weights.ra + fc*S.weights.fc)/100);
 }
 function getVal(sid) {
-  if (S.valueSource==='ra')    return S.RA2[sid]||0;
-  if (S.valueSource==='fc')    return S.FC[sid]||0;
+  if (S.valueSource==='ra') return S.RA2[sid]||0;
+  if (S.valueSource==='fc') return S.FC[sid]||0;
   return blendVal(sid);
 }
 
@@ -413,8 +734,6 @@ function setNeedsView(view, btn) {
 
 function renderNeeds() {
   if (!S.rosters.length) return;
-
-  // Build position value totals per roster using live Sleeper data
   const rosterItems = S.rosters.map(r => {
     const user=S.users.find(u=>u.user_id===r.owner_id);
     const info=resolveOwner(user);
@@ -426,29 +745,20 @@ function renderNeeds() {
     const total=Object.values(pv).reduce((s,v)=>s+v,0);
     return {roster:r, info, pv, total};
   });
-
-  // Thin threshold = bottom third per position
   const thinThresh={QB:0,RB:0,WR:0,TE:0};
   ['QB','RB','WR','TE'].forEach(pos=>{
     const vals=[...rosterItems.map(t=>t.pv[pos]||0)].sort((a,b)=>a-b);
     thinThresh[pos]=vals[Math.floor(vals.length/3)];
   });
-
   const maxPv={QB:0,RB:0,WR:0,TE:0};
   rosterItems.forEach(t=>['QB','RB','WR','TE'].forEach(p=>{if(t.pv[p]>maxPv[p])maxPv[p]=t.pv[p];}));
-
-  // Sort: most needs first
   rosterItems.sort((a,b)=>{
     const thin=t=>['QB','RB','WR','TE'].filter(pos=>t.pv[pos]<=thinThresh[pos]).length;
     return thin(b)-thin(a);
   });
-
-  // Cards view
   document.getElementById('needs-cards').innerHTML = rosterItems.map(t=>{
     const {info, pv, total} = t;
     const thinPos=['QB','RB','WR','TE'].filter(pos=>pv[pos]<=thinThresh[pos]);
-    const okPos=['QB','RB','WR','TE'].filter(pos=>pv[pos]>thinThresh[pos]);
-
     const posBars=['QB','RB','WR','TE'].map(pos=>{
       const val=pv[pos]||0; const maxV=maxPv[pos]||1;
       const pct=Math.round(val/maxV*100);
@@ -457,14 +767,12 @@ function renderNeeds() {
       return `<div class="nc-pos-row">
         <span class="nc-pos-label" style="color:${POS_COL[pos]}">${pos}</span>
         <div class="nc-bar-track"><div class="nc-bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
-        <span class="nc-val-label" style="color:${isThin?'var(--red)':'var(--muted)'}">${fmtVal(val)}${isThin?' ⚠':''}  </span>
+        <span class="nc-val-label" style="color:${isThin?'var(--red)':'var(--muted)'}">${fmtVal(val)}${isThin?' ⚠':''}</span>
       </div>`;
     }).join('');
-
     const alertBadges = thinPos.length
       ? thinPos.map(pos=>`<span class="nc-alert thin">${pos} thin</span>`).join(' ')
       : `<span class="nc-alert ok">Balanced</span>`;
-
     return `<div class="needs-card">
       <div class="nc-header">
         <div><div class="nc-owner">${info.owner}</div><div class="nc-team">${info.team}</div></div>
@@ -474,8 +782,6 @@ function renderNeeds() {
       <div class="nc-summary">${alertBadges}</div>
     </div>`;
   }).join('');
-
-  // Table view
   const maxTV = Math.max(...rosterItems.map(t=>t.total))||1;
   document.getElementById('needs-tbody').innerHTML = rosterItems.map(t=>{
     const {info, pv, total} = t;
@@ -494,11 +800,282 @@ function renderNeeds() {
   }).join('');
 }
 
+// ══════════════════════════════════════════════════════════════════
+// ── TRADE CALCULATOR ──────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════
+
+const TC = {
+  weights: { ra: 50, fc: 50 },
+  // selected: {a: [{type:'player'|'pick', id, name, ra, fc}], b: [...]}
+  selected: { a: [], b: [] },
+  // roster player lists built after Sleeper loads
+  playerLists: { a: [], b: [] },
+};
+
+// Blend a value using TC's own weight sliders
+function tcBlend(ra, fc) {
+  if (!ra && !fc) return 0;
+  if (!ra) return fc;
+  if (!fc) return ra;
+  return Math.round((ra * TC.weights.ra + fc * TC.weights.fc) / 100);
+}
+
+function tcUpdateWeights(changed) {
+  const ra = parseInt(document.getElementById('tc-w-ra').value);
+  if (changed === 'ra') document.getElementById('tc-w-fc').value = 100 - ra;
+  else document.getElementById('tc-w-ra').value = 100 - parseInt(document.getElementById('tc-w-fc').value);
+  TC.weights.ra = parseInt(document.getElementById('tc-w-ra').value);
+  TC.weights.fc = parseInt(document.getElementById('tc-w-fc').value);
+  document.getElementById('tc-pct-ra').textContent = TC.weights.ra + '%';
+  document.getElementById('tc-pct-fc').textContent = TC.weights.fc + '%';
+  tcRenderVerdict();
+  tcRenderSelectedLists();
+}
+
+// Populate team dropdowns once Sleeper data is loaded
+function tcBuildTeamDropdowns() {
+  const owners = Object.entries(OWNER_INFO).map(([rid, info]) => ({ rid: +rid, ...info }));
+  ['a','b'].forEach(side => {
+    const sel = document.getElementById(`tc-team-${side}`);
+    sel.innerHTML = '<option value="">— Select team —</option>';
+    owners.sort((x,y) => x.owner.localeCompare(y.owner)).forEach(o => {
+      const opt = document.createElement('option');
+      opt.value = o.rid;
+      opt.textContent = `${o.owner} — ${o.team}`;
+      sel.appendChild(opt);
+    });
+  });
+}
+
+// Build the player + pick lists for a side when team is selected
+function tcBuildLists(side) {
+  const rid = parseInt(document.getElementById(`tc-team-${side}`).value);
+  TC.playerLists[side] = [];
+
+  if (!rid) {
+    document.getElementById(`tc-list-${side}`).innerHTML = '';
+    document.getElementById(`tc-picks-${side}`).innerHTML = '';
+    return;
+  }
+
+  // Players: use live Sleeper roster if available, else fall back to ROSTER_IDS
+  let sids = [];
+  if (S.rosters.length) {
+    const sleeperRoster = S.rosters.find(r => {
+      const user = S.users.find(u => u.user_id === r.owner_id);
+      if (!user) return false;
+      const info = resolveOwner(user);
+      return OWNER_INFO[rid]?.owner === info.owner;
+    });
+    sids = sleeperRoster?.players || ROSTER_IDS[rid] || [];
+  } else {
+    sids = ROSTER_IDS[rid] || [];
+  }
+
+  TC.playerLists[side] = sids.map(sid => {
+    const pd = S.players[sid];
+    const name = pd ? `${pd.first_name} ${pd.last_name}` : `Player ${sid}`;
+    const pos  = pd?.position || PLAYER_POS[sid] || '?';
+    const ra   = S.RA2[sid] || 0;
+    const fc   = S.FC[sid]  || 0;
+    return { type: 'player', id: sid, name, pos, ra, fc };
+  }).sort((a, b) => tcBlend(b.ra, b.fc) - tcBlend(a.ra, a.fc));
+
+  tcFilterList(side);
+  tcRenderPickList(side, rid);
+}
+
+function tcFilterList(side) {
+  const q = (document.getElementById(`tc-search-${side}`)?.value || '').toLowerCase();
+  const players = TC.playerLists[side].filter(p =>
+    !q || p.name.toLowerCase().includes(q) || p.pos.toLowerCase().includes(q)
+  );
+  const selIds = new Set(TC.selected[side].filter(x=>x.type==='player').map(x=>x.id));
+
+  document.getElementById(`tc-list-${side}`).innerHTML = players.length
+    ? players.map(p => {
+        const bl = tcBlend(p.ra, p.fc);
+        const isSel = selIds.has(p.id);
+        return `<div class="tc-player-item${isSel?' selected':''}" onclick="tcTogglePlayer('${side}','${p.id}')">
+          <span class="badge b${p.pos}" style="font-size:9px;padding:1px 5px">${p.pos}</span>
+          <span class="tc-player-name">${p.name}</span>
+          <span class="tc-player-val">${bl ? fmtVal(bl) : '—'}</span>
+        </div>`;
+      }).join('')
+    : '<div class="tc-empty-note">No players found</div>';
+}
+
+function tcRenderPickList(side, rid) {
+  const picks = FUTURE_PICKS.filter(p => p.currentRoster === rid);
+  const selIds = new Set(TC.selected[side].filter(x=>x.type==='pick').map(x=>x.id));
+
+  document.getElementById(`tc-picks-${side}`).innerHTML = picks.length
+    ? picks.map(p => {
+        const isSel = selIds.has(p.id);
+        const raVal = p.ra || 0;
+        return `<div class="tc-pick-item${isSel?' selected':''}" onclick="tcTogglePick('${side}','${p.id}')">
+          <span class="tc-pick-year">${p.year}</span>
+          <span class="tc-pick-round">Rd ${p.round} · ${p.slot<=4?'Early':p.slot<=8?'Mid':'Late'}</span>
+          <span class="tc-pick-val">${raVal ? fmtVal(raVal) : '—'}</span>
+        </div>`;
+      }).join('')
+    : '<div style="font-size:11px;color:var(--muted);padding:4px 0">No future picks held</div>';
+}
+
+function tcTogglePlayer(side, sid) {
+  const existing = TC.selected[side].findIndex(x => x.type==='player' && x.id===sid);
+  if (existing >= 0) {
+    TC.selected[side].splice(existing, 1);
+  } else {
+    const p = TC.playerLists[side].find(x => x.id === sid);
+    if (p) TC.selected[side].push({ ...p });
+  }
+  tcFilterList(side);
+  tcRenderSelectedLists();
+  tcRenderVerdict();
+}
+
+function tcTogglePick(side, pickId) {
+  const existing = TC.selected[side].findIndex(x => x.type==='pick' && x.id===pickId);
+  if (existing >= 0) {
+    TC.selected[side].splice(existing, 1);
+  } else {
+    const p = FUTURE_PICKS.find(x => x.id === pickId);
+    if (p) TC.selected[side].push({ type:'pick', id:p.id, name:p.label, ra:p.ra, fc:0 });
+  }
+  // Re-render pick list to update selected state
+  const rid = parseInt(document.getElementById(`tc-team-${side}`).value);
+  if (rid) tcRenderPickList(side, rid);
+  tcRenderSelectedLists();
+  tcRenderVerdict();
+}
+
+function tcRemoveAsset(side, id) {
+  TC.selected[side] = TC.selected[side].filter(x => x.id !== id);
+  tcFilterList(side);
+  const rid = parseInt(document.getElementById(`tc-team-${side}`).value);
+  if (rid) tcRenderPickList(side, rid);
+  tcRenderSelectedLists();
+  tcRenderVerdict();
+}
+
+function tcRenderSelectedLists() {
+  ['a','b'].forEach(side => {
+    const items = TC.selected[side];
+    const el = document.getElementById(`tc-selected-${side}`);
+    const totalEl = document.getElementById(`tc-total-${side}`);
+    if (!items.length) {
+      el.innerHTML = '<div class="tc-empty-note">Nothing selected</div>';
+      totalEl.textContent = '—';
+      return;
+    }
+    const totalBlend = items.reduce((s, x) => s + tcBlend(x.ra, x.fc), 0);
+    totalEl.textContent = fmtVal(totalBlend);
+    el.innerHTML = items.map(x => {
+      const bl = tcBlend(x.ra, x.fc);
+      const icon = x.type === 'pick' ? '🏈' : '';
+      return `<div class="tc-selected-item">
+        ${icon ? `<span>${icon}</span>` : `<span class="badge b${x.pos}" style="font-size:9px;padding:1px 5px">${x.pos||''}</span>`}
+        <span class="tc-selected-name">${x.name}</span>
+        <span class="tc-selected-val">${bl ? fmtVal(bl) : '—'}</span>
+        <span class="tc-remove" onclick="tcRemoveAsset('${side}','${x.id}')">✕</span>
+      </div>`;
+    }).join('');
+  });
+}
+
+function tcRenderVerdict() {
+  const hasA = TC.selected.a.length > 0;
+  const hasB = TC.selected.b.length > 0;
+  const verdict = document.getElementById('tc-verdict');
+  if (!hasA && !hasB) { verdict.style.display='none'; return; }
+  verdict.style.display = 'block';
+
+  const totals = side => ({
+    ra: TC.selected[side].reduce((s,x) => s + (x.ra||0), 0),
+    fc: TC.selected[side].reduce((s,x) => s + (x.fc||0), 0),
+    bl: TC.selected[side].reduce((s,x) => s + tcBlend(x.ra, x.fc), 0),
+  });
+  const tA = totals('a');
+  const tB = totals('b');
+
+  function verdictFor(srcA, srcB, label) {
+    const diff = srcA - srcB;
+    const winner = Math.abs(diff) < 50 ? 'Even'
+      : diff > 0 ? 'Side A wins' : 'Side B wins';
+    const margin = Math.abs(diff);
+    return { winner, margin: fmtVal(margin) };
+  }
+
+  const vRA = verdictFor(tA.ra, tB.ra, 'RA');
+  const vFC = verdictFor(tA.fc, tB.fc, 'FC');
+  const vBL = verdictFor(tA.bl, tB.bl, 'Blend');
+
+  const nameA = document.getElementById('tc-team-a');
+  const nameB = document.getElementById('tc-team-b');
+  const labelA = nameA.options[nameA.selectedIndex]?.text?.split(' — ')[0] || 'Side A';
+  const labelB = nameB.options[nameB.selectedIndex]?.text?.split(' — ')[0] || 'Side B';
+
+  function renderWinner(v, elW, elM) {
+    const w = document.getElementById(elW);
+    const m = document.getElementById(elM);
+    if (v.winner === 'Even') {
+      w.textContent = 'Even'; w.style.color = 'var(--muted2)';
+    } else if (v.winner === 'Side A wins') {
+      w.textContent = `${labelA} wins`; w.style.color = 'var(--green)';
+    } else {
+      w.textContent = `${labelB} wins`; w.style.color = 'var(--red)';
+    }
+    m.textContent = v.winner === 'Even' ? 'Close trade' : `by ${v.margin}`;
+  }
+
+  renderWinner(vRA, 'tv-ra-winner', 'tv-ra-margin');
+  renderWinner(vFC, 'tv-fc-winner', 'tv-fc-margin');
+  renderWinner(vBL, 'tv-bl-winner', 'tv-bl-margin');
+
+  // Consensus banner: 2/3 sources agree
+  const votes = [vRA, vFC, vBL].map(v => v.winner);
+  const aWins = votes.filter(v=>v==='Side A wins').length;
+  const bWins = votes.filter(v=>v==='Side B wins').length;
+  const banner = document.getElementById('tv-banner');
+  if (aWins >= 2) {
+    banner.textContent = `✓ Consensus: ${labelA} wins this trade`;
+    banner.className = 'tc-verdict-banner a-wins';
+  } else if (bWins >= 2) {
+    banner.textContent = `✓ Consensus: ${labelB} wins this trade`;
+    banner.className = 'tc-verdict-banner b-wins';
+  } else {
+    banner.textContent = 'Sources disagree — check each metric above';
+    banner.className = 'tc-verdict-banner fair';
+  }
+}
+
+function tcClear() {
+  TC.selected.a = [];
+  TC.selected.b = [];
+  ['a','b'].forEach(side => {
+    document.getElementById(`tc-search-${side}`).value = '';
+    tcFilterList(side);
+    const rid = parseInt(document.getElementById(`tc-team-${side}`).value);
+    if (rid) tcRenderPickList(side, rid);
+  });
+  tcRenderSelectedLists();
+  tcRenderVerdict();
+}
+
+// After RA values load, push pick values from RA data into FUTURE_PICKS
+function tcLoadPickValues() {
+  // RA pick keys format: "2027_1_early" etc. — these come back in the same
+  // values endpoint as player values. We read them straight from S.RA2 via raKey.
+  FUTURE_PICKS.forEach(p => {
+    p.ra = S.RA2[p.raKey] || 0;
+  });
+}
+
 // ── Init ───────────────────────────────────────────────────────────
 async function initSeason() {
   setSStatus('Loading…');
 
-  // Sleeper data
   try {
     const [lr,ur,rr] = await Promise.all([
       fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}`),
@@ -510,16 +1087,14 @@ async function initSeason() {
     document.getElementById('s-league-sub').textContent  = `${S.league.total_rosters} teams · Season ${S.league.season} · ${S.league.status}`;
   } catch(e) { setSStatus('Sleeper error','err'); return; }
 
-  // Values in parallel
   const raResult = await loadRosterAudit(S.RA2);
-  document.getElementById('ra-st').textContent  = raResult.ok ? (raResult.source==='cache'?'✓ cached':'✓ live') : '⚠ failed';
-  document.getElementById('ra-st').style.color  = raResult.ok ? 'var(--green)' : 'var(--red)';
-  // Sync to shared RA
+  document.getElementById('ra-st').textContent = raResult.ok ? (raResult.source==='cache'?'✓ cached':'✓ live') : '⚠ failed';
+  document.getElementById('ra-st').style.color = raResult.ok ? 'var(--green)' : 'var(--red)';
   Object.entries(S.RA2).forEach(([sid,v]) => { window.RA[sid] = {sf:v}; });
 
   const fcResult = await loadFantasyCalc(S.FC);
-  document.getElementById('fc-st').textContent  = fcResult.ok ? (fcResult.source==='cache'?'✓ cached':'✓ live') : '⚠ failed';
-  document.getElementById('fc-st').style.color  = fcResult.ok ? 'var(--green)' : 'var(--red)';
+  document.getElementById('fc-st').textContent = fcResult.ok ? (fcResult.source==='cache'?'✓ cached':'✓ live') : '⚠ failed';
+  document.getElementById('fc-st').style.color = fcResult.ok ? 'var(--green)' : 'var(--red)';
 
   setSStatus('Loading players…');
   try {
@@ -527,11 +1102,15 @@ async function initSeason() {
     S.players=await res.json();
   } catch(e) { console.warn('Players load failed',e); }
 
+  // Populate pick values from RA data
+  tcLoadPickValues();
+
   setSStatus('Live ✓','live');
   buildRosterRows();
   renderPowerRankings();
   renderRosterTable();
   renderNeeds();
+  tcBuildTeamDropdowns();
 }
 
 initSeason();
