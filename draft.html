@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>2026 Draft · UKFL Dynasty Hub</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/ukfl.css">
@@ -42,7 +41,6 @@
       <button class="tab-btn" onclick="showTab('rosters',this)">Roster analysis</button>
       <button class="tab-btn" onclick="showTab('needs',this)">Needs &amp; fills</button>
       <button class="tab-btn" onclick="showTab('highlights',this)">Reaches &amp; values</button>
-      <button class="tab-btn" onclick="showTab('positions',this)">Positions</button>
       <button class="tab-btn" onclick="showTab('chart',this)">Chart</button>
     </div>
 
@@ -80,11 +78,10 @@
 
     <!-- NEEDS & FILLS -->
     <div id="tab-needs" class="tab-pane">
-      <div class="tbl-wrap"><table>
-        <thead><tr><th>Owner</th><th>Team</th><th>Roster value</th><th>QB</th><th>RB</th><th>WR</th><th>TE</th><th>Needs addressed</th><th>Still thin</th></tr></thead>
-        <tbody id="needs-body"></tbody>
-      </table></div>
-      <p style="font-size:11px;color:var(--muted);margin-top:10px">Position depth = RA value score (existing → after rookies). "Thin" = bottom third of league for that position.</p>
+      <div class="needs-grid" id="needs-grid"></div>
+      <p style="font-size:11px;color:var(--muted);margin-top:12px">
+        Bars show positional RA value — faded = existing roster, solid = 2026 rookies added. Vertical line = "thin" threshold (bottom third of league). Sorted by number of remaining needs.
+      </p>
     </div>
 
     <!-- HIGHLIGHTS -->
@@ -101,21 +98,22 @@
       </table></div>
     </div>
 
-    <!-- POSITIONS -->
-    <div id="tab-positions" class="tab-pane">
-      <div class="tbl-wrap" style="margin-bottom:1.5rem"><table>
-        <thead><tr><th>Position</th><th>Count</th><th>Avg ADP diff*</th><th>Total RA value added</th><th>R1</th><th>R2</th><th>R3</th><th>R4</th></tr></thead>
-        <tbody id="pos-body"></tbody>
-      </table></div>
-      <p style="font-size:11px;color:var(--muted);margin-bottom:1rem">*Avg diff uses only picks with known ADP.</p>
-      <div style="position:relative;width:100%;height:220px"><canvas id="posChart"></canvas></div>
-    </div>
-
     <!-- CHART -->
     <div id="tab-chart" class="tab-pane">
-      <div class="chart-legend" id="chart-legend"></div>
-      <div class="chart-wrap"><canvas id="mainChart"></canvas></div>
-      <p class="chart-note">Points <em>above</em> the diagonal = value (fell past ADP). Points <em>below</em> = reach. Bubble size = RosterAudit value.</p>
+      <div class="dc-controls">
+        <div class="dc-legend">
+          <span class="dc-leg-item"><span class="dc-leg-dot" style="background:var(--green)"></span>Value (picked after ADP)</span>
+          <span class="dc-leg-item"><span class="dc-leg-dot" style="background:var(--red)"></span>Reach (picked before ADP)</span>
+          <span class="dc-leg-item" style="color:var(--muted);font-size:11px">Only picks with known ADP shown</span>
+        </div>
+        <select id="chart-sort" onchange="buildChart()">
+          <option value="pick">Sort: Pick order</option>
+          <option value="value">Sort: Best value first</option>
+          <option value="reach">Sort: Biggest reach first</option>
+          <option value="ra">Sort: RA value (high → low)</option>
+        </select>
+      </div>
+      <div id="diff-chart"></div>
     </div>
   </div>
 </div>

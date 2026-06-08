@@ -10,15 +10,12 @@ function getRAVal(sid)  { return window.RA[sid]?.sf || 0; }
 function getFCVal(sid)  { return FC[sid] || 0; }
 
 // ── Pick slot RA value ─────────────────────────────────────────────
-// Looks up RA's published value for a given pick position (2026 draft).
-// Returns 0 if RA hasn't published 2026 slot values.
+// Returns RA's exact published value for a given 2026 pick slot.
 function getPickSlotRA(round, slot) {
-  const tier = slot <= 4 ? 'early' : slot <= 8 ? 'mid' : 'late';
-  return window.RA[`2026_${round}_${tier}`]?.sf || 0;
+  const key = `${round}.${String(slot).padStart(2,'0')}`;
+  return PICK_SLOT_VALUES_2026[key] || 0;
 }
-function anyPickSlotValues() {
-  return PICKS.some(p => getPickSlotRA(p.r, p.s) > 0);
-}
+function anyPickSlotValues() { return true; }
 
 // ── Roster helpers ─────────────────────────────────────────────────
 function getRosterPosValues(rid) {
@@ -197,29 +194,41 @@ function buildRosterCards() {
 
     const rookieItems = picks.length ? picks.map(p => {
       const val = getRAVal(p.sid);
-      const dStr = p.diff!==null?(p.diff>0?'+':'')+p.diff.toFixed(1):'—';
-      const dColor = p.diff===null?'var(--muted)':p.diff>=2?'var(--green)':p.diff<=-2?'var(--red)':'var(--muted)';
       const slotRA = getPickSlotRA(p.r, p.s);
+      const valVsPick = (val && slotRA) ? val - slotRA : null;
+      const valVsPickStr = valVsPick !== null
+        ? (valVsPick >= 0 ? '+' : '') + fmtVal(Math.abs(Math.round(valVsPick))) + (valVsPick < 0 ? '' : '')
+        : '—';
+      // Correct sign display: +X if player > slot, -X if player < slot
+      const valVsPickFmt = valVsPick === null ? '—'
+        : valVsPick >= 0 ? '+' + fmtVal(Math.round(valVsPick))
+        : '−' + fmtVal(Math.abs(Math.round(valVsPick)));
       const pickRoiColor = !slotRA||!val?'var(--muted)':val>=slotRA*1.1?'var(--green)':val>=slotRA*0.85?'var(--muted2)':'var(--amber)';
+      const valVsColor = valVsPick===null?'var(--muted)':valVsPick>=0?'var(--green)':'var(--red)';
       return `<div class="rc-rookie-item">
         <span style="display:flex;align-items:center;gap:6px">
           ${avatarImg(p.sid,'player-avatar-sm')}
           <span><span class="badge b${p.pos}" style="font-size:9px;padding:1px 5px">${p.pos}</span> ${p.name}</span>
         </span>
-        <span style="display:flex;gap:8px;align-items:center">
+        <span style="display:flex;gap:6px;align-items:center">
           ${slotRA?`<span style="color:var(--muted);font-family:'DM Mono',monospace;font-size:10px" title="Pick slot RA value">${fmtVal(slotRA)}→</span>`:''}
-          ${val?`<span style="color:${pickRoiColor};font-family:'DM Mono',monospace;font-size:11px">${fmtVal(val)}</span>`:''}
-          <span style="color:${dColor};font-family:'DM Mono',monospace;font-size:11px">${dStr}</span>
+          ${val?`<span style="color:${pickRoiColor};font-family:'DM Mono',monospace;font-size:11px" title="Player RA value">${fmtVal(val)}</span>`:'<span style="color:var(--muted);font-size:11px">—</span>'}
+          <span style="color:${valVsColor};font-family:'DM Mono',monospace;font-size:11px" title="Player value vs pick slot value">${valVsPickFmt}</span>
         </span>
       </div>`;
     }).join('') : '<div style="font-size:12px;color:var(--red)">⚠️ No picks made</div>';
 
+    const logoHtml = info.logo ? `<img src="${info.logo}" class="team-logo-sm" onerror="this.style.display='none'" loading="lazy">` : '';
     return `<div class="roster-card">
       <div class="rc-header">
-        <div><div class="rc-name">${info.owner}</div><div class="rc-team">${info.team}</div></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          ${logoHtml}
+          <div><div class="rc-name">${info.owner}</div><div class="rc-team">${info.team}</div></div>
+        </div>
         <div style="text-align:right">
           <div class="badge ${cls}" style="font-size:14px;padding:3px 10px">${g}</div>
-          <div style="font-size:11px;color:${gradeColor};font-family:'DM Mono',monospace;margin-top:3px">${avgStr} avg diff</div>
+          <div style="font-size:11px;color:${gradeColor};font-family:'DM Mono',monospace;margin-top:3px"
+               title="Average ADP diff for this team's picks. Positive = players fell past consensus ADP (value). Negative = players were taken ahead of ADP (reaches).">${avgStr} avg ADP diff</div>
         </div>
       </div>
       ${posBars}
@@ -230,14 +239,14 @@ function buildRosterCards() {
         <span style="color:var(--muted);margin-left:6px">→ ROI: </span><span style="font-family:'DM Mono',monospace;color:${roiColor};font-weight:600">${roiPct}%</span>` : ''}
       </div>
       <div class="rc-rookies">
-        <div class="rc-rookie-label">2026 rookies · RA value · ADP diff</div>
+        <div class="rc-rookie-label">2026 rookies · slot value → player RA · vs slot</div>
         ${rookieItems}
       </div>
     </div>`;
   }).join('');
 }
 
-// ── Needs table ────────────────────────────────────────────────────
+// ── Needs cards ────────────────────────────────────────────────────
 function buildNeeds() {
   const allPosVals = {QB:[],RB:[],WR:[],TE:[]};
   Object.keys(OWNER_INFO).map(Number).forEach(rid => {
@@ -249,8 +258,10 @@ function buildNeeds() {
     const sorted = [...allPosVals[pos]].sort((a,b)=>a-b);
     thinThresh[pos] = sorted[Math.floor(sorted.length/3)];
   });
+  const maxPosVal = {};
+  ['QB','RB','WR','TE'].forEach(pos => maxPosVal[pos] = Math.max(...allPosVals[pos]) || 1);
 
-  const rows = Object.keys(OWNER_INFO).map(Number).sort((a,b) => {
+  const rids = Object.keys(OWNER_INFO).map(Number).sort((a,b) => {
     const thin = rid => ['QB','RB','WR','TE'].filter(pos => {
       const ex=getRosterPosValues(rid); const rk=getRookiePosValues(rid);
       return (ex[pos]||0)+(rk[pos]||0) <= thinThresh[pos];
@@ -258,28 +269,50 @@ function buildNeeds() {
     return thin(b)-thin(a);
   });
 
-  const maxTV = Math.max(...rows.map(rosterTotalValue))||1;
-
-  document.getElementById('needs-body').innerHTML = rows.map(rid => {
+  document.getElementById('needs-grid').innerHTML = rids.map(rid => {
     const info = OWNER_INFO[rid];
-    const totalVal = rosterTotalValue(rid); const rookieVal = rookieValueAdded(rid);
     const exPv = getRosterPosValues(rid); const rkPv = getRookiePosValues(rid);
-    const posCells = ['QB','RB','WR','TE'].map(pos => {
+    const filled    = ['QB','RB','WR','TE'].filter(pos => (exPv[pos]||0)<=thinThresh[pos] && ((exPv[pos]||0)+(rkPv[pos]||0))>thinThresh[pos]);
+    const stillThin = ['QB','RB','WR','TE'].filter(pos => ((exPv[pos]||0)+(rkPv[pos]||0))<=thinThresh[pos]);
+
+    const logoHtml = info.logo ? `<img src="${info.logo}" class="team-logo-sm" onerror="this.style.display='none'" loading="lazy">` : '';
+
+    const posBars = ['QB','RB','WR','TE'].map(pos => {
       const exV=exPv[pos]||0; const rkV=rkPv[pos]||0; const afterV=exV+rkV;
-      const thin=afterV<=thinThresh[pos]; const wasThin=exV<=thinThresh[pos];
-      const color=thin?'var(--red)':wasThin?'var(--green)':'var(--text)'; const tag=thin?'⚠️':wasThin&&!thin?'✓':'';
-      return `<td style="font-size:12px;color:${color};font-family:'DM Mono',monospace">${fmtVal(exV)}→${fmtVal(afterV)} ${tag}</td>`;
+      const max=maxPosVal[pos];
+      const exPct=Math.round(exV/max*100);
+      const rkPct=Math.round(rkV/max*100);
+      const threshPct=Math.round(thinThresh[pos]/max*100);
+      const isThin=afterV<=thinThresh[pos];
+      const col=POS_COL[pos];
+      const valColor=isThin?'var(--red)':'var(--muted)';
+      return `<div class="nc-pos-row">
+        <span class="nc-pos-label" style="color:${col}">${pos}</span>
+        <div class="nc-bar-track">
+          <div class="nc-bar-fill" style="left:0;width:${exPct}%;background:${col};opacity:0.35"></div>
+          <div class="nc-bar-fill" style="left:${exPct}%;width:${rkPct}%;background:${col}"></div>
+          <div style="position:absolute;left:${threshPct}%;top:0;bottom:0;width:2px;background:rgba(255,255,255,0.25);border-radius:1px" title="Thin threshold"></div>
+        </div>
+        <span class="nc-val-label" style="color:${valColor}">${fmtVal(afterV)}${isThin?' ⚠':''}</span>
+      </div>`;
     }).join('');
-    const filled    = ['QB','RB','WR','TE'].filter(pos => { const exV=exPv[pos]||0; const rkV=rkPv[pos]||0; return exV<=thinThresh[pos]&&(exV+rkV)>thinThresh[pos]; });
-    const stillThin = ['QB','RB','WR','TE'].filter(pos => { return (exPv[pos]||0)+(rkPv[pos]||0)<=thinThresh[pos]; });
-    const valColor  = totalVal>maxTV*0.8?'var(--green)':totalVal<maxTV*0.5?'var(--red)':'var(--text)';
-    return `<tr>
-      <td class="pw">${info.owner}</td><td class="on">${info.team}</td>
-      <td style="font-family:'DM Mono',monospace;font-size:12px;color:${valColor}">${fmtVal(totalVal)}<span style="color:var(--green);margin-left:4px">+${fmtVal(rookieVal)}</span></td>
-      ${posCells}
-      <td style="font-size:12px;color:var(--green)">${filled.length?filled.join(', '):'—'}</td>
-      <td style="font-size:12px;color:var(--red)">${stillThin.length?stillThin.join(', '):'—'}</td>
-    </tr>`;
+
+    const badges = [
+      ...filled.map(p=>`<span class="nc-alert ok">${p} ✓ filled</span>`),
+      ...stillThin.map(p=>`<span class="nc-alert thin">${p} ⚠ thin</span>`),
+    ];
+    if (!filled.length && !stillThin.length) badges.push(`<span class="nc-alert ok">No needs</span>`);
+
+    return `<div class="needs-card">
+      <div class="nc-header">
+        <div style="display:flex;align-items:center;gap:8px">
+          ${logoHtml}
+          <div><div class="nc-owner">${info.owner}</div><div class="nc-team">${info.team}</div></div>
+        </div>
+      </div>
+      ${posBars}
+      <div class="nc-summary">${badges.join('')}</div>
+    </div>`;
   }).join('');
 }
 
@@ -290,74 +323,47 @@ function buildHighlights() {
   document.getElementById('values-body').innerHTML  = [...w].sort((a,b)=>b.diff-a.diff).filter(p=>p.diff>1.5).map(p=>pickRow(p,true)).join('');
 }
 
-// ── Positions tab ──────────────────────────────────────────────────
-let posChartInst = null;
-function buildPositions() {
-  document.getElementById('pos-body').innerHTML = '';
-  ['QB','RB','WR','TE'].forEach(pos => {
-    const pp=PICKS.filter(p=>p.pos===pos); const w=pp.filter(p=>p.diff!==null);
-    const avg=w.length?w.reduce((s,p)=>s+p.diff,0)/w.length:null;
-    const totalRaVal=pp.reduce((s,p)=>s+getRAVal(p.sid),0);
-    const rounds=[1,2,3,4].map(r=>pp.filter(p=>p.r===r).length);
-    const avgStr=avg!==null?(avg>=0?'+':'')+avg.toFixed(1):'—';
-    document.getElementById('pos-body').innerHTML += `<tr>
-      <td><span class="badge b${pos}">${pos}</span></td><td>${pp.length}</td>
-      <td class="${avg!==null?diffClass(avg):'dz'}">${avgStr}</td>
-      <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--green)">${fmtVal(totalRaVal)}</td>
-      ${rounds.map(n=>`<td style="color:var(--muted);font-size:12px">${n||'—'}</td>`).join('')}
-    </tr>`;
-  });
-  if (posChartInst) posChartInst.destroy();
-  posChartInst = new Chart(document.getElementById('posChart'), {
-    type:'bar',
-    data:{labels:['R1','R2','R3','R4'],datasets:[
-      {label:'QB',data:[2,0,2,1],backgroundColor:'#F06A2788'},
-      {label:'RB',data:[3,2,3,6],backgroundColor:'#4DBF9188'},
-      {label:'WR',data:[6,8,5,2],backgroundColor:'#60A8F088'},
-      {label:'TE',data:[1,2,2,3],backgroundColor:'#D16FE488'},
-    ]},
-    options:{responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{labels:{color:'var(--muted)',font:{size:12},boxWidth:12}}},
-      scales:{x:{stacked:true,ticks:{color:'var(--muted)'},grid:{color:'rgba(255,255,255,0.05)'}},
-              y:{stacked:true,ticks:{color:'var(--muted)',stepSize:2},grid:{color:'rgba(255,255,255,0.05)'}}}}
-  });
-}
-
-// ── Main chart ─────────────────────────────────────────────────────
-let mainChartInst = null;
+// ── Diff bar chart (replaces scatter) ──────────────────────────────
 function buildChart() {
-  const w = PICKS.filter(p=>p.adp!==null);
-  const maxRa = Math.max(...w.map(p=>getRAVal(p.sid)));
-  const datasets = ['QB','RB','WR','TE'].map(pos => ({
-    label:pos,
-    data:w.filter(p=>p.pos===pos).map(p => {
-      const raV=getRAVal(p.sid)||500;
-      return {x:p.pick,y:p.adp,n:p.name,owner:p.owner,diff:p.diff,r:Math.max(5,Math.round(raV/maxRa*20)),sid:p.sid};
-    }),
-    backgroundColor:POS_COL[pos]+'BB',
-    pointRadius:ctx=>ctx.raw.r,
-    pointHoverRadius:ctx=>ctx.raw.r+3,
-  }));
-  const mx = Math.max(...w.map(p=>Math.max(p.pick,p.adp)))+3;
-  datasets.push({label:'Fair value',data:[{x:0,y:0},{x:mx,y:mx}],type:'line',borderColor:'rgba(255,255,255,0.12)',borderDash:[5,5],borderWidth:1.5,pointRadius:0,fill:false});
-  if (mainChartInst) mainChartInst.destroy();
-  mainChartInst = new Chart(document.getElementById('mainChart'), {
-    type:'scatter',data:{datasets},
-    options:{responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{
-        if(ctx.dataset.label==='Fair value')return null;
-        const d=ctx.raw;
-        return[`${d.n} (${d.owner})`,`Pick ${d.x}  ·  ADP ${d.y.toFixed(1)}  ·  diff ${fmtDiff(d.diff)}`,`RA: ${fmtVal(getRAVal(d.sid))}`];
-      }}}},
-      scales:{
-        x:{title:{display:true,text:'Pick number',color:'var(--muted)',font:{size:12}},min:0,ticks:{color:'var(--muted)'},grid:{color:'rgba(255,255,255,0.05)'}},
-        y:{title:{display:true,text:'SF ADP',color:'var(--muted)',font:{size:12}},min:0,ticks:{color:'var(--muted)'},grid:{color:'rgba(255,255,255,0.05)'}},
-      }
-    }
-  });
-  document.getElementById('chart-legend').innerHTML = ['QB','RB','WR','TE'].map(pos=>
-    `<span class="legend-item"><span class="legend-dot" style="background:${POS_COL[pos]}"></span>${pos}</span>`
-  ).join('') + '<span class="legend-item" style="margin-left:8px;font-size:11px;color:var(--muted)">Bubble size = RA value</span>';
+  const srt = document.getElementById('chart-sort')?.value || 'pick';
+  let rows = PICKS.filter(p => p.diff !== null);
+  if      (srt === 'value') rows = [...rows].sort((a,b) => b.diff - a.diff);
+  else if (srt === 'reach') rows = [...rows].sort((a,b) => a.diff - b.diff);
+  else if (srt === 'ra')    rows = [...rows].sort((a,b) => getRAVal(b.sid) - getRAVal(a.sid));
+  else                      rows = [...rows].sort((a,b) => a.pick - b.pick);
+
+  const maxAbs = Math.max(...rows.map(p => Math.abs(p.diff)), 1);
+
+  document.getElementById('diff-chart').innerHTML = rows.map(p => {
+    const ra  = getRAVal(p.sid);
+    const pct = Math.round(Math.abs(p.diff) / maxAbs * 46); // max 46% each side, leaves room for label
+    const isPos = p.diff >= 0;
+    const col = isPos ? 'var(--green)' : 'var(--red)';
+    const posRank = window.getPosRank && window.getPosRank(p.sid);
+    const posBadge = `<span class="badge b${p.pos}" style="font-size:9px;padding:1px 5px">${p.pos}${posRank ? posRank : ''}</span>`;
+    const pickStr = `${p.r}.${String(p.s).padStart(2,'0')}`;
+
+    // Bar: left half = reaches (red, right-aligned), right half = values (green, left-aligned)
+    const barInner = isPos
+      ? `<div style="width:50%;display:flex;justify-content:flex-end"></div><div style="width:50%;display:flex"><div style="width:${pct*2}%;max-width:100%;height:100%;background:${col};border-radius:0 3px 3px 0;transition:width .3s"></div></div>`
+      : `<div style="width:50%;display:flex;justify-content:flex-end"><div style="width:${pct*2}%;max-width:100%;height:100%;background:${col};border-radius:3px 0 0 3px;transition:width .3s"></div></div><div style="width:50%"></div>`;
+
+    return `<div class="dc-row" onclick="openModal('${p.sid}')">
+      <span class="dc-pick">${pickStr}</span>
+      <div class="dc-player">
+        ${avatarImg(p.sid,'player-avatar-sm')}
+        <span class="dc-name">${p.name}</span>
+        ${posBadge}
+        <span class="dc-owner">${p.owner}</span>
+      </div>
+      <div class="dc-bar-wrap">
+        <div class="dc-center-line"></div>
+        ${barInner}
+      </div>
+      <span class="dc-diff" style="color:${col}">${fmtDiff(p.diff)}</span>
+      <span class="dc-ra" style="color:${ra>3000?'var(--green)':ra>1000?'var(--amber)':'var(--muted)'}">${ra ? fmtVal(ra) : '—'}</span>
+    </div>`;
+  }).join('');
 }
 
 // ── Tab switching ──────────────────────────────────────────────────
@@ -371,7 +377,7 @@ function showTab(id, btn) {
 
 // ── URL hash ───────────────────────────────────────────────────────
 function getActiveTab() {
-  const tabs = ['picks','rosters','needs','highlights','positions','chart'];
+  const tabs = ['picks','rosters','needs','highlights','chart'];
   return tabs.find(t => document.getElementById('tab-'+t)?.classList.contains('active')) || 'picks';
 }
 
@@ -401,7 +407,7 @@ function restoreDraftHash() {
   const params = {};
   rawParams.forEach(p => { const [k,v] = p.split('='); params[k] = decodeURIComponent(v||''); });
 
-  const validTabs = ['picks','rosters','needs','highlights','positions','chart'];
+  const validTabs = ['picks','rosters','needs','highlights','chart'];
   if (validTabs.includes(tab)) {
     const btn = [...document.querySelectorAll('.tab-btn')].find(b => b.getAttribute('onclick')?.includes(`'${tab}'`));
     if (btn) {
@@ -449,7 +455,6 @@ async function init() {
   buildRosterCards();
   buildNeeds();
   buildHighlights();
-  buildPositions();
   buildChart();
   restoreDraftHash();
 }

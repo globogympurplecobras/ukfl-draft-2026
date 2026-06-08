@@ -3,18 +3,18 @@
 // Both draft.html and season.html import this file.
 
 const OWNER_INFO = {
-  1:{owner:"Jon",    team:"Globo Gym Purple Cobras"},
-  2:{owner:"Katie",  team:"Barbie's Dreamboats"},
-  3:{owner:"Nick",   team:"Saints of Anarchy"},
-  4:{owner:"Graham", team:"Ealing Eagles"},
-  5:{owner:"Steel",  team:"Steel Trying"},
-  6:{owner:"Bob N",  team:"San Frantasy Football"},
-  7:{owner:"Mark",   team:"Darth Raider"},
-  8:{owner:"Damon",  team:"Wyverns"},
-  9:{owner:"Bobby P",team:"Hey Darnold!"},
-  10:{owner:"Iain",  team:"Se7enthDemon"},
-  11:{owner:"Hamish",team:"Fridge Raiders"},
-  12:{owner:"Rod",   team:"Sea Pandas"},
+  1:{owner:"Jon",    team:"Globo Gym Purple Cobras", logo:"https://sleepercdn.com/uploads/d7d275df6fec74ef60f5a09d86ae3261"},
+  2:{owner:"Katie",  team:"Barbie's Dreamboats",     logo:"https://sleepercdn.com/uploads/426754acf971757f55708823924ae94e.jpg"},
+  3:{owner:"Nick",   team:"Saints of Anarchy",       logo:"https://sleepercdn.com/uploads/d726ff8214de5dd8e006c318a8e0bb22.jpg"},
+  4:{owner:"Graham", team:"Ealing Eagles",           logo:"https://sleepercdn.com/uploads/84a14631519b2e664e8ef4098ddfcdb5.jpg"},
+  5:{owner:"Steel",  team:"Steel Trying",            logo:"https://sleepercdn.com/uploads/34db67e167b778dae820ab00d0aa0a66.jpg"},
+  6:{owner:"Bob N",  team:"San Frantasy Football",   logo:"https://sleepercdn.com/uploads/0de06ca6488cd37a12a9ead449d81d6a.jpg"},
+  7:{owner:"Mark",   team:"Darth Raider",            logo:"https://sleepercdn.com/avatars/thumbs/4f4090e5e9c3941414db40a871e3e909"},
+  8:{owner:"Damon",  team:"Wyverns",                 logo:"https://sleepercdn.com/uploads/01f6eb5ff0c27040f22d1e1d28670932.jpg"},
+  9:{owner:"Bobby P",team:"Hey Darnold!",            logo:"https://sleepercdn.com/uploads/46f81a7e39eed82168aedf5ac5ebd3e6.jpg"},
+  10:{owner:"Iain",  team:"Se7enthDemon",            logo:"https://sleepercdn.com/uploads/94e2bccf8e85f8f702128b88ee58018d.jpg"},
+  11:{owner:"Hamish",team:"Fridge Raiders",          logo:"https://sleepercdn.com/uploads/3d876000b8913b554f41d5dbf1bb13fe"},
+  12:{owner:"Rod",   team:"Sea Pandas",              logo:"https://sleepercdn.com/uploads/061a0acb1fb6ffb6c07de0386c638d0c.jpg"},
 };
 
 const ROSTER_IDS = {
@@ -151,6 +151,19 @@ const TEAMNAME_MAP = {};
 Object.values(USERNAME_MAP).forEach(v => { TEAMNAME_MAP[v.team.toLowerCase()] = v; });
 
 const LEAGUE_ID = '1313849634820476928';
+
+// ── 2026 rookie draft pick RA values by exact slot ───────────────────
+// Source: RosterAudit.com, June 2026 (SF/PPR)
+const PICK_SLOT_VALUES_2026 = {
+  '1.01':6085,'1.02':5198,'1.03':4428,'1.04':3765,'1.05':3359,'1.06':2980,
+  '1.07':2599,'1.08':2270,'1.09':2021,'1.10':1868,'1.11':1638,'1.12':1435,
+  '2.01':1170,'2.02':1088,'2.03': 975,'2.04': 870,'2.05': 806,'2.06': 733,
+  '2.07': 684,'2.08': 606,'2.09': 557,'2.10': 508,'2.11': 457,'2.12': 408,
+  '3.01': 360,'3.02': 324,'3.03': 288,'3.04': 252,'3.05': 227,'3.06': 202,
+  '3.07': 175,'3.08': 150,'3.09': 145,'3.10': 142,'3.11': 137,'3.12': 132,
+  '4.01': 126,'4.02': 122,'4.03': 118,'4.04': 114,'4.05': 112,'4.06': 108,
+  '4.07': 106,'4.08': 102,'4.09':  97,'4.10':  94,'4.11':  89,'4.12':  84,
+};
 
 // Pick base values by round+tier for a 12-team 2QB SF dynasty league (2027 baseline).
 // Each additional year out is discounted ~18%.

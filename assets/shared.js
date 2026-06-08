@@ -55,11 +55,15 @@ function gradeInfo(avg) {
 }
 
 // ── Sleeper images ───────────────────────────────────────────────────
+// Generic player silhouette shown when Sleeper has no photo for a player yet.
+// Uses onerror so it auto-upgrades to the real photo once Sleeper populates it.
+const SILHOUETTE_URI = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='13' r='8' fill='%23556'/%3E%3Cellipse cx='20' cy='34' rx='14' ry='10' fill='%23556'/%3E%3C/svg%3E";
+
 function sleeperImg(sid) {
   return 'https://sleepercdn.com/content/nfl/players/' + sid + '.jpg';
 }
 function avatarImg(sid, cls = 'player-avatar') {
-  return '<img src="' + sleeperImg(sid) + '" class="' + cls + '" onerror="this.style.display=\'none\'" loading="lazy">';
+  return `<img src="${sleeperImg(sid)}" class="${cls}" onerror="this.src=SILHOUETTE_URI" loading="lazy">`;
 }
 
 // ── Position colours (Sleeper defaults) ─────────────────────────────
@@ -125,6 +129,7 @@ function openModal(sid) {
   const av = document.getElementById('modal-avatar');
   av.style.display = 'block';
   av.src = sleeperImg(sid);
+  av.onerror = () => { av.src = SILHOUETTE_URI; av.onerror = null; };
 
   // Values: RA from either season state or draft page window.RA
   const ra = (state.RA2 && state.RA2[sid]) || (window.RA && window.RA[sid]?.sf) || 0;
