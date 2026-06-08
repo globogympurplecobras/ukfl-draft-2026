@@ -1101,6 +1101,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
   font-weight: 700;
 }
 .pick-res-pending { color: var(--border2); font-style: italic; }
+.pick-res-used-by { color: var(--muted); font-size: 0.85em; }
 .trade-verdict-bar {
   border-top: 1px solid var(--border);
   padding: .6rem .75rem;

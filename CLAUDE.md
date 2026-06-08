@@ -83,6 +83,10 @@ Pick resolution in `renderTradeCard` (in `assets/season.js`) maps traded picks t
 - [ ] **Contention window score** — a single composite metric per team combining current roster value, roster age curve, and draft capital. Answers "built to win now vs. in 3 years?" Unique to UKFL's scoring settings. Displayed as a card or tab on `season.html`.
 - [ ] **Draft capital tracker** — visual map of all future picks (2027–29) across all 12 teams, colour-coded by projected slot value. Data already exists in `FUTURE_PICKS`; needs a dedicated view. New tab on `season.html` or section on `draft.html`.
 
+### Bugs / fixes
+
+- [ ] **Pick board broken** — the pick board visualisation on `draft.html` is not working correctly. Needs investigation and a rethink of how it's displayed.
+
 ### Dropped / deferred
 
 - ~~Export to PDF~~ — removed from scope

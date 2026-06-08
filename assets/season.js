@@ -1094,7 +1094,9 @@ function renderTradeCard(trade) {
       const pName = resolved.player_name ||
         (S.players[resolved.player_id] ? `${S.players[resolved.player_id].first_name} ${S.players[resolved.player_id].last_name}` : `Player ${resolved.player_id}`);
       const pPos  = resolved.pos || S.players[resolved.player_id]?.position || '';
-      resLine = `<div class="pick-resolution">→ <strong>${pickRef}</strong>${pPos ? ` <span class="pick-res-pos b${pPos}">${pPos}</span>` : ''} ${pName}</div>`;
+      const usedBy = resolved.roster_id && resolved.roster_id !== pick.owner_id
+        ? ` <span class="pick-res-used-by">(${_rosterName(resolved.roster_id)})</span>` : '';
+      resLine = `<div class="pick-resolution">→ <strong>${pickRef}</strong>${pPos ? ` <span class="pick-res-pos b${pPos}">${pPos}</span>` : ''} ${pName}${usedBy}</div>`;
     } else if (parseInt(pick.season) <= new Date().getFullYear()) {
       resLine = `<div class="pick-resolution pick-res-pending">→ pending</div>`;
     }
