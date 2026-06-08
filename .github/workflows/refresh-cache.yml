@@ -1,0 +1,28 @@
+name: Refresh API Cache
+
+on:
+  schedule:
+    - cron: '0 8,20 * * *'   # 8am and 8pm UTC daily
+  workflow_dispatch:           # manual trigger from GitHub Actions UI
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch APIs and write cache files
+        run: node scripts/fetch-cache.js
+        env:
+          LEAGUE_ID: '1313849634820476928'
+
+      - name: Commit cache files
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add cache/
+          git diff --cached --quiet || git commit -m "chore: refresh API cache [skip ci]"
+          git push

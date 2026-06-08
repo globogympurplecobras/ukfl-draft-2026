@@ -7,10 +7,17 @@
 window.RA  = window.RA  || {};  // {sid: {sf: number}}  — draft page
 window.S   = window.S   || {};  // season state object
 
-// ── Fallback cached values (snapshot taken at site build time)
-// Used if live RA/FC fetches fail
-const RA_CACHE = {};  // populated below — stub for now, filled on first live load & stored in sessionStorage
-const FC_CACHE = {};
+// ── Cache timestamps (set by loaders, read by UI) ───────────────────
+window.CACHE_TIMESTAMPS = { ra: null, fc: null, sleeper: null };
+
+function _fmtAge(ts) {
+  if (!ts) return '';
+  const mins = Math.round((Date.now() - ts) / 60000);
+  if (mins < 2)  return 'just now';
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  return hrs === 1 ? '1h ago' : `${hrs}h ago`;
+}
 
 // ── Formatting ──────────────────────────────────────────────────────
 function fmtVal(v) {
@@ -148,12 +155,29 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
 // ── Shared nav logo HTML ─────────────────────────────────────────────
 const LOGO_DATA_URI = 'assets/logo.png';
 
-// ── Value loaders with sessionStorage fallback ───────────────────────
-async function loadRosterAudit(targetObj) {
-  const CACHE_KEY = 'ukfl_ra_cache';
-  const CACHE_AGE = 'ukfl_ra_ts';
-  const MAX_AGE = 60 * 60 * 1000; // 1 hour
+// ── Value loaders ────────────────────────────────────────────────────
+// Strategy: try the committed cache file first (fast, CDN-served, updated
+// twice daily by GitHub Actions). Falls back to the live API if the file
+// is missing or errors. Pass forceRefresh=true to skip the cache file.
 
+async function loadRosterAudit(targetObj, forceRefresh = false) {
+  // 1. Try committed cache file
+  if (!forceRefresh) {
+    try {
+      const res = await fetch('/cache/ra.json');
+      if (res.ok) {
+        const json = await res.json();
+        Object.entries(json.data || {}).forEach(([sid, val]) => {
+          targetObj[sid] = val;
+          if (window.RA) window.RA[sid] = { sf: val };
+        });
+        window.CACHE_TIMESTAMPS.ra = json._fetched_at || null;
+        return { ok: true, source: 'file', fetchedAt: json._fetched_at };
+      }
+    } catch (_) { /* fall through to live */ }
+  }
+
+  // 2. Live API
   try {
     const res = await fetch('https://rosteraudit.com/wp-json/ra/v1/rankings/values?format_key=sf_ppr');
     if (!res.ok) throw new Error(res.status);
@@ -163,26 +187,28 @@ async function loadRosterAudit(targetObj) {
       targetObj[sid] = val;
       if (window.RA) window.RA[sid] = { sf: val };
     });
-    sessionStorage.setItem(CACHE_KEY, JSON.stringify(targetObj));
-    sessionStorage.setItem(CACHE_AGE, Date.now().toString());
+    window.CACHE_TIMESTAMPS.ra = Date.now();
     return { ok: true, source: 'live' };
   } catch (e) {
-    // Try sessionStorage cache
-    const cached = sessionStorage.getItem(CACHE_KEY);
-    if (cached) {
-      const data = JSON.parse(cached);
-      Object.entries(data).forEach(([sid, val]) => {
-        targetObj[sid] = val;
-        if (window.RA) window.RA[sid] = { sf: val };
-      });
-      return { ok: true, source: 'cache' };
-    }
     return { ok: false, source: 'none' };
   }
 }
 
-async function loadFantasyCalc(targetObj) {
-  const CACHE_KEY = 'ukfl_fc_cache';
+async function loadFantasyCalc(targetObj, forceRefresh = false) {
+  // 1. Try committed cache file
+  if (!forceRefresh) {
+    try {
+      const res = await fetch('/cache/fc.json');
+      if (res.ok) {
+        const json = await res.json();
+        Object.entries(json.data || {}).forEach(([sid, val]) => { targetObj[sid] = val; });
+        window.CACHE_TIMESTAMPS.fc = json._fetched_at || null;
+        return { ok: true, source: 'file', fetchedAt: json._fetched_at };
+      }
+    } catch (_) { /* fall through to live */ }
+  }
+
+  // 2. Live API
   try {
     const res = await fetch('https://api.fantasycalc.com/values/current?isDynasty=true&numQbs=2&numTeams=12&ppr=0.5&includeAdp=false');
     if (!res.ok) throw new Error(res.status);
@@ -191,15 +217,9 @@ async function loadFantasyCalc(targetObj) {
       const sid = entry.player?.sleeperId?.toString();
       if (sid) targetObj[sid] = entry.value || 0;
     });
-    sessionStorage.setItem(CACHE_KEY, JSON.stringify(targetObj));
+    window.CACHE_TIMESTAMPS.fc = Date.now();
     return { ok: true, source: 'live' };
   } catch (e) {
-    const cached = sessionStorage.getItem(CACHE_KEY);
-    if (cached) {
-      const data = JSON.parse(cached);
-      Object.entries(data).forEach(([sid, val]) => { targetObj[sid] = val; });
-      return { ok: true, source: 'cache' };
-    }
     return { ok: false, source: 'none' };
   }
 }

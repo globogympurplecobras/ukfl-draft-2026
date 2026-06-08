@@ -741,37 +741,90 @@ function restoreSeasonHash() {
 
 // Pick values are baked into FUTURE_PICKS at init (see data.js PICK_BASE_VALUES).
 
-// ── Init ───────────────────────────────────────────────────────────
-async function initSeason() {
-  setSStatus('Loading…');
+// ── Source label helper ────────────────────────────────────────────
+function srcLabel(result) {
+  if (!result.ok) return '⚠ failed';
+  if (result.source === 'file') return '✓ cached';
+  return '✓ live';
+}
 
+// ── Update cache age display ───────────────────────────────────────
+function updateCacheAgeUI() {
+  const el = document.getElementById('cache-age');
+  if (!el) return;
+  const timestamps = [window.CACHE_TIMESTAMPS.ra, window.CACHE_TIMESTAMPS.fc, window.CACHE_TIMESTAMPS.sleeper].filter(Boolean);
+  if (!timestamps.length) { el.textContent = ''; return; }
+  el.textContent = 'Data from ' + _fmtAge(Math.min(...timestamps));
+}
+
+// ── Init ───────────────────────────────────────────────────────────
+async function initSeason(forceRefresh = false) {
+  setSStatus('Loading…');
+  const refreshBtn = document.getElementById('refresh-btn');
+  if (refreshBtn) { refreshBtn.disabled = true; refreshBtn.textContent = 'Refreshing…'; }
+
+  // ── Sleeper: league / users / rosters ─────────────────────────────
+  let sleeperSource = 'live';
   try {
-    const [lr,ur,rr] = await Promise.all([
-      fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}`),
-      fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}/users`),
-      fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}/rosters`),
-    ]);
-    S.league=await lr.json(); S.users=await ur.json(); S.rosters=await rr.json();
+    if (!forceRefresh) {
+      try {
+        const res = await fetch('/cache/sleeper-league.json');
+        if (res.ok) {
+          const json = await res.json();
+          S.league = json.league; S.users = json.users; S.rosters = json.rosters;
+          window.CACHE_TIMESTAMPS.sleeper = json._fetched_at || null;
+          sleeperSource = 'file';
+        }
+      } catch (_) { /* fall through to live */ }
+    }
+    if (sleeperSource === 'live' || forceRefresh) {
+      const [lr,ur,rr] = await Promise.all([
+        fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}`),
+        fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}/users`),
+        fetch(`https://api.sleeper.app/v1/league/${LEAGUE_ID}/rosters`),
+      ]);
+      S.league=await lr.json(); S.users=await ur.json(); S.rosters=await rr.json();
+      window.CACHE_TIMESTAMPS.sleeper = Date.now();
+      sleeperSource = 'live';
+    }
     document.getElementById('s-league-name').textContent = S.league.name||'Dynasty League';
     document.getElementById('s-league-sub').textContent  = `${S.league.total_rosters} teams · Season ${S.league.season} · ${S.league.status}`;
   } catch(e) { setSStatus('Sleeper error','err'); return; }
 
-  const raResult = await loadRosterAudit(S.RA2);
-  document.getElementById('ra-st').textContent = raResult.ok ? (raResult.source==='cache'?'✓ cached':'✓ live') : '⚠ failed';
+  // ── RA + FC in parallel ────────────────────────────────────────────
+  const [raResult, fcResult] = await Promise.all([
+    loadRosterAudit(S.RA2, forceRefresh),
+    loadFantasyCalc(S.FC,  forceRefresh),
+  ]);
+
+  document.getElementById('ra-st').textContent = srcLabel(raResult);
   document.getElementById('ra-st').style.color = raResult.ok ? 'var(--green)' : 'var(--red)';
   Object.entries(S.RA2).forEach(([sid,v]) => { window.RA[sid] = {sf:v}; });
 
-  const fcResult = await loadFantasyCalc(S.FC);
-  document.getElementById('fc-st').textContent = fcResult.ok ? (fcResult.source==='cache'?'✓ cached':'✓ live') : '⚠ failed';
+  document.getElementById('fc-st').textContent = srcLabel(fcResult);
   document.getElementById('fc-st').style.color = fcResult.ok ? 'var(--green)' : 'var(--red)';
 
+  // ── Sleeper players ────────────────────────────────────────────────
   setSStatus('Loading players…');
   try {
-    const res=await fetch('https://api.sleeper.app/v1/players/nfl');
-    S.players=await res.json();
-  } catch(e) { console.warn('Players load failed',e); }
+    let loaded = false;
+    if (!forceRefresh) {
+      try {
+        const res = await fetch('/cache/sleeper-players.json');
+        if (res.ok) { const json = await res.json(); S.players = json.data; loaded = true; }
+      } catch (_) { /* fall through to live */ }
+    }
+    if (!loaded) {
+      const res = await fetch('https://api.sleeper.app/v1/players/nfl');
+      S.players = await res.json();
+    }
+  } catch(e) { console.warn('Players load failed', e); }
 
-  setSStatus('Live ✓','live');
+  const allCached = raResult.source === 'file' && fcResult.source === 'file' && sleeperSource === 'file';
+  setSStatus(allCached ? 'Cached ✓' : 'Live ✓', 'live');
+  updateCacheAgeUI();
+  if (refreshBtn) { refreshBtn.disabled = false; refreshBtn.textContent = '↺ Refresh'; }
+
   buildRosterRows();
   renderPowerRankings();
   renderRosterTable();
@@ -779,6 +832,11 @@ async function initSeason() {
   renderInjuries();
   tcBuildTeamDropdowns();
   restoreSeasonHash();
+}
+
+async function refreshData() {
+  S.RA2 = {}; S.FC = {}; S.players = {}; S.league = null; S.users = []; S.rosters = [];
+  await initSeason(true);
 }
 
 initSeason();
