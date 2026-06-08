@@ -64,6 +64,7 @@
     <button class="stab-btn" onclick="showSeasonTab('needs',this)">Team Needs</button>
     <button class="stab-btn" onclick="showSeasonTab('trade',this)">Trade Calculator</button>
     <button class="stab-btn" onclick="showSeasonTab('tradedb',this)">Trade Database</button>
+    <button class="stab-btn" onclick="showSeasonTab('pickboard',this)">Pick Board</button>
     <button class="stab-btn" onclick="showSeasonTab('injuries',this)">Injuries</button>
     <button class="stab-btn" onclick="showSeasonTab('matchups',this)">Matchups</button>
     <button class="stab-btn" onclick="showSeasonTab('heatmap',this)">Heat Map</button>
@@ -254,8 +255,38 @@
 
   <!-- TRADE DATABASE -->
   <div id="stab-tradedb" class="stab-pane">
-    <div class="coming-soon"><div class="cs-icon">📋</div><div class="cs-title">Trade Database</div>
-    <div class="cs-desc">All league trades with live pick resolution — when a pick gets used, this updates to show the player selected.</div></div>
+    <div class="filters">
+      <select id="tdb-season-filter" onchange="renderTradeDB()">
+        <option value="">All seasons</option>
+      </select>
+      <select id="tdb-team-filter" onchange="renderTradeDB()">
+        <option value="">All teams</option>
+      </select>
+      <span id="tdb-count" style="font-size:11px;color:var(--muted);margin-left:auto"></span>
+    </div>
+    <div id="tdb-status" class="coming-soon">
+      <div class="cs-icon">📋</div>
+      <div class="cs-title">Trade Database</div>
+      <div class="cs-desc">Open this tab to load full trade history from Sleeper.</div>
+    </div>
+    <div id="tdb-list" class="tdb-list" style="display:none"></div>
+  </div>
+
+  <!-- PICK BOARD -->
+  <div id="stab-pickboard" class="stab-pane">
+    <div class="filters">
+      <select id="pb-team-filter" onchange="renderPickBoard()">
+        <option value="">All teams</option>
+      </select>
+      <span style="font-size:11px;color:var(--muted);margin-left:auto">Traded picks highlighted in gold</span>
+    </div>
+    <div id="pb-content">
+      <div class="coming-soon">
+        <div class="cs-icon">🏈</div>
+        <div class="cs-title">Pick Board</div>
+        <div class="cs-desc">Open this tab to load future pick ownership.</div>
+      </div>
+    </div>
   </div>
 
   <!-- INJURIES -->

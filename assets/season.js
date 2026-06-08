@@ -48,6 +48,7 @@ function showSeasonTab(id, btn) {
   document.getElementById('stab-'+id).classList.add('active');
   btn.classList.add('active');
   history.replaceState(null, '', '#' + id);
+  if (id === 'tradedb' || id === 'pickboard') loadTradeDB();
 }
 
 function setSStatus(text, type='') {
@@ -854,11 +855,299 @@ function renderInjuries() {
   el.innerHTML = html;
 }
 
+// ══════════════════════════════════════════════════════════════════
+// ── TRADE DATABASE + PICK BOARD ───────────────────────────────────
+// ══════════════════════════════════════════════════════════════════
+
+window.TD = { loaded: false, loading: false, seasons: [], tradedPicks: [] };
+
+async function loadTradeDB() {
+  if (TD.loading || TD.loaded) return;
+  TD.loading = true;
+
+  const statusEl = document.getElementById('tdb-status');
+  const pbEl     = document.getElementById('pb-content');
+  if (statusEl) statusEl.innerHTML = '<div class="cs-icon">⏳</div><div class="cs-title">Loading trade history…</div>';
+  if (pbEl)     pbEl.innerHTML     = '<div class="coming-soon"><div class="cs-icon">⏳</div><div class="cs-title">Loading pick data…</div></div>';
+
+  try {
+    const res = await fetch('/cache/trades.json');
+    if (!res.ok) throw new Error('trades.json not found — run fetch-cache.js first');
+    const json = await res.json();
+    TD.seasons     = json.seasons     || [];
+    TD.tradedPicks = json.traded_picks || [];
+    TD.loaded = true;
+    updatePickOwnership();
+    populateTDBFilters();
+    renderTradeDB();
+    renderPickBoard();
+  } catch (e) {
+    const msg = `<div class="coming-soon"><div class="cs-icon">⚠️</div><div class="cs-title">Could not load trades</div><div class="cs-desc">${e.message}</div></div>`;
+    if (statusEl) statusEl.outerHTML = msg;
+    if (pbEl)     pbEl.innerHTML     = msg;
+  }
+  TD.loading = false;
+}
+
+// Apply traded_picks data to FUTURE_PICKS so Trade Calculator uses real ownership
+function updatePickOwnership() {
+  FUTURE_PICKS.forEach(p => { p.currentRoster = p.originalRoster; });
+  TD.tradedPicks.forEach(tp => {
+    const yr = parseInt(tp.season);
+    const pick = FUTURE_PICKS.find(p =>
+      p.year === yr && p.round === tp.round && p.originalRoster === tp.roster_id
+    );
+    if (pick) pick.currentRoster = tp.owner_id;
+  });
+  // Refresh trade calculator pick panels if a team is already selected
+  ['a','b'].forEach(side => {
+    const rid = parseInt(document.getElementById(`tc-team-${side}`)?.value);
+    if (rid) tcRenderPickList(side, rid);
+  });
+}
+
+function populateTDBFilters() {
+  const seasonSel = document.getElementById('tdb-season-filter');
+  const tdbTeam   = document.getElementById('tdb-team-filter');
+  const pbTeam    = document.getElementById('pb-team-filter');
+
+  if (seasonSel) {
+    seasonSel.innerHTML = '<option value="">All seasons</option>';
+    TD.seasons.forEach(s => {
+      const o = document.createElement('option');
+      o.value = s.season; o.textContent = `${s.season} Season`;
+      seasonSel.appendChild(o);
+    });
+  }
+  const ownerOpts = Object.entries(OWNER_INFO)
+    .sort(([,a],[,b]) => a.owner.localeCompare(b.owner))
+    .map(([rid,info]) => `<option value="${rid}">${info.owner} — ${info.team}</option>`)
+    .join('');
+  if (tdbTeam) tdbTeam.innerHTML = '<option value="">All teams</option>' + ownerOpts;
+  if (pbTeam)  pbTeam.innerHTML  = '<option value="">All teams</option>' + ownerOpts;
+}
+
+// ── Trade DB rendering ─────────────────────────────────────────────
+
+function renderTradeDB() {
+  const listEl   = document.getElementById('tdb-list');
+  const statusEl = document.getElementById('tdb-status');
+  if (!listEl) return;
+
+  if (!TD.loaded) {
+    listEl.style.display = 'none';
+    return;
+  }
+  if (statusEl) statusEl.style.display = 'none';
+  listEl.style.display = '';
+
+  const seasonF = document.getElementById('tdb-season-filter')?.value || '';
+  const teamF   = parseInt(document.getElementById('tdb-team-filter')?.value) || 0;
+
+  let allTrades = [];
+  TD.seasons.forEach(s => {
+    s.trades.forEach(t => allTrades.push({ ...t, _season: s.season }));
+  });
+  if (seasonF) allTrades = allTrades.filter(t => t._season === seasonF);
+  if (teamF)   allTrades = allTrades.filter(t => (t.roster_ids || []).includes(teamF));
+  allTrades.sort((a, b) => (b.created || 0) - (a.created || 0));
+
+  const countEl = document.getElementById('tdb-count');
+  if (countEl) countEl.textContent = `${allTrades.length} trade${allTrades.length !== 1 ? 's' : ''}`;
+
+  if (!allTrades.length) {
+    listEl.innerHTML = '<div class="coming-soon"><div class="cs-icon">🔍</div><div class="cs-title">No trades found</div></div>';
+    return;
+  }
+  listEl.innerHTML = allTrades.map(t => renderTradeCard(t)).join('');
+}
+
+function _rosterName(rid) {
+  return OWNER_INFO[rid]?.owner || `Team ${rid}`;
+}
+function _playerName(sid) {
+  const pd = S.players[sid];
+  return pd ? `${pd.first_name} ${pd.last_name}` : `Player ${sid}`;
+}
+function _playerPos(sid) {
+  return S.players[sid]?.position || PLAYER_POS[sid] || '?';
+}
+function _pickLabel(pick) {
+  // Pick tier based on the original team's slot (roster_id 1–12)
+  const slot = pick.roster_id;
+  const tier = slot <= 4 ? 'Early' : slot <= 8 ? 'Mid' : 'Late';
+  const orig = OWNER_INFO[pick.roster_id]?.owner || `Team ${pick.roster_id}`;
+  return `${pick.season} Rd${pick.round} · ${tier} (${orig})`;
+}
+function _pickVal(pick) {
+  const slot  = pick.roster_id;
+  const tier  = slot <= 4 ? 'early' : slot <= 8 ? 'mid' : 'late';
+  const disc  = PICK_YEAR_DISCOUNT[parseInt(pick.season)] || 0.5;
+  return Math.round((PICK_BASE_VALUES[`${pick.round}_${tier}`] || 0) * disc);
+}
+
+function renderTradeCard(trade) {
+  const [ridA, ridB] = trade.roster_ids || [0, 0];
+  const nameA = _rosterName(ridA);
+  const nameB = _rosterName(ridB);
+  const date  = trade.created
+    ? new Date(trade.created).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' })
+    : '?';
+
+  // Split assets by who receives them
+  const aPlayers = Object.entries(trade.adds || {}).filter(([, r]) => r === ridA).map(([sid]) => sid);
+  const bPlayers = Object.entries(trade.adds || {}).filter(([, r]) => r === ridB).map(([sid]) => sid);
+  const aPicks   = (trade.draft_picks || []).filter(p => p.owner_id === ridA);
+  const bPicks   = (trade.draft_picks || []).filter(p => p.owner_id === ridB);
+
+  function playerRow(sid) {
+    const pos = _playerPos(sid); const bl = blendVal(sid);
+    return `<div class="trade-asset">
+      <span class="badge b${pos}" style="font-size:9px;padding:1px 5px">${pos}</span>
+      <span class="trade-asset-name" onclick="event.stopPropagation();openModal('${sid}')">${_playerName(sid)}</span>
+      ${bl ? `<span class="trade-asset-val">${fmtVal(bl)}</span>` : ''}
+    </div>`;
+  }
+  function pickRow(pick) {
+    return `<div class="trade-asset pick-asset">
+      <span class="trade-pick-icon">🏈</span>
+      <span class="trade-asset-name">${_pickLabel(pick)}</span>
+    </div>`;
+  }
+
+  const aHtml = [...aPlayers.map(playerRow), ...aPicks.map(pickRow)].join('') || '<span class="trade-nothing">—</span>';
+  const bHtml = [...bPlayers.map(playerRow), ...bPicks.map(pickRow)].join('') || '<span class="trade-nothing">—</span>';
+
+  // Current value totals
+  const aTotal = [...aPlayers.map(blendVal), ...aPicks.map(_pickVal)].reduce((s, v) => s + v, 0);
+  const bTotal = [...bPlayers.map(blendVal), ...bPicks.map(_pickVal)].reduce((s, v) => s + v, 0);
+  const diff   = aTotal - bTotal;
+  const winner = Math.abs(diff) < 100 ? 'even' : diff > 0 ? nameA : nameB;
+  const wColor = winner === 'even' ? 'var(--muted)' : diff > 0 ? 'var(--green)' : 'var(--red)';
+
+  return `<div class="trade-card" onclick="toggleTradeCard(this)">
+    <div class="trade-header">
+      <div class="trade-teams">${nameA} <span class="trade-arrow">⇄</span> ${nameB}</div>
+      <div class="trade-meta">
+        <span class="trade-season-badge">${trade._season || '?'}</span>
+        <span class="trade-date">${date}</span>
+        <span style="font-size:11px;color:var(--muted)">▾</span>
+      </div>
+    </div>
+    <div class="trade-body">
+      <div class="trade-side">
+        <div class="trade-side-label">${nameA} receives</div>
+        ${aHtml}
+      </div>
+      <div class="trade-divider">⇄</div>
+      <div class="trade-side">
+        <div class="trade-side-label">${nameB} receives</div>
+        ${bHtml}
+      </div>
+    </div>
+    <div class="trade-verdict-bar" style="display:none">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:.6rem;text-align:center">
+        Current value analysis · blend ${S.weights.ra}% RA / ${S.weights.fc}% FC
+      </div>
+      <div style="display:flex;gap:1.5rem;align-items:center;justify-content:center;flex-wrap:wrap">
+        <div style="text-align:center">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:2px">${nameA} received</div>
+          <div style="font-family:'DM Mono',monospace;font-size:1.15rem;font-weight:700;color:${aTotal>=bTotal?'var(--green)':'var(--fg)'}">${fmtVal(aTotal)}</div>
+        </div>
+        <div style="font-size:1.1rem;color:var(--muted)">vs</div>
+        <div style="text-align:center">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:2px">${nameB} received</div>
+          <div style="font-family:'DM Mono',monospace;font-size:1.15rem;font-weight:700;color:${bTotal>=aTotal?'var(--green)':'var(--fg)'}">${fmtVal(bTotal)}</div>
+        </div>
+      </div>
+      <div style="margin-top:.5rem;font-size:12px;font-weight:600;color:${wColor};text-align:center">
+        ${winner==='even' ? '⚖ Close trade at current values' : `✓ ${winner} came out ahead by ${fmtVal(Math.abs(diff))}`}
+      </div>
+      <div style="font-size:10px;color:var(--muted);text-align:center;margin-top:.3rem">
+        Pick values estimated at current tier. Showing today's values — historical not available.
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleTradeCard(el) {
+  const was = el.classList.contains('expanded');
+  document.querySelectorAll('.trade-card.expanded').forEach(c => {
+    c.classList.remove('expanded');
+    c.querySelector('.trade-verdict-bar').style.display = 'none';
+  });
+  if (!was) {
+    el.classList.add('expanded');
+    el.querySelector('.trade-verdict-bar').style.display = '';
+  }
+}
+
+// ── Pick Board rendering ───────────────────────────────────────────
+
+function renderPickBoard() {
+  const el = document.getElementById('pb-content');
+  if (!el) return;
+
+  if (!TD.loaded) {
+    el.innerHTML = '<div class="coming-soon"><div class="cs-icon">🏈</div><div class="cs-title">Pick Board</div><div class="cs-desc">Open this tab to load future pick ownership.</div></div>';
+    return;
+  }
+
+  const teamF = parseInt(document.getElementById('pb-team-filter')?.value) || 0;
+  const years = [2027, 2028, 2029];
+  let html = '';
+
+  for (const year of years) {
+    const yearPicks = FUTURE_PICKS
+      .filter(p => p.year === year)
+      .filter(p => !teamF || p.currentRoster === teamF || p.originalRoster === teamF)
+      .sort((a, b) => a.round !== b.round ? a.round - b.round : a.originalRoster - b.originalRoster);
+
+    if (!yearPicks.length) continue;
+
+    const disc  = PICK_YEAR_DISCOUNT[year] || 0.5;
+    const rows  = yearPicks.map(p => {
+      const traded   = p.currentRoster !== p.originalRoster;
+      const tier     = p.slot <= 4 ? 'Early' : p.slot <= 8 ? 'Mid' : 'Late';
+      const tierKey  = tier.toLowerCase();
+      const raVal    = Math.round((PICK_BASE_VALUES[`${p.round}_${tierKey}`] || 0) * disc);
+      const origInfo = OWNER_INFO[p.originalRoster];
+      const currInfo = OWNER_INFO[p.currentRoster];
+      const hlRow    = teamF && p.currentRoster === teamF && traded ? 'pb-row-highlight' : '';
+      return `<tr class="${traded ? 'pb-row-traded' : ''} ${hlRow}">
+        <td style="font-weight:500">Rd ${p.round}</td>
+        <td><span class="pb-tier pb-tier-${tierKey}">${tier}</span></td>
+        <td style="color:var(--muted);font-size:12px">${origInfo?.owner || `Team ${p.originalRoster}`}</td>
+        <td style="font-size:13px">${currInfo?.owner || `Team ${p.currentRoster}`}</td>
+        <td style="text-align:center">${traded ? '<span class="pb-traded-badge">⇄</span>' : '<span style="color:var(--border2)">—</span>'}</td>
+        <td style="text-align:right;font-family:\'DM Mono\',monospace;font-size:12px;color:var(--muted)">${raVal ? fmtVal(raVal) : '—'}</td>
+      </tr>`;
+    }).join('');
+
+    html += `<div class="pb-year-section">
+      <div class="pb-year-header">${year} Draft picks</div>
+      <div class="tbl-wrap"><table>
+        <thead><tr>
+          <th>Round</th><th>Tier</th><th>Original</th><th>Current holder</th><th style="text-align:center">Traded</th>
+          <th style="text-align:right">Est. RA value</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+    </div>`;
+  }
+
+  if (!html) {
+    el.innerHTML = '<div class="coming-soon"><div class="cs-icon">🔍</div><div class="cs-title">No picks found</div></div>';
+    return;
+  }
+  el.innerHTML = html;
+}
+
 // ── URL hash ───────────────────────────────────────────────────────
 function restoreSeasonHash() {
   const hash = location.hash.slice(1);
   if (!hash) return;
-  const validTabs = ['power','srosters','needs','trade','tradedb','injuries','matchups','heatmap'];
+  const validTabs = ['power','srosters','needs','trade','tradedb','pickboard','injuries','matchups','heatmap'];
   if (!validTabs.includes(hash)) return;
   const btn = [...document.querySelectorAll('.stab-btn')].find(b => b.getAttribute('onclick')?.includes(`'${hash}'`));
   if (btn) {

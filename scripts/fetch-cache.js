@@ -92,6 +92,58 @@ async function main() {
     results.failed.push('Sleeper players');
   }
 
+  // ── Sleeper: full trade history + traded picks ────────────────────
+  try {
+    // Walk the previous_league_id chain to collect all historical season IDs.
+    // Cap at 10 seasons for safety.
+    const leagueChain = [];
+    let lid = LEAGUE_ID;
+    while (lid && leagueChain.length < 10) {
+      const lg = await get(`https://api.sleeper.app/v1/league/${lid}`);
+      leagueChain.push({ id: lid, season: lg.season, previousId: lg.previous_league_id });
+      lid = lg.previous_league_id || null;
+    }
+    console.log(`  League chain: ${leagueChain.map(l => l.season).join(' → ')}`);
+
+    // For each season fetch trade transactions week by week (weeks 1–20).
+    // Break early only after 5 consecutive empty weeks to handle mid-season gaps.
+    const seasons = [];
+    for (const { id, season } of leagueChain) {
+      const trades = [];
+      let emptyStreak = 0;
+      for (let week = 1; week <= 20; week++) {
+        let txns;
+        try {
+          txns = await get(`https://api.sleeper.app/v1/league/${id}/transactions/${week}`);
+        } catch (_) {
+          if (++emptyStreak >= 5) break;
+          continue;
+        }
+        if (!Array.isArray(txns) || !txns.length) {
+          if (++emptyStreak >= 5) break;
+          continue;
+        }
+        emptyStreak = 0;
+        for (const t of txns) {
+          if (t.type === 'trade' && t.status === 'complete') {
+            trades.push({ ...t, _week: week });
+          }
+        }
+      }
+      console.log(`  Season ${season}: ${trades.length} trades`);
+      seasons.push({ season, league_id: id, trades });
+    }
+
+    // Current league's traded picks — shows final state of all future pick ownership.
+    const tradedPicks = await get(`https://api.sleeper.app/v1/league/${LEAGUE_ID}/traded_picks`);
+
+    write('trades.json', { seasons, traded_picks: tradedPicks });
+    results.ok.push('Sleeper trades');
+  } catch (e) {
+    console.error('✗ Sleeper trades:', e.message);
+    results.failed.push('Sleeper trades');
+  }
+
   console.log(`\nDone. OK: ${results.ok.join(', ')}${results.failed.length ? ' | Failed: ' + results.failed.join(', ') : ''}`);
   if (results.failed.length) process.exit(1);
 }
