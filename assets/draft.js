@@ -246,74 +246,147 @@ function buildRosterCards() {
   }).join('');
 }
 
-// ── Needs cards ────────────────────────────────────────────────────
+// ── Needs & Fills ──────────────────────────────────────────────────
 function buildNeeds() {
-  const allPosVals = {QB:[],RB:[],WR:[],TE:[]};
-  Object.keys(OWNER_INFO).map(Number).forEach(rid => {
-    const ex=getRosterPosValues(rid); const rk=getRookiePosValues(rid);
-    ['QB','RB','WR','TE'].forEach(pos => allPosVals[pos].push((ex[pos]||0)+(rk[pos]||0)));
-  });
-  const thinThresh = {};
-  ['QB','RB','WR','TE'].forEach(pos => {
-    const sorted = [...allPosVals[pos]].sort((a,b)=>a-b);
-    thinThresh[pos] = sorted[Math.floor(sorted.length/3)];
-  });
-  const maxPosVal = {};
-  ['QB','RB','WR','TE'].forEach(pos => maxPosVal[pos] = Math.max(...allPosVals[pos]) || 1);
+  const POSITIONS = ['QB','RB','WR','TE'];
+  const rids = Object.keys(OWNER_INFO).map(Number);
+  const n = rids.length; // 12
 
-  const rids = Object.keys(OWNER_INFO).map(Number).sort((a,b) => {
-    const thin = rid => ['QB','RB','WR','TE'].filter(pos => {
-      const ex=getRosterPosValues(rid); const rk=getRookiePosValues(rid);
-      return (ex[pos]||0)+(rk[pos]||0) <= thinThresh[pos];
-    }).length;
-    return thin(b)-thin(a);
+  // Post-draft positional value per team
+  const teamPosVals = {};
+  rids.forEach(rid => {
+    const ex = getRosterPosValues(rid), rk = getRookiePosValues(rid);
+    teamPosVals[rid] = {};
+    POSITIONS.forEach(pos => teamPosVals[rid][pos] = (ex[pos]||0) + (rk[pos]||0));
   });
 
-  document.getElementById('needs-grid').innerHTML = rids.map(rid => {
-    const info = OWNER_INFO[rid];
-    const exPv = getRosterPosValues(rid); const rkPv = getRookiePosValues(rid);
-    const filled    = ['QB','RB','WR','TE'].filter(pos => (exPv[pos]||0)<=thinThresh[pos] && ((exPv[pos]||0)+(rkPv[pos]||0))>thinThresh[pos]);
-    const stillThin = ['QB','RB','WR','TE'].filter(pos => ((exPv[pos]||0)+(rkPv[pos]||0))<=thinThresh[pos]);
+  // Per-position rank order (index 0 = weakest, index 11 = strongest)
+  const posRanked = {};
+  POSITIONS.forEach(pos => {
+    posRanked[pos] = [...rids].sort((a,b) => teamPosVals[a][pos] - teamPosVals[b][pos]);
+  });
 
-    const logoHtml = info.logo ? `<img src="${info.logo}" class="team-logo-sm" onerror="this.style.display='none'" loading="lazy">` : '';
+  // Rank of each team at each position (1=weakest, 12=strongest)
+  const teamRank = {};
+  rids.forEach(rid => {
+    teamRank[rid] = {};
+    POSITIONS.forEach(pos => teamRank[rid][pos] = posRanked[pos].indexOf(rid) + 1);
+  });
 
-    const posBars = ['QB','RB','WR','TE'].map(pos => {
-      const exV=exPv[pos]||0; const rkV=rkPv[pos]||0; const afterV=exV+rkV;
-      const max=maxPosVal[pos];
-      const exPct=Math.round(exV/max*100);
-      const rkPct=Math.round(rkV/max*100);
-      const threshPct=Math.round(thinThresh[pos]/max*100);
-      const isThin=afterV<=thinThresh[pos];
-      const col=POS_COL[pos];
-      const valColor=isThin?'var(--red)':'var(--muted)';
-      return `<div class="nc-pos-row">
-        <span class="nc-pos-label" style="color:${col}">${pos}</span>
-        <div class="nc-bar-track">
-          <div class="nc-bar-fill" style="left:0;width:${exPct}%;background:${col};opacity:0.35"></div>
-          <div class="nc-bar-fill" style="left:${exPct}%;width:${rkPct}%;background:${col}"></div>
-          <div style="position:absolute;left:${threshPct}%;top:0;bottom:0;width:2px;background:rgba(255,255,255,0.25);border-radius:1px" title="Thin threshold"></div>
-        </div>
-        <span class="nc-val-label" style="color:${valColor}">${fmtVal(afterV)}${isThin?' ⚠':''}</span>
+  function rankBg(rank) {
+    if (rank <= 3)  return 'rgba(239,68,68,0.18)';
+    if (rank <= 6)  return 'rgba(245,158,11,0.14)';
+    if (rank <= 9)  return 'rgba(148,163,184,0.06)';
+    return                 'rgba(34,197,94,0.14)';
+  }
+  function rankCol(rank) {
+    if (rank <= 3)  return 'var(--red)';
+    if (rank <= 6)  return 'var(--amber)';
+    if (rank <= 9)  return 'var(--muted2)';
+    return                 'var(--green)';
+  }
+
+  // ── D: Bottom-4 needs board ─────────────────────────────────────
+  // 4 columns, one per position, showing only the 4 weakest teams
+  const boardHtml = `<div class="nb-board">` + POSITIONS.map(pos => {
+    const bottom4 = posRanked[pos].slice(0, 4); // weakest 4
+    const rows = bottom4.map((rid, i) => {
+      const rank = i + 1;
+      const info = OWNER_INFO[rid];
+      const val  = teamPosVals[rid][pos];
+      const logoHtml = info.logo
+        ? `<img src="${info.logo}" style="width:18px;height:18px;border-radius:3px;object-fit:cover;flex-shrink:0" onerror="this.style.display='none'">`
+        : '';
+      return `<div class="nb-row" style="background:${rankBg(rank)}">
+        <span class="nb-rank" style="color:${rankCol(rank)}">#${rank}</span>
+        ${logoHtml}
+        <span class="nb-owner" style="color:${rankCol(rank)}">${info.owner}</span>
+        <span class="nb-val">${fmtVal(val)}</span>
       </div>`;
     }).join('');
-
-    const badges = [
-      ...filled.map(p=>`<span class="nc-alert ok">${p} ✓ filled</span>`),
-      ...stillThin.map(p=>`<span class="nc-alert thin">${p} ⚠ thin</span>`),
-    ];
-    if (!filled.length && !stillThin.length) badges.push(`<span class="nc-alert ok">No needs</span>`);
-
-    return `<div class="needs-card">
-      <div class="nc-header">
-        <div style="display:flex;align-items:center;gap:8px">
-          ${logoHtml}
-          <div><div class="nc-owner">${info.owner}</div><div class="nc-team">${info.team}</div></div>
-        </div>
-      </div>
-      ${posBars}
-      <div class="nc-summary">${badges.join('')}</div>
+    return `<div class="nb-col">
+      <div class="nb-col-header" style="color:${POS_COL[pos]};border-bottom:2px solid ${POS_COL[pos]}">${pos} needs</div>
+      ${rows}
     </div>`;
+  }).join('') + `</div>`;
+
+  // ── Fills board ─────────────────────────────────────────────────
+  // Top 4 teams by rookie RA value added at each position
+  const fillsBoardHtml = `<div class="nb-board">` + POSITIONS.map(pos => {
+    const byRookie = [...rids]
+      .map(rid => ({ rid, val: getRookiePosValues(rid)[pos] || 0 }))
+      .filter(t => t.val > 0)
+      .sort((a,b) => b.val - a.val)
+      .slice(0, 4);
+
+    const rows = byRookie.length ? byRookie.map(({ rid, val }, i) => {
+      const info = OWNER_INFO[rid];
+      const rookies = PICKS.filter(p => p.roster === rid && p.pos === pos);
+      const logoHtml = info.logo
+        ? `<img src="${info.logo}" style="width:18px;height:18px;border-radius:3px;object-fit:cover;flex-shrink:0" onerror="this.style.display='none'">`
+        : '';
+      const playerNames = rookies.map(p => p.name.split(' ').pop()).join(', ');
+      return `<div class="nb-row nb-row-fill">
+        <span class="nb-rank" style="color:var(--green)">${i + 1}</span>
+        ${logoHtml}
+        <span class="nb-owner" style="color:var(--heading)">${info.owner}</span>
+        <span class="nb-val" style="color:var(--green)">+${fmtVal(val)}</span>
+      </div>
+      ${playerNames ? `<div class="nb-subrow">${playerNames}</div>` : ''}`;
+    }).join('') : `<div style="padding:10px 12px;font-size:12px;color:var(--muted)">No picks at ${pos}</div>`;
+
+    return `<div class="nb-col">
+      <div class="nb-col-header" style="color:${POS_COL[pos]};border-bottom:2px solid ${POS_COL[pos]}">${pos} fills</div>
+      ${rows}
+    </div>`;
+  }).join('') + `</div>`;
+
+  // ── A: Heat map table ───────────────────────────────────────────
+  // Rows = teams sorted by sum of ranks (weakest overall first)
+  const sortedRids = [...rids].sort((a,b) => {
+    const sumA = POSITIONS.reduce((s,pos) => s + teamRank[a][pos], 0);
+    const sumB = POSITIONS.reduce((s,pos) => s + teamRank[b][pos], 0);
+    return sumA - sumB;
+  });
+
+  const headerCols = POSITIONS.map(pos =>
+    `<th style="color:${POS_COL[pos]};padding:8px 14px;font-size:12px;font-weight:700;letter-spacing:0.05em">${pos}</th>`
+  ).join('');
+
+  const tableRows = sortedRids.map(rid => {
+    const info = OWNER_INFO[rid];
+    const logoHtml = info.logo
+      ? `<img src="${info.logo}" style="width:20px;height:20px;border-radius:3px;object-fit:cover;vertical-align:middle;margin-right:6px" onerror="this.style.display='none'">`
+      : '';
+    const cells = POSITIONS.map(pos => {
+      const rank = teamRank[rid][pos];
+      const disp = n + 1 - rank; // flip: 1=strongest, 12=weakest
+      const bg  = disp <= 3 ? 'rgba(34,197,94,0.14)'   : disp <= 6 ? 'rgba(148,163,184,0.06)' : disp <= 9 ? 'rgba(245,158,11,0.14)' : 'rgba(239,68,68,0.18)';
+      const col = disp <= 3 ? 'var(--green)'            : disp <= 6 ? 'var(--muted2)'           : disp <= 9 ? 'var(--amber)'           : 'var(--red)';
+      return `<td style="background:${bg};color:${col};font-weight:600;text-align:center;padding:8px 10px;font-size:13px;font-variant-numeric:tabular-nums">${disp}</td>`;
+    }).join('');
+    return `<tr>
+      <td style="padding:6px 12px;white-space:nowrap">
+        ${logoHtml}<span style="font-size:13px;font-weight:500">${info.owner}</span>
+        <span style="font-size:11px;color:var(--muted);margin-left:6px">${info.team}</span>
+      </td>
+      ${cells}
+    </tr>`;
   }).join('');
+
+  const hmHtml = `<div class="tbl-wrap">
+    <table class="hm-table">
+      <thead><tr>
+        <th style="padding:8px 12px;font-size:12px;color:var(--muted);font-weight:500;text-align:left">Team</th>
+        ${headerCols}
+      </tr></thead>
+      <tbody>${tableRows}</tbody>
+    </table>
+  </div>`;
+
+  document.getElementById('needs-board').innerHTML  = boardHtml;
+  document.getElementById('fills-board').innerHTML  = fillsBoardHtml;
+  document.getElementById('heatmap').innerHTML      = hmHtml;
 }
 
 // ── Highlights ─────────────────────────────────────────────────────

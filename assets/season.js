@@ -32,14 +32,14 @@ function updateWeights(changed) {
   S.weights.fc = parseInt(document.getElementById('w-fc').value);
   document.getElementById('pct-ra').textContent = S.weights.ra+'%';
   document.getElementById('pct-fc').textContent = S.weights.fc+'%';
-  if (S.rosters.length) { renderPowerRankings(); renderRosterTable(); renderNeeds(); renderInjuries(); }
+  if (S.rosters.length) { renderPowerRankings(); renderRosterTable(); renderNeeds(); renderInjuries(); renderHeatmap(); }
 }
 
 function setValSrc(src, btn) {
   S.valueSource = src;
   btn.closest('.vs-toggle').querySelectorAll('.vs-btn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
-  if (S.rosters.length) { renderPowerRankings(); renderRosterTable(); renderNeeds(); renderInjuries(); }
+  if (S.rosters.length) { renderPowerRankings(); renderRosterTable(); renderNeeds(); renderInjuries(); renderHeatmap(); }
 }
 
 function showSeasonTab(id, btn) {
@@ -234,6 +234,15 @@ function setNeedsView(view, btn) {
   document.getElementById('needs-table-view').style.display = view==='table'?'block':'none';
 }
 
+function toggleNeedsPosPlayers(el) {
+  const pl = el.querySelector('.nc-pos-players');
+  if (!pl) return;
+  const isOpen = pl.style.display !== 'none';
+  el.closest('.needs-card').querySelectorAll('.nc-pos-players').forEach(p => p.style.display = 'none');
+  el.closest('.needs-card').querySelectorAll('.nc-pos-row').forEach(r => r.classList.remove('nc-pos-row-open'));
+  if (!isOpen) { pl.style.display = 'block'; el.classList.add('nc-pos-row-open'); }
+}
+
 function renderNeeds() {
   if (!S.rosters.length) return;
   const rosterItems = S.rosters.map(r => {
@@ -248,9 +257,11 @@ function renderNeeds() {
     return {roster:r, info, pv, total};
   });
   const thinThresh={QB:0,RB:0,WR:0,TE:0};
+  const strongThresh={QB:0,RB:0,WR:0,TE:0};
   ['QB','RB','WR','TE'].forEach(pos=>{
     const vals=[...rosterItems.map(t=>t.pv[pos]||0)].sort((a,b)=>a-b);
     thinThresh[pos]=vals[Math.floor(vals.length/3)];
+    strongThresh[pos]=vals[Math.floor(vals.length*2/3)];
   });
   const maxPv={QB:0,RB:0,WR:0,TE:0};
   rosterItems.forEach(t=>['QB','RB','WR','TE'].forEach(p=>{if(t.pv[p]>maxPv[p])maxPv[p]=t.pv[p];}));
@@ -258,48 +269,149 @@ function renderNeeds() {
     const thin=t=>['QB','RB','WR','TE'].filter(pos=>t.pv[pos]<=thinThresh[pos]).length;
     return thin(b)-thin(a);
   });
+
   document.getElementById('needs-cards').innerHTML = rosterItems.map(t=>{
-    const {info, pv, total} = t;
+    const {roster, info, pv, total} = t;
     const thinPos=['QB','RB','WR','TE'].filter(pos=>pv[pos]<=thinThresh[pos]);
+    const strongPos=['QB','RB','WR','TE'].filter(pos=>pv[pos]>=strongThresh[pos]);
+
     const posBars=['QB','RB','WR','TE'].map(pos=>{
       const val=pv[pos]||0; const maxV=maxPv[pos]||1;
       const pct=Math.round(val/maxV*100);
       const isThin=val<=thinThresh[pos];
-      const barColor=isThin?'rgba(228,46,44,0.80)':POS_COL[pos]+'B3';
-      return `<div class="nc-pos-row">
+      const isStrong=val>=strongThresh[pos];
+      const barColor=isThin?'rgba(244,63,94,0.85)':POS_COL[pos]+'B3';
+      const valColor=isThin?'var(--needs-thin)':isStrong?'var(--green)':'var(--muted)';
+      const indicator=isThin?' ⚠':isStrong?' ★':'';
+
+      const posPlayers=(roster?.players||[])
+        .filter(sid=>(S.players[sid]?.position||PLAYER_POS[sid])===pos)
+        .map(sid=>{
+          const pd=S.players[sid];
+          return {sid, name:pd?`${pd.first_name} ${pd.last_name}`:`Player ${sid}`, val:getVal(sid)};
+        })
+        .sort((a,b)=>b.val-a.val);
+
+      const playerListHtml=posPlayers.length
+        ? posPlayers.map(p=>`<div class="nc-player-row">
+            <span class="nc-player-name" onclick="event.stopPropagation();openModal('${p.sid}')">${p.name}</span>
+            <span class="nc-player-val">${p.val?fmtVal(p.val):'—'}</span>
+          </div>`).join('')
+        : '<div style="color:var(--muted);font-size:11px;padding:4px 0">No players</div>';
+
+      return `<div class="nc-pos-row" onclick="toggleNeedsPosPlayers(this)" title="Click to view ${pos}s">
         <span class="nc-pos-label" style="color:${POS_COL[pos]}">${pos}</span>
         <div class="nc-bar-track"><div class="nc-bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
-        <span class="nc-val-label" style="color:${isThin?'var(--red)':'var(--muted)'}">${fmtVal(val)}${isThin?' ⚠':''}</span>
+        <span class="nc-val-label" style="color:${valColor}">${fmtVal(val)}${indicator}</span>
+        <div class="nc-pos-players" style="display:none">${playerListHtml}</div>
       </div>`;
     }).join('');
-    const alertBadges = thinPos.length
-      ? thinPos.map(pos=>`<span class="nc-alert thin">${pos} thin</span>`).join(' ')
-      : `<span class="nc-alert ok">Balanced</span>`;
+
+    const alertBadges=[
+      ...thinPos.map(pos=>`<span class="nc-alert thin">${pos} thin</span>`),
+      ...strongPos.map(pos=>`<span class="nc-alert strong">${pos} strong</span>`),
+    ];
     return `<div class="needs-card">
       <div class="nc-header">
         <div><div class="nc-owner">${info.owner}</div><div class="nc-team">${info.team}</div></div>
         <div style="text-align:right;font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)">${fmtVal(total)}</div>
       </div>
       ${posBars}
-      <div class="nc-summary">${alertBadges}</div>
+      <div class="nc-summary">${alertBadges.length?alertBadges.join(' '):'<span class="nc-alert ok">Balanced</span>'}</div>
     </div>`;
   }).join('');
+
   const maxTV = Math.max(...rosterItems.map(t=>t.total))||1;
   document.getElementById('needs-tbody').innerHTML = rosterItems.map(t=>{
     const {info, pv, total} = t;
     const posCells=['QB','RB','WR','TE'].map(pos=>{
-      const val=pv[pos]||0; const thin=val<=thinThresh[pos];
-      return `<td style="font-size:12px;color:${thin?'var(--red)':'var(--text)'};font-family:'DM Mono',monospace">${fmtVal(val)} ${thin?'⚠️':''}</td>`;
+      const val=pv[pos]||0;
+      const isThin=val<=thinThresh[pos]; const isStrong=val>=strongThresh[pos];
+      const color=isThin?'var(--needs-thin)':isStrong?'var(--green)':'var(--text)';
+      return `<td style="font-size:12px;color:${color};font-family:'DM Mono',monospace">${fmtVal(val)} ${isThin?'⚠️':isStrong?'★':''}</td>`;
     }).join('');
     const thinPos=['QB','RB','WR','TE'].filter(pos=>pv[pos]<=thinThresh[pos]);
-    const valColor=total>maxTV*0.8?'var(--green)':total<maxTV*0.5?'var(--red)':'var(--text)';
+    const strongPos=['QB','RB','WR','TE'].filter(pos=>pv[pos]>=strongThresh[pos]);
+    const valColor=total>maxTV*0.8?'var(--green)':total<maxTV*0.5?'var(--needs-thin)':'var(--text)';
     return `<tr>
       <td class="pw">${info.owner}</td><td class="on">${info.team}</td>
       <td style="font-family:'DM Mono',monospace;font-size:12px;color:${valColor}">${fmtVal(total)}</td>
       ${posCells}
-      <td style="font-size:12px;color:var(--red)">${thinPos.length?thinPos.join(', '):'—'}</td>
+      <td style="font-size:12px">
+        ${thinPos.map(p=>`<span style="color:var(--needs-thin)">${p} ⚠</span>`).join(' ')}
+        ${strongPos.map(p=>`<span style="color:var(--green)">${p} ★</span>`).join(' ')}
+        ${!thinPos.length&&!strongPos.length?'—':''}
+      </td>
     </tr>`;
   }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════════
+// ── HEAT MAP ──────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════
+
+function renderHeatmap() {
+  const el = document.getElementById('s-heatmap');
+  if (!el || !S.rosters.length) return;
+  const POSITIONS = ['QB','RB','WR','TE'];
+
+  // Build team items — same pattern as renderNeeds
+  const items = S.rosters.map(r => {
+    const user = S.users.find(u => u.user_id === r.owner_id);
+    const info = resolveOwner(user);
+    const pv = {QB:0, RB:0, WR:0, TE:0};
+    (r.players || []).forEach(sid => {
+      const pos = S.players[sid]?.position;
+      if (pv[pos] !== undefined) pv[pos] += getVal(sid);
+    });
+    return {info, pv};
+  });
+
+  const n = items.length;
+
+  // Rank teams at each position (index 0 = weakest)
+  const posRanked = {};
+  POSITIONS.forEach(pos => {
+    posRanked[pos] = [...items].sort((a, b) => a.pv[pos] - b.pv[pos]);
+  });
+
+  // Assign rank numbers and sort weakest-overall first
+  const ranked = items.map(item => {
+    const ranks = {};
+    POSITIONS.forEach(pos => { ranks[pos] = posRanked[pos].indexOf(item) + 1; });
+    return {item, ranks, sum: POSITIONS.reduce((s, pos) => s + ranks[pos], 0)};
+  }).sort((a, b) => a.sum - b.sum);
+
+  const headerCols = POSITIONS.map(pos =>
+    `<th style="color:${POS_COL[pos]};padding:8px 14px;font-size:12px;font-weight:700;letter-spacing:0.05em">${pos}</th>`
+  ).join('');
+
+  const tableRows = ranked.map(({item, ranks}) => {
+    const {info} = item;
+    const cells = POSITIONS.map(pos => {
+      const disp = n + 1 - ranks[pos]; // flip: 1=weakest, n=strongest
+      const bg  = disp <= 3 ? 'rgba(34,197,94,0.14)'   : disp <= 6 ? 'rgba(148,163,184,0.06)' : disp <= 9 ? 'rgba(245,158,11,0.14)' : 'rgba(239,68,68,0.18)';
+      const col = disp <= 3 ? 'var(--green)'            : disp <= 6 ? 'var(--muted2)'           : disp <= 9 ? 'var(--amber)'           : 'var(--red)';
+      return `<td style="background:${bg};color:${col};font-weight:600;text-align:center;padding:8px 10px;font-size:13px;font-variant-numeric:tabular-nums">${disp}</td>`;
+    }).join('');
+    return `<tr>
+      <td style="padding:6px 12px;white-space:nowrap">
+        <span style="font-size:13px;font-weight:500">${info.owner}</span>
+        <span style="font-size:11px;color:var(--muted);margin-left:6px">${info.team}</span>
+      </td>
+      ${cells}
+    </tr>`;
+  }).join('');
+
+  el.innerHTML = `<div class="tbl-wrap">
+    <table class="hm-table">
+      <thead><tr>
+        <th style="padding:8px 12px;font-size:12px;color:var(--muted);font-weight:500;text-align:left">Team</th>
+        ${headerCols}
+      </tr></thead>
+      <tbody>${tableRows}</tbody>
+    </table>
+  </div>`;
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -427,14 +539,29 @@ function tcBuildLists(side) {
   tcRenderPickList(side, rid);
 }
 
+function tcShowDropdown(side) {
+  if (!TC.playerLists[side].length) return;
+  const el = document.getElementById(`tc-list-${side}`);
+  el.style.display = 'block';
+}
+
+function tcHideDropdown(side) {
+  // Delay so clicks on items register before hiding
+  setTimeout(() => {
+    const el = document.getElementById(`tc-list-${side}`);
+    if (el) el.style.display = 'none';
+  }, 180);
+}
+
 function tcFilterList(side) {
   const q = (document.getElementById(`tc-search-${side}`)?.value || '').toLowerCase();
   const players = TC.playerLists[side].filter(p =>
     !q || p.name.toLowerCase().includes(q) || p.pos.toLowerCase().includes(q)
   );
   const selIds = new Set(TC.selected[side].filter(x=>x.type==='player').map(x=>x.id));
+  const listEl = document.getElementById(`tc-list-${side}`);
 
-  document.getElementById(`tc-list-${side}`).innerHTML = players.length
+  listEl.innerHTML = players.length
     ? players.map(p => {
         const bl = tcBlend(p.ra, p.fc);
         const isSel = selIds.has(p.id);
@@ -445,6 +572,9 @@ function tcFilterList(side) {
         </div>`;
       }).join('')
     : '<div class="tc-empty-note">No players found</div>';
+
+  // Keep dropdown visible while there's a query or it was already open
+  if (q) listEl.style.display = 'block';
 }
 
 function tcRenderPickList(side, rid) {
@@ -728,7 +858,7 @@ function renderInjuries() {
 function restoreSeasonHash() {
   const hash = location.hash.slice(1);
   if (!hash) return;
-  const validTabs = ['power','srosters','needs','trade','tradedb','injuries','matchups'];
+  const validTabs = ['power','srosters','needs','trade','tradedb','injuries','matchups','heatmap'];
   if (!validTabs.includes(hash)) return;
   const btn = [...document.querySelectorAll('.stab-btn')].find(b => b.getAttribute('onclick')?.includes(`'${hash}'`));
   if (btn) {
@@ -830,6 +960,7 @@ async function initSeason(forceRefresh = false) {
   renderRosterTable();
   renderNeeds();
   renderInjuries();
+  renderHeatmap();
   tcBuildTeamDropdowns();
   restoreSeasonHash();
 }

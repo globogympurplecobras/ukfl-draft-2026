@@ -122,9 +122,23 @@ function openModal(sid) {
     ukflInfo = (ownerInfo ? ownerInfo.team + ' · ' : '') + 'Pick ' + pickStr;
   }
 
+  // UKFL owner lookup from live season rosters
+  let ukflRosterInfo = '';
+  if (!ukflInfo && state.rosters && state.rosters.length && state.users && state.users.length) {
+    const ownerRoster = state.rosters.find(r => (r.players || []).includes(sid));
+    if (ownerRoster) {
+      const user = state.users.find(u => u.user_id === ownerRoster.owner_id);
+      if (user) {
+        const info = (window.resolveOwner || resolveOwner)(user);
+        ukflRosterInfo = info.owner + ' · ' + info.team;
+      }
+    }
+  }
+
   document.getElementById('modal-meta').innerHTML =
     '<span>' + posLabel + ' · ' + nflTeam + '</span>' +
-    (ukflInfo ? '<br><span style="font-size:11px;color:var(--muted)">' + ukflInfo + '</span>' : '');
+    (ukflInfo ? '<br><span style="font-size:11px;color:var(--muted)">' + ukflInfo + '</span>' : '') +
+    (ukflRosterInfo ? '<br><span style="font-size:11px;color:var(--muted)">' + ukflRosterInfo + '</span>' : '');
 
   const av = document.getElementById('modal-avatar');
   av.style.display = 'block';

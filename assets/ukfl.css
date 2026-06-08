@@ -38,8 +38,9 @@
   --green-bg: rgba(62,207,142,0.12);
   --amber:    #E0AA3E;
   --amber-bg: rgba(224,170,62,0.12);
-  --red-bg:   rgba(228,46,44,0.14);
-  --blue-bg:  rgba(96,168,240,0.12);
+  --red-bg:      rgba(228,46,44,0.14);
+  --blue-bg:     rgba(96,168,240,0.12);
+  --needs-thin:  #F43F5E;
 
   /* ── Sleeper position colours ── */
   --qb:    #F06A27;
@@ -76,7 +77,8 @@
   --green-bg: rgba(26,158,106,0.1);
   --amber:    #c08820;
   --amber-bg: rgba(192,136,32,0.1);
-  --red-bg:   rgba(228,46,44,0.1);
+  --red-bg:     rgba(228,46,44,0.1);
+  --needs-thin: #F43F5E;
   --qb:    #c45010;
   --qb-bg: rgba(196,80,16,0.1);
   --rb:    #1a9e6a;
@@ -543,6 +545,34 @@ tbody tr:hover { background: rgba(224,170,62,0.04); }
 .season-main { max-width:1280px;margin:0 auto;padding:1.25rem 2rem 4rem; }
 .draft-main  { max-width:1280px;margin:0 auto;padding:0 2rem 4rem; }
 
+/* ── NEEDS BOARD (D) ── */
+.nb-board { display:grid;grid-template-columns:repeat(4,1fr);gap:12px; }
+.nb-col   { background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden; }
+.nb-col-header { font-size:13px;font-weight:700;padding:8px 12px;letter-spacing:0.05em; }
+.nb-row   { display:grid;grid-template-columns:22px 20px 1fr auto;align-items:center;gap:6px;padding:5px 10px;border-top:1px solid var(--border); }
+.nb-rank  { font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right; }
+.nb-owner { font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.nb-val     { font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap; }
+.nb-row-fill{ background:rgba(34,197,94,0.06) !important; }
+.nb-subrow  { font-size:10px;color:var(--muted);padding:0 10px 5px 52px; }
+@media(max-width:600px){ .nb-board { grid-template-columns:repeat(2,1fr); } }
+
+/* ── HEAT MAP TABLE ── */
+.hm-table { width:100%;border-collapse:collapse; }
+.hm-table thead th { background:var(--bg2);border-bottom:1px solid var(--border); }
+.hm-table tbody tr { border-bottom:1px solid var(--border); }
+.hm-table tbody tr:hover td { filter:brightness(1.08); }
+.hm-table tbody td:first-child { background:var(--bg2); }
+
+/* ── RADAR CHARTS (C) ── */
+.radar-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px; }
+.radar-card { background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:10px 12px;cursor:default; }
+.radar-card:hover { border-color:var(--border2); }
+.radar-header { display:flex;align-items:center;gap:8px;margin-bottom:6px; }
+.radar-owner { font-size:13px;font-weight:600;color:var(--heading);line-height:1.2; }
+.radar-team  { font-size:10px;color:var(--muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.radar-svg   { width:100%;height:auto;display:block; }
+
 /* ── DIFF BAR CHART ── */
 .dc-controls { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap; }
 .dc-legend   { display:flex;align-items:center;gap:14px;flex-wrap:wrap; }
@@ -606,15 +636,24 @@ footer a { color:var(--gold);text-decoration:none; }
 .nc-header { display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.8rem; }
 .nc-owner { font-weight:600;font-size:14px;color:var(--heading); }
 .nc-team { font-size:11px;color:var(--muted);margin-top:1px; }
-.nc-pos-row { display:grid;grid-template-columns:30px 1fr 80px;gap:6px;align-items:center;margin-bottom:4px; }
+.nc-pos-row { display:grid;grid-template-columns:30px 1fr 80px;gap:6px;align-items:center; }
 .nc-pos-label { font-size:10px;font-family:'DM Mono',monospace;font-weight:400; }
 .nc-bar-track { height:10px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;position:relative; }
 .nc-bar-fill { height:100%;border-radius:3px;position:absolute;left:0;top:0; }
 .nc-val-label { font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);text-align:right; }
+.nc-pos-row { cursor:pointer;border-radius:4px;padding:2px 4px;margin:0 -4px 4px; }
+.nc-pos-row:hover { background:var(--bg3); }
+.nc-pos-row-open { background:var(--bg3); }
 .nc-alert { display:inline-block;font-size:10px;padding:1px 6px;border-radius:3px;font-family:'DM Mono',monospace;font-weight:600; }
-.nc-alert.thin { background:var(--red-bg);color:var(--red); }
-.nc-alert.ok   { background:var(--green-bg);color:var(--green); }
+.nc-alert.thin   { background:rgba(244,63,94,0.15);color:#F43F5E; }
+.nc-alert.strong { background:var(--green-bg);color:var(--green); }
+.nc-alert.ok     { background:var(--green-bg);color:var(--green); }
 .nc-summary { margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted); }
+.nc-pos-players { margin-top:6px;padding-top:6px;border-top:1px solid var(--border);grid-column:1 / -1; }
+.nc-player-row { display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-size:11px; }
+.nc-player-name { color:var(--text);cursor:pointer;font-weight:500; }
+.nc-player-name:hover { color:var(--gold); }
+.nc-player-val { font-family:'DM Mono',monospace;color:var(--muted);font-size:11px; }
 
 /* ── INJURY TRACKER ── */
 .inj-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px; }
@@ -748,6 +787,15 @@ html, body { max-width: 100%; overflow-x: hidden; }
   background: var(--bg);
   margin-bottom: .75rem;
 }
+.tc-player-list.tc-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  margin-bottom: 0;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+}
 .tc-player-item {
   display: flex;
   align-items: center;
@@ -784,7 +832,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .tc-pick-item:hover { background: var(--bg3); }
 .tc-pick-item.selected { background: var(--accent-dim); }
 .tc-picks-scroll {
-  max-height: 150px;
+  max-height: 100px;
   overflow-y: auto;
   border: 1px solid var(--border);
   border-radius: 6px;

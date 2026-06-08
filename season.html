@@ -66,6 +66,7 @@
     <button class="stab-btn" onclick="showSeasonTab('tradedb',this)">Trade Database</button>
     <button class="stab-btn" onclick="showSeasonTab('injuries',this)">Injuries</button>
     <button class="stab-btn" onclick="showSeasonTab('matchups',this)">Matchups</button>
+    <button class="stab-btn" onclick="showSeasonTab('heatmap',this)">Heat Map</button>
   </div>
 
   <!-- POWER RANKINGS -->
@@ -178,8 +179,10 @@
         <select class="tc-team-select" id="tc-team-a" onchange="tcBuildLists('a')">
           <option value="">— Select team —</option>
         </select>
-        <input class="tc-search" id="tc-search-a" placeholder="Search players…" oninput="tcFilterList('a')">
-        <div class="tc-player-list" id="tc-list-a"></div>
+        <div style="position:relative">
+          <input class="tc-search" id="tc-search-a" placeholder="Click to browse / type to search…" oninput="tcFilterList('a')" onfocus="tcShowDropdown('a')" onblur="tcHideDropdown('a')">
+          <div class="tc-player-list tc-dropdown" id="tc-list-a" style="display:none"></div>
+        </div>
         <div class="tc-picks-header">Future picks</div>
         <div class="tc-picks-scroll"><div id="tc-picks-a"></div></div>
         <div style="font-size:11px;color:var(--muted);margin:.5rem 0 .25rem">Selected assets:</div>
@@ -202,8 +205,10 @@
         <select class="tc-team-select" id="tc-team-b" onchange="tcBuildLists('b')">
           <option value="">— Select team —</option>
         </select>
-        <input class="tc-search" id="tc-search-b" placeholder="Search players…" oninput="tcFilterList('b')">
-        <div class="tc-player-list" id="tc-list-b"></div>
+        <div style="position:relative">
+          <input class="tc-search" id="tc-search-b" placeholder="Click to browse / type to search…" oninput="tcFilterList('b')" onfocus="tcShowDropdown('b')" onblur="tcHideDropdown('b')">
+          <div class="tc-player-list tc-dropdown" id="tc-list-b" style="display:none"></div>
+        </div>
         <div class="tc-picks-header">Future picks</div>
         <div class="tc-picks-scroll"><div id="tc-picks-b"></div></div>
         <div style="font-size:11px;color:var(--muted);margin:.5rem 0 .25rem">Selected assets:</div>
@@ -264,6 +269,13 @@
   <div id="stab-matchups" class="stab-pane">
     <div class="coming-soon"><div class="cs-icon">🏈</div><div class="cs-title">Weekly Matchups</div>
     <div class="cs-desc">Live week-by-week matchups, scores, and roster-value-based win probability — coming soon.</div></div>
+  </div>
+
+  <!-- HEAT MAP -->
+  <div id="stab-heatmap" class="stab-pane">
+    <p class="section-label">League-wide positional rankings</p>
+    <p style="font-size:11px;color:var(--muted);margin-top:-8px;margin-bottom:12px">#1 = weakest in league at that position. Sorted by overall weakness (most needs at top).</p>
+    <div id="s-heatmap"></div>
   </div>
 </div>
 
