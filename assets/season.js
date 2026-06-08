@@ -877,8 +877,41 @@ async function loadTradeDB() {
     TD.seasons     = json.seasons     || [];
     TD.tradedPicks = json.traded_picks || [];
 
-    // Build pick resolution map: "season_round_draftSlot" → { pick_no, player_id, player_name, pos }
-    // Seeded first from the Sleeper draft API data in each cached season.
+    // Build roster→slot map per season from slot_to_roster data.
+    // Needed because trade pick roster_id (original owner) ≠ draft_slot in general.
+    TD.rosterToSlot = {}; // { "2026": { rosterId: slotNum }, ... }
+    TD.seasons.forEach(s => {
+      const map = {};
+      Object.entries(s.slot_to_roster || {}).forEach(([slot, rid]) => {
+        map[rid] = parseInt(slot);
+      });
+      TD.rosterToSlot[s.season] = map;
+    });
+
+    // Patch in the 2026 draft_id from already-loaded S.league if cache predates this field.
+    const s2026 = TD.seasons.find(s => s.season === '2026');
+    if (s2026 && !s2026.draft_id && S.league?.draft_id) {
+      s2026.draft_id = S.league.draft_id;
+    }
+
+    // For any season missing slot_to_roster (cache predates this field), fetch live from Sleeper.
+    const missingSeasonsWithDraftId = TD.seasons.filter(s =>
+      !Object.keys(TD.rosterToSlot[s.season] || {}).length && s.draft_id
+    );
+    if (missingSeasonsWithDraftId.length) {
+      await Promise.all(missingSeasonsWithDraftId.map(async s => {
+        try {
+          const info = await fetch(`https://api.sleeper.app/v1/draft/${s.draft_id}`).then(r => r.json());
+          const map = {};
+          Object.entries(info.slot_to_roster_id || {}).forEach(([slot, rid]) => {
+            map[rid] = parseInt(slot);
+          });
+          TD.rosterToSlot[s.season] = map;
+        } catch (_) { /* leave empty — pickRow falls back to roster_id */ }
+      }));
+    }
+
+    // Build pick resolution map: "season_round_draftSlot" → { pick_no, slot, player_id, player_name, pos }
     TD.draftPickMap = {};
     TD.seasons.forEach(s => {
       (s.draft_picks || []).forEach(dp => {
@@ -1044,8 +1077,9 @@ function renderTradeCard(trade) {
 
   function pickRow(pick) {
     const label = _pickLabel(pick, [ridA, ridB]);
-    // Look up whether this pick has been used in a draft
-    const key = `${pick.season}_${pick.round}_${pick.roster_id}`;
+    // Translate roster_id → draft_slot (draft order ≠ roster ID order)
+    const slot = (TD.rosterToSlot[pick.season] || {})[pick.roster_id] || pick.roster_id;
+    const key = `${pick.season}_${pick.round}_${slot}`;
     const resolved = TD.draftPickMap[key];
     let resLine = '';
     if (resolved) {

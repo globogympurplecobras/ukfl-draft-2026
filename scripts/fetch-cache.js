@@ -131,31 +131,35 @@ async function main() {
         }
       }
 
-      // Fetch rookie draft picks for this season so traded picks can be resolved
-      // to pick number + player. draft_slot (1–12) = original owner (roster_id).
+      // Fetch rookie draft info (for slot_to_roster_id) and picks.
+      // slot_to_roster_id maps draft slot (1–12) → roster_id of the original owner.
       let draftPicks = [];
+      let slotToRoster = {}; // { "1": rosterId, "2": rosterId, ... }
       if (draftId) {
         try {
-          const raw = await get(`https://api.sleeper.app/v1/draft/${draftId}/picks`);
-          if (Array.isArray(raw)) {
-            draftPicks = raw.map(p => ({
+          const [draftInfo, rawPicks] = await Promise.all([
+            get(`https://api.sleeper.app/v1/draft/${draftId}`),
+            get(`https://api.sleeper.app/v1/draft/${draftId}/picks`),
+          ]);
+          slotToRoster = draftInfo.slot_to_roster_id || {};
+          if (Array.isArray(rawPicks)) {
+            draftPicks = rawPicks.map(p => ({
               pick_no:    p.pick_no,
               round:      p.round,
-              draft_slot: p.draft_slot,   // original team slot = originalRoster
+              draft_slot: p.draft_slot,
               player_id:  p.player_id,
               roster_id:  p.roster_id,    // who actually made the pick
-              // Flatten metadata so the browser doesn't need to re-fetch players
               player_name: p.metadata ? `${p.metadata.first_name || ''} ${p.metadata.last_name || ''}`.trim() : null,
               pos:         p.metadata?.position || null,
             }));
           }
         } catch (e) {
-          console.warn(`  ⚠ Draft picks for ${season} failed: ${e.message}`);
+          console.warn(`  ⚠ Draft info/picks for ${season} failed: ${e.message}`);
         }
       }
 
       console.log(`  Season ${season}: ${trades.length} trades, ${draftPicks.length} draft picks`);
-      seasons.push({ season, league_id: id, trades, draft_picks: draftPicks });
+      seasons.push({ season, league_id: id, draft_id: draftId || null, trades, draft_picks: draftPicks, slot_to_roster: slotToRoster });
     }
 
     // Current league's traded picks — shows final state of all future pick ownership.
