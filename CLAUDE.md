@@ -11,13 +11,54 @@ Full technical reference is in `README.md`. This file captures roadmap, decision
 
 ---
 
+## File Map
+
+| File | Purpose |
+|---|---|
+| `index.html` | Landing/hub page — links to draft.html and season.html |
+| `draft.html` | 2026 rookie draft analysis page |
+| `season.html` | In-season hub (live Sleeper data) |
+| `assets/data.js` | Single source of truth — `OWNER_INFO`, `ROSTER_IDS`, `PLAYER_POS`, `PICKS` (2026 draft), `FUTURE_PICKS` (2027–29), `PICK_SLOT_VALUES_2026`, `PICK_BASE_VALUES`, `PICK_YEAR_DISCOUNT`. Imported by both pages. |
+| `assets/shared.js` | Shared utilities — `fmtVal`, `fmtDiff`, `diffClass`, `ratingInfo`, `gradeInfo`, `avatarImg`, `openModal`, `resolveOwner`, `loadRosterAudit`, `loadFantasyCalc`, `toggleTheme`, `LOGO_DATA_URI`, `POS_COL`. Never break these. |
+| `assets/draft.js` | All logic for `draft.html` — pick table, roster cards, needs/fills boards, highlights, chart, summary. No Sleeper API calls; uses static `PICKS` from `data.js` + cached RA/FC values. |
+| `assets/season.js` | All logic for `season.html` — power rankings, rosters, team needs, trade calculator, trade database, pick board, injuries, heatmap. Fetches live Sleeper data for league/users/rosters/players. |
+| `assets/radar-worker.js` | **Dormant** — radar/pentagon chart code, not loaded by any page. To activate: add `<script src="assets/radar-worker.js">` to draft.html, add `<div id="radar-grid">` to the needs tab, call `buildRadarSection()` from `buildNeeds()`. |
+| `assets/ukfl.css` | All shared styles. Page-specific styles go in a `<style>` block in that page's `<head>`. |
+| `cache/ra.json` | RosterAudit SF values — `{ _fetched_at, data: { sleeperId: value } }` |
+| `cache/fc.json` | FantasyCalc values — same shape |
+| `cache/sleeper-league.json` | League metadata, users, rosters snapshot |
+| `cache/sleeper-players.json` | Full Sleeper player database (~5MB). Only fetched on `season.html`. |
+| `cache/trades.json` | Trade history + draft picks per season. Shape: `{ seasons: [{ season, league_id, draft_id, slot_to_roster, trades, draft_picks }], traded_picks }` |
+| `scripts/fetch-cache.js` | Node script that populates all `cache/` files. Run by GitHub Actions twice daily (8am and 8pm UTC) and committed back to main. Can be run locally. |
+| `.github/workflows/refresh-cache.yml` | GitHub Actions workflow — triggers `fetch-cache.js` on schedule and commits cache files with `[skip ci]` in the message. |
+
+---
+
+## season.html Tabs
+
+| Tab ID | Label | Notes |
+|---|---|---|
+| `power` | Power Rankings | Roster values + draft capital; radar chart dormant |
+| `srosters` | Rosters | Full roster table with value by position |
+| `needs` | Team Needs | Positional needs boards + cards/table view; value source toggleable (Blend/RA/FC) |
+| `trade` | Trade Calculator | Two-sided asset picker with pick valuation |
+| `tradedb` | Trade Database | Loads `cache/trades.json` lazily on first open; shows all trades with pick resolution |
+| `pickboard` | Pick Board | Future pick ownership visual — **known broken**, needs rework |
+| `injuries` | Injuries | Live from Sleeper player data; grouped by team |
+| `matchups` | Matchups | **Not yet implemented** (shows placeholder) |
+| `heatmap` | Heat Map | League-wide positional strength rankings table |
+
+---
+
 ## Key Conventions
 
 - **No npm, no build step** — pure HTML/CSS/JS, CDN or inline only
 - **Shared interface** — never break `loadRosterAudit`, `loadFantasyCalc`, `openModal`, `resolveOwner`, `POS_COL`, `LOGO_DATA_URI` in `shared.js`
 - **CSS:** shared styles → `assets/ukfl.css`; page-specific → `<style>` block in that page's `<head>`
 - **Data changes** — always update `season.html` and `data.js` together
-- **Future picks `currentRoster`** defaults to `originalRoster`; update in `data.js` as trades happen
+- **`FUTURE_PICKS`** — auto-generates 2027–29 picks with `originalRoster` = slot number and `currentRoster` = slot number by default. Update `currentRoster` in `data.js` when trades happen. Slot numbers are not roster IDs — they're arbitrary positional labels for valuation tiers (Early/Mid/Late).
+- **Value blending** — `season.js` blends RA and FC values via `blendVal(sid)`; weights are adjustable in the UI. `draft.js` reads RA via `getRAVal()` and FC via `getFCVal()`.
+- **`PICK_SLOT_VALUES_2026`** — keyed `"R.SS"` (e.g. `"1.01"`, `"2.10"`). Used by `draft.js` to compare player RA value vs the expected value of the pick slot.
 - **Sleeper player data** (~5MB) only fetched on `season.html`, not `draft.html`
 
 ---

@@ -383,6 +383,27 @@ function renderHeatmap() {
     return {item, ranks, sum: POSITIONS.reduce((s, pos) => s + ranks[pos], 0)};
   }).sort((a, b) => a.sum - b.sum);
 
+  // ── Biggest positional needs board (top 3 weakest per position) ──
+  const needsBoardHtml = `<div class="nb-board">` + POSITIONS.map(pos => {
+    const bottom3 = posRanked[pos].slice(0, 3);
+    const rows = bottom3.map((item, i) => {
+      const rank = i + 1;
+      const col = rank === 1 ? 'var(--red)' : rank === 2 ? 'var(--amber)' : 'var(--muted2)';
+      const bg  = rank === 1 ? 'rgba(239,68,68,0.18)' : rank === 2 ? 'rgba(245,158,11,0.14)' : 'rgba(148,163,184,0.06)';
+      return `<div class="nb-row" style="background:${bg};grid-template-columns:22px 1fr auto">
+        <span class="nb-rank" style="color:${col}">#${rank}</span>
+        <span class="nb-owner" style="color:${col}">${item.info.owner} <span style="font-weight:400;opacity:0.7">${item.info.team}</span></span>
+        <span class="nb-val">${fmtVal(item.pv[pos])}</span>
+      </div>`;
+    }).join('');
+    return `<div class="nb-col">
+      <div class="nb-col-header" style="color:${POS_COL[pos]};border-bottom:2px solid ${POS_COL[pos]}">${pos} needs</div>
+      ${rows}
+    </div>`;
+  }).join('') + `</div>`;
+  const needsBoardEl = document.getElementById('s-needs-board');
+  if (needsBoardEl) needsBoardEl.innerHTML = needsBoardHtml;
+
   const headerCols = POSITIONS.map(pos =>
     `<th style="color:${POS_COL[pos]};padding:8px 14px;font-size:12px;font-weight:700;letter-spacing:0.05em">${pos}</th>`
   ).join('');
@@ -812,7 +833,7 @@ function renderInjuries() {
   let html = `<div class="stat-cards" style="margin-bottom:1.25rem">
     ${[
       {l:'Players IR/Out', v:totalOut,             c:'red'},
-      {l:'Questionable',   v:totalRisk,             c:'amber'},
+      {l:'QUES',            v:totalRisk,             c:'amber'},
       {l:'Value on IR/Out',v:fmtVal(totalValLost),  c:'red'},
       {l:'Most affected',  v:mostHit.info.owner,    c:''},
     ].map(c=>`<div class="stat-card"><div class="sc-label">${c.l}</div><div class="sc-value ${c.c}">${c.v}</div></div>`).join('')}
@@ -824,7 +845,8 @@ function renderInjuries() {
       ...t.atRisk.map(p  => ({...p, cat:'risk'})),
     ];
     const playerRows = rows.map(p => {
-      const badge = `<span class="inj-badge ${p.cat}">${p.status}</span>`;
+      const statusLabel = p.status === 'Questionable' ? 'QUES' : p.status;
+      const badge = `<span class="inj-badge ${p.cat}">${statusLabel}</span>`;
       const valColor = p.cat==='out' ? 'var(--red)' : 'var(--amber)';
       return `<div class="inj-player-row">
         <span style="display:flex;align-items:center;gap:6px">
@@ -851,7 +873,7 @@ function renderInjuries() {
     </div>`;
   });
 
-  html += `</div><p style="font-size:11px;color:var(--muted);margin-top:10px">IR/Out = definite absences. Doubtful/Questionable = uncertain. Values use current blend settings.</p>`;
+  html += `</div><p style="font-size:11px;color:var(--muted);margin-top:10px">IR/Out = definite absences. Doubtful/QUES = uncertain. Values use current blend settings.</p>`;
   el.innerHTML = html;
 }
 
