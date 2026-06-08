@@ -100,7 +100,7 @@ async function main() {
     let lid = LEAGUE_ID;
     while (lid && leagueChain.length < 10) {
       const lg = await get(`https://api.sleeper.app/v1/league/${lid}`);
-      leagueChain.push({ id: lid, season: lg.season, previousId: lg.previous_league_id });
+      leagueChain.push({ id: lid, season: lg.season, draftId: lg.draft_id, previousId: lg.previous_league_id });
       lid = lg.previous_league_id || null;
     }
     console.log(`  League chain: ${leagueChain.map(l => l.season).join(' → ')}`);
@@ -108,7 +108,7 @@ async function main() {
     // For each season fetch trade transactions week by week (weeks 1–20).
     // Break early only after 5 consecutive empty weeks to handle mid-season gaps.
     const seasons = [];
-    for (const { id, season } of leagueChain) {
+    for (const { id, season, draftId } of leagueChain) {
       const trades = [];
       let emptyStreak = 0;
       for (let week = 1; week <= 20; week++) {
@@ -130,8 +130,32 @@ async function main() {
           }
         }
       }
-      console.log(`  Season ${season}: ${trades.length} trades`);
-      seasons.push({ season, league_id: id, trades });
+
+      // Fetch rookie draft picks for this season so traded picks can be resolved
+      // to pick number + player. draft_slot (1–12) = original owner (roster_id).
+      let draftPicks = [];
+      if (draftId) {
+        try {
+          const raw = await get(`https://api.sleeper.app/v1/draft/${draftId}/picks`);
+          if (Array.isArray(raw)) {
+            draftPicks = raw.map(p => ({
+              pick_no:    p.pick_no,
+              round:      p.round,
+              draft_slot: p.draft_slot,   // original team slot = originalRoster
+              player_id:  p.player_id,
+              roster_id:  p.roster_id,    // who actually made the pick
+              // Flatten metadata so the browser doesn't need to re-fetch players
+              player_name: p.metadata ? `${p.metadata.first_name || ''} ${p.metadata.last_name || ''}`.trim() : null,
+              pos:         p.metadata?.position || null,
+            }));
+          }
+        } catch (e) {
+          console.warn(`  ⚠ Draft picks for ${season} failed: ${e.message}`);
+        }
+      }
+
+      console.log(`  Season ${season}: ${trades.length} trades, ${draftPicks.length} draft picks`);
+      seasons.push({ season, league_id: id, trades, draft_picks: draftPicks });
     }
 
     // Current league's traded picks — shows final state of all future pick ownership.

@@ -859,7 +859,7 @@ function renderInjuries() {
 // ── TRADE DATABASE + PICK BOARD ───────────────────────────────────
 // ══════════════════════════════════════════════════════════════════
 
-window.TD = { loaded: false, loading: false, seasons: [], tradedPicks: [] };
+window.TD = { loaded: false, loading: false, seasons: [], tradedPicks: [], draftPickMap: {} };
 
 async function loadTradeDB() {
   if (TD.loading || TD.loaded) return;
@@ -876,6 +876,34 @@ async function loadTradeDB() {
     const json = await res.json();
     TD.seasons     = json.seasons     || [];
     TD.tradedPicks = json.traded_picks || [];
+
+    // Build pick resolution map: "season_round_draftSlot" → { pick_no, player_id, player_name, pos }
+    // Seeded first from the Sleeper draft API data in each cached season.
+    TD.draftPickMap = {};
+    TD.seasons.forEach(s => {
+      (s.draft_picks || []).forEach(dp => {
+        if (!dp.player_id) return; // unpicked slots (in-progress draft)
+        const key = `${s.season}_${dp.round}_${dp.draft_slot}`;
+        TD.draftPickMap[key] = {
+          pick_no:     dp.pick_no,
+          round:       dp.round,
+          slot:        dp.draft_slot,
+          player_id:   dp.player_id,
+          player_name: dp.player_name || null,
+          pos:         dp.pos || null,
+        };
+      });
+    });
+    // Also seed from the local PICKS constant (current-season 2026 draft — always up to date).
+    if (typeof PICKS !== 'undefined') {
+      PICKS.forEach(p => {
+        const key = `2026_${p.r}_${p.s}`;
+        if (!TD.draftPickMap[key]) {
+          TD.draftPickMap[key] = { pick_no: p.pick, round: p.r, slot: p.s, player_id: p.sid, player_name: p.name, pos: p.pos };
+        }
+      });
+    }
+
     TD.loaded = true;
     updatePickOwnership();
     populateTDBFilters();
@@ -972,18 +1000,23 @@ function _playerName(sid) {
 function _playerPos(sid) {
   return S.players[sid]?.position || PLAYER_POS[sid] || '?';
 }
-function _pickLabel(pick) {
-  // Pick tier based on the original team's slot (roster_id 1–12)
-  const slot = pick.roster_id;
-  const tier = slot <= 4 ? 'Early' : slot <= 8 ? 'Mid' : 'Late';
-  const orig = OWNER_INFO[pick.roster_id]?.owner || `Team ${pick.roster_id}`;
-  return `${pick.season} Rd${pick.round} · ${tier} (${orig})`;
+function _pickLabel(pick, traderRids = []) {
+  // Only show original owner if they're not one of the two teams in this trade
+  const origRid  = pick.roster_id;
+  const origName = OWNER_INFO[origRid]?.owner || `Team ${origRid}`;
+  const showOwner = !traderRids.includes(origRid);
+  return `${pick.season} R${pick.round}${showOwner ? ` (${origName})` : ''}`;
 }
 function _pickVal(pick) {
   const slot  = pick.roster_id;
   const tier  = slot <= 4 ? 'early' : slot <= 8 ? 'mid' : 'late';
   const disc  = PICK_YEAR_DISCOUNT[parseInt(pick.season)] || 0.5;
-  return Math.round((PICK_BASE_VALUES[`${pick.round}_${tier}`] || 0) * disc);
+  const ra    = Math.round((PICK_BASE_VALUES[`${pick.round}_${tier}`] || 0) * disc);
+  const fc    = (S.FC && S.FC[`FP_${pick.season}_${pick.round}`]) || 0;
+  if (!ra && !fc) return 0;
+  if (!ra) return fc;
+  if (!fc) return ra;
+  return Math.round((ra * S.weights.ra + fc * S.weights.fc) / 100);
 }
 
 function renderTradeCard(trade) {
@@ -1003,22 +1036,41 @@ function renderTradeCard(trade) {
   function playerRow(sid) {
     const pos = _playerPos(sid); const bl = blendVal(sid);
     return `<div class="trade-asset">
-      <span class="badge b${pos}" style="font-size:9px;padding:1px 5px">${pos}</span>
+      <span class="badge b${pos}">${pos}</span>
       <span class="trade-asset-name" onclick="event.stopPropagation();openModal('${sid}')">${_playerName(sid)}</span>
       ${bl ? `<span class="trade-asset-val">${fmtVal(bl)}</span>` : ''}
     </div>`;
   }
+
   function pickRow(pick) {
+    const label = _pickLabel(pick, [ridA, ridB]);
+    // Look up whether this pick has been used in a draft
+    const key = `${pick.season}_${pick.round}_${pick.roster_id}`;
+    const resolved = TD.draftPickMap[key];
+    let resLine = '';
+    if (resolved) {
+      // Format as R.SS (e.g. 2.02) using draft_slot, not pick_no offset (which breaks in snake drafts)
+      const pickRef = `${resolved.round}.${String(resolved.slot).padStart(2, '0')}`;
+      const pName = resolved.player_name ||
+        (S.players[resolved.player_id] ? `${S.players[resolved.player_id].first_name} ${S.players[resolved.player_id].last_name}` : `Player ${resolved.player_id}`);
+      const pPos  = resolved.pos || S.players[resolved.player_id]?.position || '';
+      resLine = `<div class="pick-resolution">→ <strong>${pickRef}</strong>${pPos ? ` <span class="pick-res-pos b${pPos}">${pPos}</span>` : ''} ${pName}</div>`;
+    } else if (parseInt(pick.season) <= new Date().getFullYear()) {
+      resLine = `<div class="pick-resolution pick-res-pending">→ pending</div>`;
+    }
     return `<div class="trade-asset pick-asset">
       <span class="trade-pick-icon">🏈</span>
-      <span class="trade-asset-name">${_pickLabel(pick)}</span>
+      <div style="min-width:0;flex:1">
+        <div class="trade-asset-name">${label}</div>
+        ${resLine}
+      </div>
     </div>`;
   }
 
   const aHtml = [...aPlayers.map(playerRow), ...aPicks.map(pickRow)].join('') || '<span class="trade-nothing">—</span>';
   const bHtml = [...bPlayers.map(playerRow), ...bPicks.map(pickRow)].join('') || '<span class="trade-nothing">—</span>';
 
-  // Current value totals
+  // Current value totals (for verdict bar)
   const aTotal = [...aPlayers.map(blendVal), ...aPicks.map(_pickVal)].reduce((s, v) => s + v, 0);
   const bTotal = [...bPlayers.map(blendVal), ...bPicks.map(_pickVal)].reduce((s, v) => s + v, 0);
   const diff   = aTotal - bTotal;
@@ -1031,7 +1083,7 @@ function renderTradeCard(trade) {
       <div class="trade-meta">
         <span class="trade-season-badge">${trade._season || '?'}</span>
         <span class="trade-date">${date}</span>
-        <span style="font-size:11px;color:var(--muted)">▾</span>
+        <span class="trade-expand-hint">▾</span>
       </div>
     </div>
     <div class="trade-body">
@@ -1046,25 +1098,25 @@ function renderTradeCard(trade) {
       </div>
     </div>
     <div class="trade-verdict-bar" style="display:none">
-      <div style="font-size:11px;color:var(--muted);margin-bottom:.6rem;text-align:center">
-        Current value analysis · blend ${S.weights.ra}% RA / ${S.weights.fc}% FC
+      <div style="font-size:11px;color:var(--muted);margin-bottom:.5rem;text-align:center">
+        Current value · blend ${S.weights.ra}% RA / ${S.weights.fc}% FC
       </div>
       <div style="display:flex;gap:1.5rem;align-items:center;justify-content:center;flex-wrap:wrap">
         <div style="text-align:center">
-          <div style="font-size:11px;color:var(--muted);margin-bottom:2px">${nameA} received</div>
-          <div style="font-family:'DM Mono',monospace;font-size:1.15rem;font-weight:700;color:${aTotal>=bTotal?'var(--green)':'var(--fg)'}">${fmtVal(aTotal)}</div>
+          <div style="font-size:10px;color:var(--muted);margin-bottom:2px">${nameA} received</div>
+          <div style="font-family:'DM Mono',monospace;font-size:1.1rem;font-weight:700;color:${aTotal>=bTotal?'var(--green)':'var(--fg)'}">${fmtVal(aTotal)}</div>
         </div>
-        <div style="font-size:1.1rem;color:var(--muted)">vs</div>
+        <div style="color:var(--muted)">vs</div>
         <div style="text-align:center">
-          <div style="font-size:11px;color:var(--muted);margin-bottom:2px">${nameB} received</div>
-          <div style="font-family:'DM Mono',monospace;font-size:1.15rem;font-weight:700;color:${bTotal>=aTotal?'var(--green)':'var(--fg)'}">${fmtVal(bTotal)}</div>
+          <div style="font-size:10px;color:var(--muted);margin-bottom:2px">${nameB} received</div>
+          <div style="font-family:'DM Mono',monospace;font-size:1.1rem;font-weight:700;color:${bTotal>=aTotal?'var(--green)':'var(--fg)'}">${fmtVal(bTotal)}</div>
         </div>
       </div>
-      <div style="margin-top:.5rem;font-size:12px;font-weight:600;color:${wColor};text-align:center">
+      <div style="margin-top:.4rem;font-size:12px;font-weight:600;color:${wColor};text-align:center">
         ${winner==='even' ? '⚖ Close trade at current values' : `✓ ${winner} came out ahead by ${fmtVal(Math.abs(diff))}`}
       </div>
-      <div style="font-size:10px;color:var(--muted);text-align:center;margin-top:.3rem">
-        Pick values estimated at current tier. Showing today's values — historical not available.
+      <div style="font-size:10px;color:var(--muted);text-align:center;margin-top:.2rem">
+        Showing today's values — historical values not available.
       </div>
     </div>
   </div>`;
