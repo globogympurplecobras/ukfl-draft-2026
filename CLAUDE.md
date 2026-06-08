@@ -41,6 +41,20 @@ Full technical reference is in `README.md`. This file captures roadmap, decision
 
 ---
 
+## Trade Database — Pick Resolution (in-progress)
+
+Pick resolution in `renderTradeCard` (in `assets/season.js`) maps traded picks to the actual player drafted. Key notes:
+
+- **The critical bug:** Sleeper's `draft_slot` (1–12 position in draft order) does NOT equal `roster_id` (team ID). The draft order is set by the commissioner (based on league finish) and is arbitrary. You must use `slot_to_roster_id` from the Sleeper draft info API to translate `roster_id → draft_slot` before looking up a pick.
+- **Draft slots are NOT persistent across seasons.** Each year's slot assignment is independent (determined by that year's league standings). Never infer or reuse a team's slot from a different season — always fetch `slot_to_roster_id` from the correct season's draft endpoint.
+- **`TD.draftPickMap`** is keyed by `"season_round_draft_slot"`. To look up a traded pick (which carries `roster_id`), you must first convert `roster_id → draft_slot` via `TD.rosterToSlot[season][roster_id]`.
+- **`TD.rosterToSlot`** is built from `slot_to_roster` stored in each season entry of `cache/trades.json`. If the cache predates this field, the code falls back to fetching `https://api.sleeper.app/v1/draft/{draft_id}` live. The 2026 `draft_id` is patched in from `S.league.draft_id` (already loaded).
+- **`scripts/fetch-cache.js`** now fetches `slot_to_roster_id` from the Sleeper draft info endpoint for each season and stores it as `slot_to_roster` in `trades.json`. It also stores `draft_id` per season. Run locally or wait for GitHub Actions to regenerate the cache.
+- **Draft formats:** 2024 was snake with a round-3 reversal. 2025 onwards is linear (non-snake). Pick display uses `draft_slot` directly (e.g. "4.10") — do NOT compute from `pick_no` offset as that breaks with non-sequential slot assignment.
+- **There is a known remaining issue** with pick resolution that was not fully resolved before the conversation ended. Investigate `pickRow` in `assets/season.js` and the `TD.rosterToSlot` / `TD.draftPickMap` lookup chain.
+
+---
+
 ## Roadmap
 
 ### No backend needed

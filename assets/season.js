@@ -894,6 +894,12 @@ async function loadTradeDB() {
       s2026.draft_id = S.league.draft_id;
     }
 
+    // Patch in the 2025 draft_id if cache predates this field.
+    const s2025 = TD.seasons.find(s => s.season === '2025');
+    if (s2025 && !s2025.draft_id) {
+      s2025.draft_id = '1180138315214864385';
+    }
+
     // For any season missing slot_to_roster (cache predates this field), fetch live from Sleeper.
     const missingSeasonsWithDraftId = TD.seasons.filter(s =>
       !Object.keys(TD.rosterToSlot[s.season] || {}).length && s.draft_id
