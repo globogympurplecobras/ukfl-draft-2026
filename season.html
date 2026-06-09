@@ -73,10 +73,10 @@
   <!-- POWER RANKINGS -->
   <div id="stab-power" class="stab-pane active">
     <div class="stat-cards" id="pr-stat-cards">
-      <div class="stat-card"><div class="sc-label">Teams</div><div class="sc-value skeleton" style="height:1.8rem;width:3rem;margin-top:4px"></div></div>
-      <div class="stat-card"><div class="sc-label">Players tracked</div><div class="sc-value skeleton" style="height:1.8rem;width:4rem;margin-top:4px"></div></div>
-      <div class="stat-card"><div class="sc-label">Total league value</div><div class="sc-value skeleton" style="height:1.8rem;width:5rem;margin-top:4px"></div></div>
-      <div class="stat-card"><div class="sc-label">Value source</div><div class="sc-value skeleton" style="height:1.8rem;width:5rem;margin-top:4px"></div></div>
+      <div class="stat-card"><div class="sc-label">Avg QB value</div><div class="sc-value skeleton" style="height:1.8rem;width:4rem;margin-top:4px"></div></div>
+      <div class="stat-card"><div class="sc-label">Avg RB value</div><div class="sc-value skeleton" style="height:1.8rem;width:4rem;margin-top:4px"></div></div>
+      <div class="stat-card"><div class="sc-label">Avg WR value</div><div class="sc-value skeleton" style="height:1.8rem;width:4rem;margin-top:4px"></div></div>
+      <div class="stat-card"><div class="sc-label">Avg TE value</div><div class="sc-value skeleton" style="height:1.8rem;width:4rem;margin-top:4px"></div></div>
     </div>
     <div class="filters" style="margin-bottom:.75rem">
       <span style="font-size:11px;color:var(--muted)">Sort by:</span>
@@ -246,7 +246,7 @@
         <div style="margin-top:.5rem;line-height:1.6;max-width:520px;margin-left:auto;margin-right:auto">
           <p><strong style="color:var(--fg)">Tiers:</strong> Each round is split into Early, Mid, and Late based on the <em>original owner's current power ranking</em>. Top 4 teams (strongest rosters) → Late pick; 5–8 → Mid; 9–12 → Early. This means picks from weaker teams are worth more than the same round/year pick from a powerhouse.</p>
           <p><strong style="color:var(--fg)">RosterAudit values</strong> are taken directly from RA's published pick rankings for a 12-team 2QB SF league. A 2027 Early 1st is worth ~5,100 on RA.</p>
-          <p><strong style="color:var(--fg)">FantasyCalc values</strong> are based on FC's round averages (FC doesn't publish tier breakdowns), split proportionally using the same Early/Mid/Late ratios as RA. FC tends to value rounds 2–4 significantly higher than RA.</p>
+          <p><strong style="color:var(--fg)">FantasyCalc values</strong> are FC's published round-average values for future picks. FC doesn't break picks down by tier, so all slots in a given year/round use the same FC value. FC tends to value rounds 2–4 significantly higher than RA.</p>
           <p><strong style="color:var(--fg)">Year discount:</strong> Picks further out are worth less. Based on RA's own figures, each year reduces value by ~33% — so a 2028 pick is worth about 67% of the same 2027 pick. FC's discount is softer, especially into 2029.</p>
           <p><strong style="color:var(--fg)">Blended value:</strong> The calculator blends RA and FC based on the weight slider. Shifting toward FC will increase the value of later-round and further-out picks.</p>
         </div>
@@ -270,17 +270,12 @@
       <div class="cs-title">Trade Database</div>
       <div class="cs-desc">Open this tab to load full trade history from Sleeper.</div>
     </div>
+    <div class="tdb-instruction">Click any trade to reveal who got more value</div>
     <div id="tdb-list" class="tdb-list" style="display:none"></div>
   </div>
 
   <!-- PICK BOARD -->
   <div id="stab-pickboard" class="stab-pane">
-    <div class="filters">
-      <select id="pb-team-filter" onchange="renderPickBoard()">
-        <option value="">All teams</option>
-      </select>
-      <span style="font-size:11px;color:var(--muted);margin-left:auto">Traded picks highlighted in gold</span>
-    </div>
     <div id="pb-content">
       <div class="coming-soon">
         <div class="cs-icon">🏈</div>

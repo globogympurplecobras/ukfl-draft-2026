@@ -48,7 +48,7 @@ function showSeasonTab(id, btn) {
   document.getElementById('stab-'+id).classList.add('active');
   btn.classList.add('active');
   history.replaceState(null, '', '#' + id);
-  if (id === 'tradedb' || id === 'pickboard') loadTradeDB();
+  if (id === 'tradedb' || id === 'pickboard' || id === 'trade') loadTradeDB();
 }
 
 function setSStatus(text, type='') {
@@ -90,13 +90,13 @@ function renderPowerRankings() {
   const maxPv={QB:0,RB:0,WR:0,TE:0};
   items.forEach(t=>['QB','RB','WR','TE'].forEach(p=>{if(t.pv[p]>maxPv[p])maxPv[p]=t.pv[p];}));
 
-  const srcLabel=S.valueSource==='blend'?`RA ${S.weights.ra}% / FC ${S.weights.fc}%`:S.valueSource.toUpperCase();
-  const playerCount=new Set(S.rosters.flatMap(r=>r.players||[])).size;
-  const totalLeague=items.reduce((s,t)=>s+t.total,0);
-
+  const n = items.length || 1;
+  const avgPos = pos => fmtVal(Math.round(items.reduce((s, t) => s + (t.pv[pos] || 0), 0) / n));
   document.getElementById('pr-stat-cards').innerHTML=[
-    {l:'Teams',v:S.rosters.length,c:''},{l:'Players tracked',v:playerCount,c:''},
-    {l:'Total league value',v:fmtVal(totalLeague),c:'green'},{l:'Value source',v:srcLabel,c:'amber'},
+    {l:'Avg QB value', v:avgPos('QB'), c:''},
+    {l:'Avg RB value', v:avgPos('RB'), c:''},
+    {l:'Avg WR value', v:avgPos('WR'), c:''},
+    {l:'Avg TE value', v:avgPos('TE'), c:''},
   ].map(c=>`<div class="stat-card"><div class="sc-label">${c.l}</div><div class="sc-value ${c.c}">${c.v}</div></div>`).join('');
 
   document.getElementById('pr-grid').innerHTML=items.map((t,i)=>{
@@ -484,7 +484,8 @@ function tcPickVals(pick) {
   const key = `${pick.round}_${tierKey}`;
   const discount = PICK_YEAR_DISCOUNT[pick.year] || 0.67;
   const ra = Math.round((PICK_BASE_VALUES[key] || 0) * discount);
-  const fc = pick.fc || 0;
+  // FC pick values come from FC_PICK_VALUES (round averages, no tier breakdown)
+  const fc = pick.fc || FC_PICK_VALUES[`FP_${pick.year}_${pick.round}`] || ra;
   return { ra, fc, tierLabel };
 }
 
@@ -748,6 +749,7 @@ function tcRenderVerdict() {
   renderWinner(vFC, 'tv-fc-winner', 'tv-fc-margin');
   renderWinner(vBL, 'tv-bl-winner', 'tv-bl-margin');
 
+
   // Consensus banner: 2/3 sources agree
   const votes = [vRA, vFC, vBL].map(v => v.favours);
   const aFavours = votes.filter(v=>v==='a').length;
@@ -998,7 +1000,7 @@ function updatePickOwnership() {
 function populateTDBFilters() {
   const seasonSel = document.getElementById('tdb-season-filter');
   const tdbTeam   = document.getElementById('tdb-team-filter');
-  const pbTeam    = document.getElementById('pb-team-filter');
+
 
   if (seasonSel) {
     seasonSel.innerHTML = '<option value="">All seasons</option>';
@@ -1013,7 +1015,6 @@ function populateTDBFilters() {
     .map(([rid,info]) => `<option value="${rid}">${info.owner} — ${info.team}</option>`)
     .join('');
   if (tdbTeam) tdbTeam.innerHTML = '<option value="">All teams</option>' + ownerOpts;
-  if (pbTeam)  pbTeam.innerHTML  = '<option value="">All teams</option>' + ownerOpts;
 }
 
 // ── Trade DB rendering ─────────────────────────────────────────────
@@ -1029,6 +1030,8 @@ function renderTradeDB() {
   }
   if (statusEl) statusEl.style.display = 'none';
   listEl.style.display = '';
+  const instrEl = document.querySelector('.tdb-instruction');
+  if (instrEl) instrEl.style.display = '';
 
   const seasonF = document.getElementById('tdb-season-filter')?.value || '';
   const teamF   = parseInt(document.getElementById('tdb-team-filter')?.value) || 0;
@@ -1037,8 +1040,13 @@ function renderTradeDB() {
   TD.seasons.forEach(s => {
     s.trades.forEach(t => allTrades.push({ ...t, _season: s.season }));
   });
+  // Number all trades chronologically (1 = oldest) before filtering
+  allTrades.sort((a, b) => (a.created || 0) - (b.created || 0));
+  allTrades.forEach((t, i) => { t._tradeNum = i + 1; });
+
   if (seasonF) allTrades = allTrades.filter(t => t._season === seasonF);
   if (teamF)   allTrades = allTrades.filter(t => (t.roster_ids || []).includes(teamF));
+  // Display newest first
   allTrades.sort((a, b) => (b.created || 0) - (a.created || 0));
 
   const countEl = document.getElementById('tdb-count');
@@ -1053,6 +1061,11 @@ function renderTradeDB() {
 
 function _rosterName(rid) {
   return OWNER_INFO[rid]?.owner || `Team ${rid}`;
+}
+function _rosterFullName(rid) {
+  const info = OWNER_INFO[rid];
+  if (!info) return `Team ${rid}`;
+  return `${info.owner} · ${info.team}`;
 }
 function _playerName(sid) {
   const pd = S.players[sid];
@@ -1070,7 +1083,8 @@ function _pickLabel(pick, traderRids = []) {
 }
 function _pickVal(pick) {
   const slot  = pick.roster_id;
-  const tier  = slot <= 4 ? 'early' : slot <= 8 ? 'mid' : 'late';
+  // slot 1–4 = best teams (pick last = Late), slot 9–12 = worst teams (pick first = Early)
+  const tier  = slot <= 4 ? 'late' : slot <= 8 ? 'mid' : 'early';
   const disc  = PICK_YEAR_DISCOUNT[parseInt(pick.season)] || 0.5;
   const ra    = Math.round((PICK_BASE_VALUES[`${pick.round}_${tier}`] || 0) * disc);
   const fc    = (S.FC && S.FC[`FP_${pick.season}_${pick.round}`]) || 0;
@@ -1082,11 +1096,14 @@ function _pickVal(pick) {
 
 function renderTradeCard(trade) {
   const [ridA, ridB] = trade.roster_ids || [0, 0];
-  const nameA = _rosterName(ridA);
-  const nameB = _rosterName(ridB);
+  const nameA     = _rosterName(ridA);
+  const nameB     = _rosterName(ridB);
+  const fullNameA = _rosterFullName(ridA);
+  const fullNameB = _rosterFullName(ridB);
   const date  = trade.created
     ? new Date(trade.created).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' })
     : '?';
+  const seasonCls = trade._season ? `s${trade._season}` : '';
 
   // Split assets by who receives them
   const aPlayers = Object.entries(trade.adds || {}).filter(([, r]) => r === ridA).map(([sid]) => sid);
@@ -1122,12 +1139,14 @@ function renderTradeCard(trade) {
     } else if (parseInt(pick.season) <= new Date().getFullYear()) {
       resLine = `<div class="pick-resolution pick-res-pending">→ pending</div>`;
     }
+    const pv = _pickVal(pick);
     return `<div class="trade-asset pick-asset">
       <span class="trade-pick-icon">🏈</span>
       <div style="min-width:0;flex:1">
         <div class="trade-asset-name">${label}</div>
         ${resLine}
       </div>
+      ${pv ? `<span class="trade-asset-val">${fmtVal(pv)}</span>` : ''}
     </div>`;
   }
 
@@ -1143,9 +1162,14 @@ function renderTradeCard(trade) {
 
   return `<div class="trade-card" onclick="toggleTradeCard(this)">
     <div class="trade-header">
-      <div class="trade-teams">${nameA} <span class="trade-arrow">⇄</span> ${nameB}</div>
+      <div class="trade-teams">
+        ${trade._tradeNum ? `<span class="trade-num">#${trade._tradeNum}</span>` : ''}
+        <span class="trade-team-name">${fullNameA}</span>
+        <span class="trade-arrow">⇄</span>
+        <span class="trade-team-name">${fullNameB}</span>
+      </div>
       <div class="trade-meta">
-        <span class="trade-season-badge">${trade._season || '?'}</span>
+        <span class="trade-season-badge ${seasonCls}">${trade._season || '?'}</span>
         <span class="trade-date">${date}</span>
         <span class="trade-expand-hint">▾</span>
       </div>
@@ -1209,54 +1233,85 @@ function renderPickBoard() {
     return;
   }
 
-  const teamF = parseInt(document.getElementById('pb-team-filter')?.value) || 0;
-  const years = [2027, 2028, 2029];
-  let html = '';
+  const rosterIds = Object.keys(OWNER_INFO).map(Number).sort((a, b) => a - b);
 
-  for (const year of years) {
-    const yearPicks = FUTURE_PICKS
-      .filter(p => p.year === year)
-      .filter(p => !teamF || p.currentRoster === teamF || p.originalRoster === teamF)
-      .sort((a, b) => a.round !== b.round ? a.round - b.round : a.originalRoster - b.originalRoster);
+  const cards = rosterIds.map(rid => {
+    const info = OWNER_INFO[rid];
 
-    if (!yearPicks.length) continue;
+    // Picks this team currently holds, sorted year → round → slot
+    const owned = FUTURE_PICKS
+      .filter(p => p.currentRoster === rid)
+      .sort((a, b) => a.year !== b.year ? a.year - b.year : a.round !== b.round ? a.round - b.round : a.slot - b.slot);
 
-    const disc  = PICK_YEAR_DISCOUNT[year] || 0.5;
-    const rows  = yearPicks.map(p => {
-      const traded   = p.currentRoster !== p.originalRoster;
-      const tier     = p.slot <= 4 ? 'Early' : p.slot <= 8 ? 'Mid' : 'Late';
-      const tierKey  = tier.toLowerCase();
-      const raVal    = Math.round((PICK_BASE_VALUES[`${p.round}_${tierKey}`] || 0) * disc);
-      const origInfo = OWNER_INFO[p.originalRoster];
-      const currInfo = OWNER_INFO[p.currentRoster];
-      const hlRow    = teamF && p.currentRoster === teamF && traded ? 'pb-row-highlight' : '';
-      return `<tr class="${traded ? 'pb-row-traded' : ''} ${hlRow}">
-        <td style="font-weight:500">Rd ${p.round}</td>
-        <td><span class="pb-tier pb-tier-${tierKey}">${tier}</span></td>
-        <td style="color:var(--muted);font-size:12px">${origInfo?.owner || `Team ${p.originalRoster}`}</td>
-        <td style="font-size:13px">${currInfo?.owner || `Team ${p.currentRoster}`}</td>
-        <td style="text-align:center">${traded ? '<span class="pb-traded-badge">⇄</span>' : '<span style="color:var(--border2)">—</span>'}</td>
-        <td style="text-align:right;font-family:\'DM Mono\',monospace;font-size:12px;color:var(--muted)">${raVal ? fmtVal(raVal) : '—'}</td>
-      </tr>`;
+    // Picks this team originally owned but has traded away
+    const tradedAway = FUTURE_PICKS
+      .filter(p => p.originalRoster === rid && p.currentRoster !== rid)
+      .sort((a, b) => a.year !== b.year ? a.year - b.year : a.round !== b.round ? a.round - b.round : a.slot - b.slot);
+
+    const acquired = owned.filter(p => p.originalRoster !== rid);
+    const isClean  = acquired.length === 0 && tradedAway.length === 0;
+
+    const pickRow = (p, cls, metaHtml) => {
+      const tier      = p.slot <= 4 ? 'late' : p.slot <= 8 ? 'mid' : 'early';
+      const tierLabel = tier.charAt(0).toUpperCase() + tier.slice(1);
+      return `<div class="pb-pick-row ${cls}">
+        <div class="pb-pick-label">
+          <span class="pb-year-tag">${p.year}</span>
+          <span class="pb-round">R${p.round}</span>
+          <span class="pb-tier pb-tier-${tier}">${tierLabel}</span>
+        </div>
+        <div class="pb-pick-meta">${metaHtml}</div>
+      </div>`;
+    };
+
+    const acquiredRows = acquired.map(p => {
+      const fromInfo = OWNER_INFO[p.originalRoster];
+      return pickRow(p, 'pb-acquired',
+        `<span class="pb-from">from ${fromInfo?.owner || `Team ${p.originalRoster}`}</span>
+         <span class="pb-pick-val">${fmtVal(p.ra)}</span>`);
     }).join('');
 
-    html += `<div class="pb-year-section">
-      <div class="pb-year-header">${year} Draft picks</div>
-      <div class="tbl-wrap"><table>
-        <thead><tr>
-          <th>Round</th><th>Tier</th><th>Original</th><th>Current holder</th><th style="text-align:center">Traded</th>
-          <th style="text-align:right">Est. RA value</th>
-        </tr></thead>
-        <tbody>${rows}</tbody>
-      </table></div>
-    </div>`;
-  }
+    const awayRows = tradedAway.map(p => {
+      const toInfo = OWNER_INFO[p.currentRoster];
+      return pickRow(p, 'pb-away',
+        `<span class="pb-to">→ ${toInfo?.owner || `Team ${p.currentRoster}`}</span>
+         <span class="pb-pick-val">${fmtVal(p.ra)}</span>`);
+    }).join('');
 
-  if (!html) {
-    el.innerHTML = '<div class="coming-soon"><div class="cs-icon">🔍</div><div class="cs-title">No picks found</div></div>';
-    return;
-  }
-  el.innerHTML = html;
+    const avatarHtml = info.logo
+      ? `<img src="${info.logo}" alt="${info.owner}" onerror="this.style.display='none'">`
+      : `<div style="width:30px;height:30px;border-radius:50%;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--muted);flex-shrink:0">${info.owner.charAt(0)}</div>`;
+
+    const body = isClean
+      ? `<div class="pb-own-picks">All own picks</div>`
+      : `${acquired.length ? `
+          <div class="pb-section-header">Acquired</div>
+          <div class="pb-picks-list">${acquiredRows}</div>
+        ` : ''}
+        ${tradedAway.length ? `
+          <div class="pb-away-header">Traded away</div>
+          <div class="pb-picks-list">${awayRows}</div>
+        ` : ''}`;
+
+    return `<div class="pb-card${isClean ? ' pb-card-clean' : ''}">
+      <div class="pb-card-header">
+        ${avatarHtml}
+        <div>
+          <div class="pb-card-owner">${info.owner}</div>
+          <div class="pb-card-team">${info.team}</div>
+        </div>
+        <div class="pb-card-count">${owned.length} pick${owned.length !== 1 ? 's' : ''}</div>
+      </div>
+      ${body}
+    </div>`;
+  }).join('');
+
+  const legend = `<div class="pb-legend">
+    <span><span class="pb-legend-dot acquired"></span>Acquired via trade</span>
+    <span><span class="pb-legend-dot away"></span>Traded away</span>
+  </div>`;
+
+  el.innerHTML = legend + `<div class="pb-grid">${cards}</div>`;
 }
 
 // ── URL hash ───────────────────────────────────────────────────────
@@ -1338,6 +1393,8 @@ async function initSeason(forceRefresh = false) {
 
   document.getElementById('fc-st').textContent = srcLabel(fcResult);
   document.getElementById('fc-st').style.color = fcResult.ok ? 'var(--green)' : 'var(--red)';
+  // Merge static FC pick values (FC API doesn't return pick data)
+  if (window.FC_PICK_VALUES) Object.assign(S.FC, FC_PICK_VALUES);
 
   // ── Sleeper players ────────────────────────────────────────────────
   setSStatus('Loading players…');

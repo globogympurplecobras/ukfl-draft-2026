@@ -1,6 +1,55 @@
 // ── UKFL SHARED JS ──────────────────────────────────────────────────
 // Utility functions shared across draft.html and season.html
 
+// ── Tab scroll arrows ────────────────────────────────────────────────
+// Wraps any .tabs, .season-tabs, or .top-nav in a .tab-scroll-wrap and
+// adds left/right arrow buttons. Safe to call multiple times.
+function initTabScroll() {
+  // .top-nav is position:sticky so we can't wrap it — only handle inner tab bars
+  const selectors = '.tabs:not(.tab-scroll-init), .season-tabs:not(.tab-scroll-init)';
+  document.querySelectorAll(selectors).forEach(el => {
+    el.classList.add('tab-scroll-init');
+
+    // Wrap in a relative container (unless already wrapped)
+    let wrap = el.parentElement;
+    if (!wrap.classList.contains('tab-scroll-wrap')) {
+      wrap = document.createElement('div');
+      wrap.className = 'tab-scroll-wrap';
+      el.parentNode.insertBefore(wrap, el);
+      wrap.appendChild(el);
+    }
+
+    const btnL = document.createElement('button');
+    const btnR = document.createElement('button');
+    btnL.className = 'tab-nav-arrow left';
+    btnR.className = 'tab-nav-arrow right';
+    btnL.innerHTML = '&#8249;';
+    btnR.innerHTML = '&#8250;';
+    btnL.setAttribute('aria-label', 'Scroll tabs left');
+    btnR.setAttribute('aria-label', 'Scroll tabs right');
+    wrap.appendChild(btnL);
+    wrap.appendChild(btnR);
+
+    const STEP = 120;
+    btnL.addEventListener('click', () => el.scrollBy({ left: -STEP, behavior: 'smooth' }));
+    btnR.addEventListener('click', () => el.scrollBy({ left:  STEP, behavior: 'smooth' }));
+
+    function update() {
+      const atLeft  = el.scrollLeft <= 4;
+      const atRight = el.scrollLeft >= el.scrollWidth - el.clientWidth - 4;
+      wrap.classList.toggle('can-left',  !atLeft);
+      wrap.classList.toggle('can-right', !atRight);
+    }
+
+    el.addEventListener('scroll', update, { passive: true });
+    // Re-check after layout settles
+    update();
+    setTimeout(update, 300);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', initTabScroll);
+
 // ── Value caches (populated by each page's loaders) ──
 // Pages read from these; season.html writes S.RA2 / S.FC,
 // draft.html writes RA. Shared functions read from both.
@@ -43,6 +92,19 @@ function ratingInfo(d) {
   if (d >= -1.5) return { text: 'Fair', cls: 'b-fair' };
   if (d >= -5)   return { text: 'Reach', cls: 'b-reach' };
   return { text: 'Big reach', cls: 'b-bigreach' };
+}
+
+// Combined pick rating using value diff (player RA - pick slot RA) as primary signal,
+// falling back to ADP diff when value data isn't available.
+function pickRatingInfo(adpDiff, valDiff) {
+  if (valDiff !== null) {
+    if (valDiff >= 400)  return { text: 'Great value', cls: 'b-great' };
+    if (valDiff >= 75)   return { text: 'Value', cls: 'b-value' };
+    if (valDiff >= -200) return { text: 'Fair', cls: 'b-fair' };
+    if (valDiff >= -500) return { text: 'Reach', cls: 'b-reach' };
+    return { text: 'Big reach', cls: 'b-bigreach' };
+  }
+  return ratingInfo(adpDiff);
 }
 
 function gradeInfo(avg) {

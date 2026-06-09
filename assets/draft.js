@@ -76,7 +76,6 @@ function buildSummary() {
 
 // ── Pick row ───────────────────────────────────────────────────────
 function pickRow(p, short=false) {
-  const {text,cls} = ratingInfo(p.diff);
   const ra = getRAVal(p.sid); const fc = getFCVal(p.sid);
   const raStr = ra ? fmtVal(ra) : '—';
   const raColor = ra ? ra>3000?'var(--green)':ra>1500?'var(--amber)':'var(--muted)' : 'var(--muted)';
@@ -102,6 +101,7 @@ function pickRow(p, short=false) {
   const valDiff = (ra && pickVal) ? ra - pickVal : null;
   const valDiffDisplay = valDiff !== null ? (valDiff >= 0 ? '+' : '-') + fmtVal(Math.abs(Math.round(valDiff))) : '—';
   const valDiffColor = valDiff === null ? 'var(--muted)' : valDiff >= 0 ? 'var(--green)' : 'var(--red)';
+  const {text, cls} = pickRatingInfo(p.diff, valDiff);
 
   return `<tr>
     <td class="pn">${p.r}.${String(p.s).padStart(2,'0')}</td>

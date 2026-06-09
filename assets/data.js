@@ -175,11 +175,20 @@ const PICK_BASE_VALUES = {
 };
 const PICK_YEAR_DISCOUNT = { 2027: 1.0, 2028: 0.82, 2029: 0.67 };
 
+// FantasyCalc round-average values for future picks (no tier breakdown available from FC).
+// Keyed FP_YEAR_ROUND — same format used by _pickVal in season.js.
+const FC_PICK_VALUES = {
+  'FP_2027_1': 3034, 'FP_2027_2': 1594, 'FP_2027_3': 1081, 'FP_2027_4':  864,
+  'FP_2028_1': 2191, 'FP_2028_2': 1368, 'FP_2028_3': 1011, 'FP_2028_4':  826,
+  'FP_2029_1': 2052, 'FP_2029_2': 1292, 'FP_2029_3': 1015, 'FP_2029_4':  831,
+};
+
 // 2027/28/29 future picks — 144 total (3 years × 4 rounds × 12 slots)
 const FUTURE_PICKS = (() => {
   const picks = [];
-  const slotLabel = s => s <= 4 ? 'Early' : s <= 8 ? 'Mid' : 'Late';
-  const tierKey   = s => s <= 4 ? 'early' : s <= 8 ? 'mid'  : 'late';
+  // slot 1–4 = best teams (pick last = Late), slot 9–12 = worst teams (pick first = Early)
+  const slotLabel = s => s <= 4 ? 'Late' : s <= 8 ? 'Mid' : 'Early';
+  const tierKey   = s => s <= 4 ? 'late' : s <= 8 ? 'mid'  : 'early';
   for (const year of [2027, 2028, 2029]) {
     const discount = PICK_YEAR_DISCOUNT[year] || 0.67;
     for (let round = 1; round <= 4; round++) {
@@ -191,11 +200,11 @@ const FUTURE_PICKS = (() => {
           year,
           round,
           slot,
-          label:          `${year} Rd${round} · ${slotLabel(slot)}`,
+          label:          `${year} R${round} · ${slotLabel(slot)}`,
           originalRoster: slot,
           currentRoster:  slot,
           ra:             Math.round(baseVal * discount),
-          fc:             0,
+          fc:             FC_PICK_VALUES[`FP_${year}_${round}`] || 0,
         });
       }
     }
@@ -208,5 +217,6 @@ function getPicksForRoster(rosterId) {
 }
 
 // Expose const-declared globals on window so shared.js can reference them
-window.PICKS        = PICKS;
-window.OWNER_INFO   = OWNER_INFO;
+window.PICKS          = PICKS;
+window.OWNER_INFO     = OWNER_INFO;
+window.FC_PICK_VALUES = FC_PICK_VALUES;
