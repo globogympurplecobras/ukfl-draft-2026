@@ -9,6 +9,11 @@
 
 Full technical reference is in `README.md`. This file captures roadmap, decisions, and context for Claude.
 
+## Working with Claude
+
+- When attempting to make changes or fixes, don't make significant changes that involve a judgement call without asking first.
+- Don't attempt anything that involves taking control of the user's computer.
+
 ---
 
 ## File Map

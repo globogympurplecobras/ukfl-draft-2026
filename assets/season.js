@@ -614,9 +614,12 @@ function tcRenderPickList(side, rid) {
     picksEl.innerHTML = picks.map(p => {
       const isSel = selIds.has(p.id);
       const { ra, tierLabel } = tcPickVals(p);
+      const fromLabel = p.originalRoster !== p.currentRoster
+        ? ` <span style="color:var(--muted);font-weight:400">(${OWNER_INFO[p.originalRoster]?.owner || '?'})</span>`
+        : '';
       return `<div class="tc-pick-item${isSel?' selected':''}" onclick="tcTogglePick('${side}','${p.id}')">
           <span class="tc-pick-year">${p.year}</span>
-          <span class="tc-pick-round">Rd ${p.round} · ${tierLabel}</span>
+          <span class="tc-pick-round">Rd ${p.round} · ${tierLabel}${fromLabel}</span>
           <span class="tc-pick-val">${ra ? fmtVal(ra) : '—'}</span>
         </div>`;
     }).join('');
@@ -1031,7 +1034,7 @@ function renderTradeDB() {
   if (statusEl) statusEl.style.display = 'none';
   listEl.style.display = '';
   const instrEl = document.querySelector('.tdb-instruction');
-  if (instrEl) instrEl.style.display = '';
+  if (instrEl) instrEl.style.display = 'block';
 
   const seasonF = document.getElementById('tdb-season-filter')?.value || '';
   const teamF   = parseInt(document.getElementById('tdb-team-filter')?.value) || 0;
@@ -1065,7 +1068,7 @@ function _rosterName(rid) {
 function _rosterFullName(rid) {
   const info = OWNER_INFO[rid];
   if (!info) return `Team ${rid}`;
-  return `${info.owner} · ${info.team}`;
+  return info.team || info.owner || `Team ${rid}`;
 }
 function _playerName(sid) {
   const pd = S.players[sid];
@@ -1101,7 +1104,7 @@ function renderTradeCard(trade) {
   const fullNameA = _rosterFullName(ridA);
   const fullNameB = _rosterFullName(ridB);
   const date  = trade.created
-    ? new Date(trade.created).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' })
+    ? new Date(trade.created).toLocaleDateString('en-GB', { day:'numeric', month:'short' })
     : '?';
   const seasonCls = trade._season ? `s${trade._season}` : '';
 
@@ -1110,6 +1113,8 @@ function renderTradeCard(trade) {
   const bPlayers = Object.entries(trade.adds || {}).filter(([, r]) => r === ridB).map(([sid]) => sid);
   const aPicks   = (trade.draft_picks || []).filter(p => p.owner_id === ridA);
   const bPicks   = (trade.draft_picks || []).filter(p => p.owner_id === ridB);
+  const aFAAB    = (trade.waiver_budget || []).filter(w => w.receiver === ridA).reduce((s, w) => s + w.amount, 0);
+  const bFAAB    = (trade.waiver_budget || []).filter(w => w.receiver === ridB).reduce((s, w) => s + w.amount, 0);
 
   function playerRow(sid) {
     const pos = _playerPos(sid); const bl = blendVal(sid);
@@ -1141,7 +1146,7 @@ function renderTradeCard(trade) {
     }
     const pv = _pickVal(pick);
     return `<div class="trade-asset pick-asset">
-      <span class="trade-pick-icon">🏈</span>
+      <span class="trade-pick-icon">🎯</span>
       <div style="min-width:0;flex:1">
         <div class="trade-asset-name">${label}</div>
         ${resLine}
@@ -1150,8 +1155,9 @@ function renderTradeCard(trade) {
     </div>`;
   }
 
-  const aHtml = [...aPlayers.map(playerRow), ...aPicks.map(pickRow)].join('') || '<span class="trade-nothing">—</span>';
-  const bHtml = [...bPlayers.map(playerRow), ...bPicks.map(pickRow)].join('') || '<span class="trade-nothing">—</span>';
+  const faabRow = amt => `<div class="trade-asset"><span class="badge" style="background:var(--muted);color:var(--bg)">$</span><span class="trade-asset-name">$${amt} FAAB</span></div>`;
+  const aHtml = [...aPlayers.map(playerRow), ...aPicks.map(pickRow), ...(aFAAB ? [faabRow(aFAAB)] : [])].join('') || '<span class="trade-nothing">—</span>';
+  const bHtml = [...bPlayers.map(playerRow), ...bPicks.map(pickRow), ...(bFAAB ? [faabRow(bFAAB)] : [])].join('') || '<span class="trade-nothing">—</span>';
 
   // Current value totals (for verdict bar)
   const aTotal = [...aPlayers.map(blendVal), ...aPicks.map(_pickVal)].reduce((s, v) => s + v, 0);
