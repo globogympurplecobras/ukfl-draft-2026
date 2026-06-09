@@ -68,6 +68,17 @@ function rosterPosVals(roster) {
 function rosterTotal(roster) {
   return (roster?.players||[]).reduce((s,sid)=>s+getVal(sid),0);
 }
+function rosterPickTotal(rid) {
+  return FUTURE_PICKS.filter(p => p.currentRoster === rid).reduce((s, p) => {
+    const ra = p.ra || 0, fc = p.fc || 0;
+    if (S.valueSource === 'ra') return s + ra;
+    if (S.valueSource === 'fc') return s + fc;
+    if (!ra && !fc) return s;
+    if (!ra) return s + fc;
+    if (!fc) return s + ra;
+    return s + Math.round((ra * S.weights.ra + fc * S.weights.fc) / 100);
+  }, 0);
+}
 function gradeFor(total, max) {
   const p=max?total/max:0;
   if (p>=0.85) return{g:'A+',cls:'grade-Ap'};
@@ -81,14 +92,21 @@ function gradeFor(total, max) {
 function renderPowerRankings() {
   if (!S.rosters.length||!S.users.length) return;
   const sortBy=document.getElementById('pr-sort').value;
-  const items=S.rosters.map(r=>({
-    roster:r, user:S.users.find(u=>u.user_id===r.owner_id),
-    total:rosterTotal(r), pv:rosterPosVals(r),
-  }));
-  items.sort((a,b)=>sortBy==='total'?b.total-a.total:(b.pv[sortBy]||0)-(a.pv[sortBy]||0));
+  const items=S.rosters.map(r=>{
+    const user=S.users.find(u=>u.user_id===r.owner_id);
+    const info=resolveOwner(user);
+    const rid=+Object.entries(OWNER_INFO).find(([,v])=>v.owner===info.owner)?.[0]||0;
+    return {
+      roster:r, user,
+      total:rosterTotal(r), pv:rosterPosVals(r),
+      pickVal: rid ? rosterPickTotal(rid) : 0,
+    };
+  });
+  items.sort((a,b)=>sortBy==='total'?b.total-a.total:sortBy==='picks'?(b.pickVal||0)-(a.pickVal||0):(b.pv[sortBy]||0)-(a.pv[sortBy]||0));
   const maxTotal=Math.max(...items.map(t=>t.total))||1;
   const maxPv={QB:0,RB:0,WR:0,TE:0};
   items.forEach(t=>['QB','RB','WR','TE'].forEach(p=>{if(t.pv[p]>maxPv[p])maxPv[p]=t.pv[p];}));
+  const maxPickVal=Math.max(...items.map(t=>t.pickVal))||1;
 
   const n = items.length || 1;
   const avgPos = pos => fmtVal(Math.round(items.reduce((s, t) => s + (t.pv[pos] || 0), 0) / n));
@@ -114,7 +132,11 @@ function renderPowerRankings() {
         <div class="pos-bar-track"><div class="pos-bar-fill" style="width:${pct}%;background:${POS_COL[pos]}"></div></div>
         <span class="pos-bar-vals">${fmtVal(val)}</span>
       </div>`;
-    }).join('');
+    }).join('')+`<div class="pos-bar-row">
+      <span class="pos-bar-label" style="color:var(--pick)">PICK</span>
+      <div class="pos-bar-track"><div class="pos-bar-fill" style="width:${maxPickVal?Math.round(t.pickVal/maxPickVal*100):0}%;background:var(--pick)"></div></div>
+      <span class="pos-bar-vals">${fmtVal(t.pickVal)}</span>
+    </div>`;
 
     const playerRows=top5.map(p=>{
       const name=`${p.pd.first_name} ${p.pd.last_name}`;const pos=p.pd.position||'?';
@@ -144,6 +166,7 @@ function renderPowerRankings() {
           <div class="pr-detail-stat"><div class="pds-label">RB</div><div class="pds-val" style="color:var(--rb)">${fmtVal(t.pv.RB)}</div></div>
           <div class="pr-detail-stat"><div class="pds-label">WR</div><div class="pds-val" style="color:var(--wr)">${fmtVal(t.pv.WR)}</div></div>
           <div class="pr-detail-stat"><div class="pds-label">TE</div><div class="pds-val" style="color:var(--te)">${fmtVal(t.pv.TE)}</div></div>
+          <div class="pr-detail-stat"><div class="pds-label">Picks</div><div class="pds-val" style="color:var(--pick)">${fmtVal(t.pickVal)}</div></div>
         </div>
         <div><div class="pl-header">Top assets · click to view</div>
           ${playerRows||'<span style="color:var(--muted);font-size:11px">No value data yet</span>'}
@@ -1144,7 +1167,7 @@ function renderTradeCard(trade) {
     } else if (parseInt(pick.season) <= new Date().getFullYear()) {
       resLine = `<div class="pick-resolution pick-res-pending">→ pending</div>`;
     }
-    const pv = _pickVal(pick);
+    const pv = (resolved?.player_id && blendVal(resolved.player_id)) || _pickVal(pick);
     return `<div class="trade-asset pick-asset">
       <span class="trade-pick-icon">🎯</span>
       <div style="min-width:0;flex:1">
@@ -1159,12 +1182,19 @@ function renderTradeCard(trade) {
   const aHtml = [...aPlayers.map(playerRow), ...aPicks.map(pickRow), ...(aFAAB ? [faabRow(aFAAB)] : [])].join('') || '<span class="trade-nothing">—</span>';
   const bHtml = [...bPlayers.map(playerRow), ...bPicks.map(pickRow), ...(bFAAB ? [faabRow(bFAAB)] : [])].join('') || '<span class="trade-nothing">—</span>';
 
-  // Current value totals (for verdict bar)
-  const aTotal = [...aPlayers.map(blendVal), ...aPicks.map(_pickVal)].reduce((s, v) => s + v, 0);
-  const bTotal = [...bPlayers.map(blendVal), ...bPicks.map(_pickVal)].reduce((s, v) => s + v, 0);
+  // Current value totals (for verdict bar) — use resolved player value for spent picks
+  function _pickValResolved(pick) {
+    const slot = (TD.rosterToSlot[pick.season] || {})[pick.roster_id] || pick.roster_id;
+    const resolved = TD.draftPickMap[`${pick.season}_${pick.round}_${slot}`];
+    return (resolved?.player_id && blendVal(resolved.player_id)) || _pickVal(pick);
+  }
+  const aTotal = [...aPlayers.map(blendVal), ...aPicks.map(_pickValResolved)].reduce((s, v) => s + v, 0);
+  const bTotal = [...bPlayers.map(blendVal), ...bPicks.map(_pickValResolved)].reduce((s, v) => s + v, 0);
   const diff   = aTotal - bTotal;
-  const winner = Math.abs(diff) < 100 ? 'even' : diff > 0 ? nameA : nameB;
-  const wColor = winner === 'even' ? 'var(--muted)' : diff > 0 ? 'var(--green)' : 'var(--red)';
+  const total  = aTotal + bTotal;
+  const isFair = total === 0 || Math.abs(diff) / total < 0.10;
+  const winner = isFair ? 'even' : diff > 0 ? nameA : nameB;
+  const wColor = isFair ? 'var(--muted)' : diff > 0 ? 'var(--green)' : 'var(--red)';
 
   return `<div class="trade-card" onclick="toggleTradeCard(this)">
     <div class="trade-header">
@@ -1207,7 +1237,7 @@ function renderTradeCard(trade) {
         </div>
       </div>
       <div style="margin-top:.4rem;font-size:12px;font-weight:600;color:${wColor};text-align:center">
-        ${winner==='even' ? '⚖ Close trade at current values' : `✓ ${winner} came out ahead by ${fmtVal(Math.abs(diff))}`}
+        ${isFair ? '⚖ Fair trade at current values' : `✓ ${winner} came out ahead by ${fmtVal(Math.abs(diff))}`}
       </div>
       <div style="font-size:10px;color:var(--muted);text-align:center;margin-top:.2rem">
         Showing today's values — historical values not available.

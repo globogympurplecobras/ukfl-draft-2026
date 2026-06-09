@@ -43,14 +43,16 @@
   --needs-thin:  #F43F5E;
 
   /* ── Sleeper position colours ── */
-  --qb:    #F06A27;
-  --qb-bg: rgba(240,106,39,0.13);
-  --rb:    #4DBF91;
-  --rb-bg: rgba(77,191,145,0.13);
-  --wr:    #60A8F0;
-  --wr-bg: rgba(96,168,240,0.13);
-  --te:    #FAAC58;
-  --te-bg: rgba(250,172,88,0.13);
+  --qb:    #D9658F;
+  --qb-bg: rgba(217,101,143,0.13);
+  --rb:    #7ECFAD;
+  --rb-bg: rgba(126,207,173,0.13);
+  --wr:    #52AEDD;
+  --wr-bg: rgba(82,174,221,0.13);
+  --te:    #E09550;
+  --te-bg: rgba(224,149,80,0.13);
+  --pick:    #9BAABB;
+  --pick-bg: rgba(155,170,187,0.13);
 
   /* ── misc ── */
   --radius:    8px;
@@ -79,14 +81,16 @@
   --amber-bg: rgba(192,136,32,0.1);
   --red-bg:     rgba(228,46,44,0.1);
   --needs-thin: #F43F5E;
-  --qb:    #c45010;
-  --qb-bg: rgba(196,80,16,0.1);
-  --rb:    #1a9e6a;
-  --rb-bg: rgba(26,158,106,0.1);
-  --wr:    #2878c8;
-  --wr-bg: rgba(40,120,200,0.1);
-  --te:    #c07020;
-  --te-bg: rgba(250,172,88,0.1);
+  --qb:    #B03870;
+  --qb-bg: rgba(176,56,112,0.1);
+  --rb:    #2E9070;
+  --rb-bg: rgba(46,144,112,0.1);
+  --wr:    #1E7AB8;
+  --wr-bg: rgba(30,122,184,0.1);
+  --te:    #B86A20;
+  --te-bg: rgba(184,106,32,0.1);
+  --pick:    #5A6E82;
+  --pick-bg: rgba(90,110,130,0.1);
 }
 
 /* smooth transitions everywhere except canvas/images */

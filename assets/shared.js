@@ -129,7 +129,7 @@ function avatarImg(sid, cls = 'player-avatar') {
 }
 
 // ── Position colours (Sleeper defaults) ─────────────────────────────
-const POS_COL = { QB: '#F06A27', RB: '#4DBF91', WR: '#60A8F0', TE: '#FAAC58' };
+const POS_COL = { QB: '#D9658F', RB: '#7ECFAD', WR: '#52AEDD', TE: '#E09550' };
 
 // ── Theme toggle ────────────────────────────────────────────────────
 function applyTheme(isLight) {
