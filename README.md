@@ -11,24 +11,30 @@
 
 ```
 /
-├── index.html              # Hub homepage — links to draft + season pages
+├── index.html              # Hub homepage — links to all pages
 ├── draft.html              # 2026 Rookie Draft analyser
+├── draft-2025.html         # 2025 Rookie Draft retrospective
 ├── season.html             # In-Season Hub
+├── history.html            # Value history — team trends, player charts, trade analyser
 ├── assets/
 │   ├── ukfl.css            # Shared stylesheet — all pages import this
 │   ├── shared.js           # Shared utilities + constants (see below)
-│   ├── data.js             # Single source of truth: owners, rosters, picks, future picks
+│   ├── data.js             # Single source of truth: owners, rosters, picks, future picks, FC_PICK_VALUES
+│   ├── data-2025.js        # Static 2025 draft picks — PICKS_2025 array (48 picks, no ADP)
 │   ├── draft.js            # All logic for draft.html
+│   ├── draft-2025.js       # All logic for draft-2025.html
 │   ├── season.js           # All logic for season.html
+│   ├── fc-player-ids.js    # Sleeper ID → FantasyCalc ID mapping (FC_PLAYER_IDS)
 │   └── radar-worker.js     # Dormant — radar/pentagon charts, not loaded by any page
 ├── cache/
 │   ├── ra.json             # RosterAudit SF values { _fetched_at, data: {sid: value} }
 │   ├── fc.json             # FantasyCalc values — same shape
 │   ├── sleeper-league.json # League metadata, users, rosters snapshot
 │   ├── sleeper-players.json# Full Sleeper player DB (~5MB), used by season.html only
-│   └── trades.json         # Full trade + draft pick history per season
+│   ├── trades.json         # Trade history + draft picks per season { seasons: [...], traded_picks }
+│   └── snapshots.json      # Timestamped roster value snapshots, appended twice daily
 ├── scripts/
-│   └── fetch-cache.js      # Node script that refreshes all cache/ files
+│   └── fetch-cache.js      # Node script that refreshes all cache/ files + appends snapshots
 └── .github/workflows/
     └── refresh-cache.yml   # GitHub Actions: runs fetch-cache.js at 8am + 8pm UTC daily
 ```
@@ -87,6 +93,7 @@ FUTURE_PICKS    // 2027–29 picks — 144 total, auto-generated from PICK_BASE_
 PICK_SLOT_VALUES_2026  // {"1.01": 6085, "1.02": 5198, ...} — exact RA value per 2026 pick slot
 PICK_BASE_VALUES       // {"1_early": 2400, "1_mid": 1650, ...} — future pick tier baselines
 PICK_YEAR_DISCOUNT     // {2027: 1.0, 2028: 0.82, 2029: 0.67}
+FC_PICK_VALUES  // {"FP_2027_1": 3034, ...} — FC round-average pick values for 2027–29
 USERNAME_MAP    // Sleeper username → {owner, team}
 LEAGUE_ID       // Sleeper league ID string
 getPicksForRoster(rosterId)  // Filter FUTURE_PICKS by currentRoster
@@ -115,6 +122,7 @@ fmtVal(v)               // 1234 → "1.2k", 0 → "—"
 fmtDiff(d)              // ±N.N (for ADP diff display)
 diffClass(d)            // 'dp' | 'dn' | 'dz' (CSS classes for diff colouring)
 ratingInfo(d)           // {text, cls} — "Great value" / "Reach" etc.
+pickRatingInfo(adpDiff, valDiff)  // {text, cls} — pick-specific rating; uses valDiff as primary signal
 gradeInfo(avg)          // {g, cls} — "A+" / "B" etc.
 
 // Images
@@ -132,6 +140,7 @@ resolveOwner(sleeperUser)    // Returns {owner, team} from USERNAME_MAP
 openModal(sid)          // Opens player modal with RA/FC/blend values + links
 closeModal()
 toggleTheme()
+initTabScroll()         // Wraps .tabs / .season-tabs with ‹/› scroll arrows (runs on DOMContentLoaded)
 
 // Constants
 POS_COL                 // {QB: '#D9658F', RB: '#7ECFAD', WR: '#52AEDD', TE: '#E09550'}
@@ -181,9 +190,9 @@ window.TD = {
 ## Pages & Tabs
 
 ### index.html
-Hub with cards linking to draft.html and season.html.
+Hub with cards linking to all pages.
 
-### draft.html — Tabs
+### draft.html — Tabs (2026 Rookie Draft)
 | Tab | Description | Status |
 |---|---|---|
 | All picks | Full 48-pick table with ADP diff, RA/FC values, rating badges, filters | ✅ |
@@ -191,6 +200,9 @@ Hub with cards linking to draft.html and season.html.
 | Needs & fills | Positional needs boards (bottom 4 per pos), fills boards, heatmap table | ✅ |
 | Reaches & values | Biggest reaches + best value picks ranked by ADP diff | ✅ |
 | Chart | Diverging bar chart: ADP diff per pick, sortable, RA value shown | ✅ |
+
+### draft-2025.html — Tabs (2025 Rookie Draft retrospective)
+Same structure as draft.html but uses `PICKS_2025` from `data-2025.js`. No ADP recorded — highlights and chart use player RA value vs pick slot RA value instead of ADP diff.
 
 ### season.html — Tabs
 | Tab | Description | Status |
@@ -204,6 +216,13 @@ Hub with cards linking to draft.html and season.html.
 | Injuries | Live from Sleeper player data; IR/Out + QUES flagged by team | ✅ |
 | Matchups | Not yet implemented | ⏳ |
 | Heat Map | League-wide positional strength rankings (#1 = strongest) | ✅ |
+
+### history.html — Tabs
+| Tab | Description | Status |
+|---|---|---|
+| Teams | Animated bar chart of total roster value over time with date scrubber | ✅ |
+| Players | Per-player value chart using local snapshots + FC historical API | ✅ |
+| Trades | Delta line chart per trade (sideA − sideB over time, fixed ±6k scale); picks resolved to actual drafted players | ✅ |
 
 ---
 

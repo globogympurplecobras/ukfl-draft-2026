@@ -9,95 +9,203 @@
 <link rel="stylesheet" href="assets/ukfl.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-.history-main { max-width: 1100px; margin: 0 auto; padding: 0 16px 60px; }
+.history-main { max-width: 1280px; margin: 0 auto; padding: 0 2rem 5rem; }
 
-/* Date slider controls */
-.date-controls {
-  display: flex; align-items: center; gap: 12px;
-  margin-bottom: 20px; flex-wrap: wrap;
+/* ── Shared chart card wrapper ─────────────────────── */
+.chart-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
 }
-.date-controls label { font-size: 12px; color: var(--muted); white-space: nowrap; }
-.date-controls input[type=range] {
-  flex: 1; min-width: 160px; accent-color: var(--accent);
+.chart-card-label {
+  font-size: 11px; color: var(--muted); text-transform: uppercase;
+  letter-spacing: 0.08em; font-weight: 600; margin-bottom: 1rem;
 }
-.date-badge {
-  font-family: 'DM Mono', monospace; font-size: 12px;
-  background: var(--surface2); border-radius: 6px;
-  padding: 3px 10px; color: var(--heading); white-space: nowrap;
-}
-.play-btn {
-  background: var(--accent); color: #fff; border: none;
-  border-radius: 6px; padding: 5px 14px; font-size: 12px;
-  cursor: pointer; font-family: inherit; white-space: nowrap;
-}
-.play-btn:hover { opacity: 0.85; }
 
 /* Chart containers */
 .chart-wrap { position: relative; width: 100%; }
 .chart-wrap canvas { width: 100% !important; }
-
-/* Team bar chart */
 #teams-chart-wrap { height: 520px; }
 
-/* Player search */
+/* ── Date slider controls ────────────────────────────── */
+.date-controls {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 1.25rem; flex-wrap: wrap;
+}
+.date-controls label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.date-controls input[type=range] { flex: 1; min-width: 160px; accent-color: var(--accent); }
+.date-badge {
+  font-family: 'DM Mono', monospace; font-size: 12px;
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 6px; padding: 4px 12px; color: var(--heading); white-space: nowrap;
+}
+.play-btn {
+  background: var(--accent); color: var(--navy); border: none;
+  border-radius: 6px; padding: 5px 16px; font-size: 12px; font-weight: 600;
+  cursor: pointer; font-family: inherit; white-space: nowrap;
+}
+.play-btn:hover { filter: brightness(1.1); }
+
+/* ── Source toggle ───────────────────────────────────── */
+.src-toggle { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.src-toggle label { font-size: 12px; color: var(--muted); }
+
+/* ── Player search row ───────────────────────────────── */
 .player-search-row {
   display: flex; gap: 10px; align-items: center;
-  flex-wrap: wrap; margin-bottom: 16px;
+  flex-wrap: wrap; margin-bottom: 1rem;
 }
-.player-search-row select, .player-search-row input {
-  padding: 7px 10px; border-radius: 8px;
-  border: 1px solid var(--border); background: var(--surface2);
+.player-search-row input {
+  padding: 7px 12px; border-radius: var(--radius);
+  border: 1px solid var(--border2); background: var(--bg2);
   color: var(--text); font-size: 13px; font-family: inherit;
+  min-width: 200px; outline: none;
 }
-.player-search-row input { min-width: 200px; }
+.player-search-row input:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim);
+}
+.player-search-row input::placeholder { color: var(--muted); }
+#player-select {
+  background: var(--bg2); border: 1px solid var(--border2); color: var(--text);
+  border-radius: var(--radius); padding: 4px; font-family: inherit; outline: none;
+}
+#player-select:focus { border-color: var(--accent); }
+#player-select option { background: var(--bg2); }
 
-/* Source toggle */
-.src-toggle {
-  display: flex; gap: 8px; align-items: center; margin-bottom: 12px;
-  flex-wrap: wrap;
-}
-.src-toggle label { font-size: 12px; color: var(--muted); }
-.src-toggle select {
-  padding: 4px 8px; border-radius: 6px;
-  border: 1px solid var(--border); background: var(--surface2);
-  color: var(--text); font-size: 12px; font-family: 'DM Mono', monospace;
-}
-
-/* Trade list */
-.trade-list {
-  display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px;
-}
+/* ── History-tab trade list ──────────────────────────── */
+.trade-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 1rem; }
 .trade-item {
-  padding: 10px 14px; background: var(--surface2); border-radius: 10px;
+  padding: 10px 14px; background: var(--bg2); border-radius: var(--radius);
   border: 1px solid var(--border); cursor: pointer;
   display: flex; justify-content: space-between; align-items: flex-start;
-  gap: 12px; transition: border-color .15s;
+  gap: 12px; transition: border-color .15s, background .15s;
 }
-.trade-item:hover, .trade-item.selected { border-color: var(--accent); }
-.trade-item.selected { background: color-mix(in srgb, var(--accent) 10%, var(--surface2)); }
-.trade-item-meta { font-size: 11px; color: var(--muted); }
+.trade-item:hover { border-color: var(--border2); background: var(--bg3); }
+.trade-item.selected { border-color: var(--accent); background: var(--accent-dim); }
+.trade-item-meta { font-size: 11px; color: var(--muted); flex-shrink: 0; }
 .trade-side { font-size: 12px; }
 .trade-side strong { color: var(--heading); font-weight: 600; }
 
-/* No data placeholder */
-.no-data-msg {
-  text-align: center; padding: 60px 20px;
-  color: var(--muted); font-size: 13px;
-}
-.no-data-msg p { margin: 6px 0; }
-.no-data-msg em { color: var(--heading); font-style: normal; font-weight: 600; }
-
-/* Value legend dot */
-.leg-dot {
-  display: inline-block; width: 10px; height: 10px;
-  border-radius: 50%; margin-right: 4px;
-}
+/* ── Legend / fc note ────────────────────────────────── */
+.leg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
 .legend-row {
   display: flex; gap: 16px; flex-wrap: wrap;
   font-size: 12px; color: var(--muted); margin-bottom: 12px;
 }
+.fc-note { font-size: 11px; color: var(--muted); margin-top: 8px; }
 
-.fc-note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+/* ── No data placeholder ─────────────────────────────── */
+.no-data-msg {
+  text-align: center; padding: 4rem 1.5rem;
+  color: var(--muted); font-size: 13px; line-height: 1.8;
+}
+.no-data-msg p { margin: 5px 0; }
+.no-data-msg em { color: var(--heading); font-style: normal; font-weight: 600; }
+
+/* ── Player hero card ────────────────────────────────── */
+.player-hero-header {
+  display: flex; gap: 20px; align-items: flex-start;
+  background: var(--bg2); border-radius: var(--radius-lg);
+  border: 1px solid var(--border); border-top: 3px solid var(--gold);
+  padding: 1.25rem 1.5rem; margin-bottom: 1rem; flex-wrap: wrap;
+}
+.player-avatar-lg {
+  width: 100px; height: 100px; border-radius: 12px;
+  object-fit: cover; object-position: top center; flex-shrink: 0;
+  background: var(--bg3); border: 2px solid var(--border2);
+}
+.player-hero-info { flex: 1; min-width: 160px; }
+.hero-player-name {
+  font-size: 22px; font-weight: 700; color: var(--heading); line-height: 1.2;
+}
+.hero-pos-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 9px; border-radius: 5px;
+  font-size: 11px; font-weight: 400; letter-spacing: 0.5px;
+  vertical-align: middle; margin-left: 8px; border: 1px solid;
+  font-family: 'DM Mono', monospace;
+}
+.hero-pos-badge .pos-rank {
+  font-weight: 600; opacity: 0.85;
+}
+.hero-nfl-team { font-size: 14px; color: var(--heading); font-weight: 600; margin: 6px 0 2px; }
+.hero-meta { font-size: 12px; color: var(--muted); }
+.hero-owner-card {
+  background: var(--bg3); border-radius: var(--radius);
+  padding: 12px 16px; font-size: 13px; flex-shrink: 0;
+  border: 1px solid var(--border); min-width: 160px;
+}
+.hero-owner-card-header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+}
+.hero-owner-logo {
+  width: 36px; height: 36px; border-radius: 6px;
+  object-fit: cover; flex-shrink: 0;
+  background: var(--bg2); border: 1px solid var(--border);
+}
+.hero-owner-label {
+  font-size: 10px; color: var(--gold); text-transform: uppercase;
+  letter-spacing: 0.6px; margin-bottom: 3px; font-family: 'DM Mono', monospace;
+}
+.hero-owner-name { font-weight: 600; color: var(--heading); font-size: 14px; line-height: 1.2; }
+.hero-team-name { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.hero-draft-note {
+  font-size: 11px; color: var(--muted); margin-top: 8px;
+  border-top: 1px solid var(--border); padding-top: 8px;
+  font-family: 'DM Mono', monospace;
+}
+
+/* ── Stats strip ─────────────────────────────────────── */
+.player-stats-strip { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 1rem; }
+.stat-chip {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px 16px; flex: 1; min-width: 80px;
+  text-align: center;
+}
+.stat-chip-label {
+  font-size: 10px; color: var(--muted); text-transform: uppercase;
+  letter-spacing: 0.5px; margin-bottom: 6px; font-family: 'DM Mono', monospace;
+}
+.stat-chip-value {
+  font-size: 20px; font-weight: 700; color: var(--heading);
+  font-family: 'DM Mono', monospace; line-height: 1.1;
+}
+.stat-chip-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* ── Chart block inside hero ─────────────────────────── */
+.hero-chart-block {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 1.1rem 1.25rem; margin-bottom: 0;
+}
+
+/* ── 2024 season stats ───────────────────────────────── */
+.season-stats-wrap {
+  margin-top: 1rem; padding: 1rem 1.25rem;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.season-stats-label {
+  font-size: 10px; color: var(--gold); font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  margin-bottom: 10px; font-family: 'DM Mono', monospace;
+}
+.season-stats-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.season-stat-box {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 8px 14px;
+  text-align: center; min-width: 64px; flex: 1;
+}
+.season-stat-val {
+  font-size: 16px; font-weight: 600; color: var(--heading);
+  font-family: 'DM Mono', monospace;
+}
+.season-stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+@media(max-width:640px) {
+  .history-main { padding: 0 .75rem 4rem; }
+  .player-hero-header { padding: 1rem; }
+  .chart-card { padding: 1rem; }
+}
 </style>
 </head>
 <body>
@@ -108,8 +216,10 @@
     <span class="top-nav-brand">UKFL<small>Dynasty Hub</small></span>
   </a>
   <a href="index.html" class="page-tab">← Home</a>
+  <a href="draft.html" class="page-tab">📋 2026 Draft</a>
+  <a href="draft-2025.html" class="page-tab">📋 2025 Draft</a>
   <a href="season.html" class="page-tab">🏈 In-Season</a>
-  <button class="page-tab active">📈 Value History</button>
+  <button class="page-tab active">📈 History</button>
   <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">🌙</button>
 </nav>
 
@@ -136,34 +246,39 @@
     <div id="tab-teams" class="tab-pane active">
       <div id="teams-no-data" class="no-data-msg" style="display:none">
         <p>📸 Only <em id="snap-count-msg">1 snapshot</em> recorded so far.</p>
-        <p>Snapshots are captured twice daily. Check back in a few days to see trends!</p>
-        <p style="margin-top:16px">Showing current roster values below.</p>
+        <p>Snapshots are captured twice daily. Check back in a few days to see trends.</p>
+        <p style="margin-top:12px;color:var(--muted2)">Showing current roster values below.</p>
       </div>
 
-      <div class="date-controls" id="teams-controls">
-        <label>Date:</label>
-        <input type="range" id="date-slider" min="0" max="0" value="0" oninput="onSliderChange(this.value)">
-        <span class="date-badge" id="date-label">—</span>
-        <button class="play-btn" id="play-btn" onclick="togglePlay()">▶ Play</button>
-        <div class="src-toggle">
-          <label>Value source:</label>
-          <select onchange="renderTeamsChart()" id="teams-source">
-            <option value="total">Total RA</option>
-            <option value="breakdown">By position</option>
-          </select>
+      <div class="chart-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:1rem">
+          <div class="date-controls" id="teams-controls" style="margin-bottom:0;flex:1;min-width:260px">
+            <label>Date:</label>
+            <input type="range" id="date-slider" min="0" max="0" value="0" oninput="onSliderChange(this.value)">
+            <span class="date-badge" id="date-label">—</span>
+            <button class="play-btn" id="play-btn" onclick="togglePlay()">▶ Play</button>
+          </div>
+          <div class="src-toggle">
+            <label>View:</label>
+            <select onchange="renderTeamsChart()" id="teams-source">
+              <option value="total">Total RA</option>
+              <option value="breakdown">By position</option>
+            </select>
+          </div>
+        </div>
+        <div class="legend-row" id="teams-legend"></div>
+        <div class="chart-wrap" id="teams-chart-wrap">
+          <canvas id="teams-chart"></canvas>
         </div>
       </div>
 
-      <div class="legend-row" id="teams-legend"></div>
-      <div class="chart-wrap" id="teams-chart-wrap">
-        <canvas id="teams-chart"></canvas>
-      </div>
-
       <!-- Line chart: team values over time (shown when ≥2 snapshots) -->
-      <div id="teams-line-section" style="margin-top:32px; display:none">
-        <p class="section-label">Team total value over time</p>
-        <div class="chart-wrap" style="height:320px">
-          <canvas id="teams-line-chart"></canvas>
+      <div id="teams-line-section" style="display:none">
+        <div class="chart-card">
+          <div class="chart-card-label">Team value over time</div>
+          <div class="chart-wrap" style="height:320px">
+            <canvas id="teams-line-chart"></canvas>
+          </div>
         </div>
       </div>
     </div>
@@ -171,7 +286,7 @@
     <!-- ── PLAYERS ─────────────────────────────────────────────── -->
     <div id="tab-players" class="tab-pane">
       <div class="player-search-row">
-        <input type="text" id="player-search" placeholder="Search player name…" oninput="filterPlayerList()" autocomplete="off">
+        <input type="text" id="player-search" placeholder="Search player…" oninput="filterPlayerList()" autocomplete="off">
         <select id="player-pos-filter" onchange="filterPlayerList()">
           <option value="">All positions</option>
           <option>QB</option><option>RB</option><option>WR</option><option>TE</option>
@@ -180,49 +295,68 @@
           <option value="">All teams</option>
         </select>
       </div>
-      <div style="margin-bottom:12px">
-        <select id="player-select" size="8" style="width:100%;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:13px;padding:4px" onchange="onPlayerSelect(this.value)"></select>
+      <div style="margin-bottom:1rem">
+        <select id="player-select" size="6" onchange="onPlayerSelect(this.value)"></select>
       </div>
 
-      <div id="player-chart-area" style="display:none">
-        <div id="player-pick-info" style="margin-bottom:12px;font-size:13px;color:var(--muted)"></div>
-        <div class="legend-row" id="player-legend"></div>
-        <div class="chart-wrap" style="height:300px">
-          <canvas id="player-chart"></canvas>
+      <!-- ── Hero card ── -->
+      <div id="player-hero" style="display:none">
+        <div class="player-hero-header">
+          <img id="hero-avatar" class="player-avatar-lg" src="" alt="">
+          <div class="player-hero-info">
+            <div id="hero-name-row"></div>
+            <div id="hero-nfl" class="hero-nfl-team"></div>
+            <div id="hero-meta" class="hero-meta"></div>
+          </div>
+          <div class="hero-owner-card" id="hero-owner-card"></div>
         </div>
-        <p class="fc-note" id="fc-note"></p>
+
+        <div class="player-stats-strip" id="hero-stats-strip"></div>
+
+        <div class="hero-chart-block">
+          <div class="legend-row" id="player-legend"></div>
+          <div class="chart-wrap" style="height:280px">
+            <canvas id="player-chart"></canvas>
+          </div>
+          <p class="fc-note" id="fc-note"></p>
+        </div>
+
+        <div id="hero-season-stats"></div>
       </div>
+
       <div id="player-no-select" class="no-data-msg">
-        <p>Select a player above to see their value history.</p>
-        <p style="margin-top:8px;font-size:11px">Players who were drafted in UKFL will show a reference line for their pick slot cost.</p>
+        <p style="font-size:2rem;margin-bottom:.5rem">👤</p>
+        <p>Select a player above to see their profile and value history.</p>
+        <p style="margin-top:8px;font-size:11px;color:var(--muted)">UKFL-drafted players show a pick slot cost reference line on the chart.</p>
       </div>
     </div>
 
     <!-- ── TRADES ──────────────────────────────────────────────── -->
     <div id="tab-trades" class="tab-pane">
-      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem">
         Select a trade to see how the value of each side has changed since the deal.
         Value uses RA — snapshots from <span id="snap-start-date">—</span> onwards.
       </p>
-      <div style="display:flex;gap:16px;flex-wrap:wrap">
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
         <div style="flex:0 0 340px;max-width:100%">
-          <div style="font-size:12px;color:var(--muted);margin-bottom:8px">
-            <input type="text" id="trade-search" placeholder="Filter by player or owner…"
-              oninput="filterTradeList()"
-              style="width:100%;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:12px;font-family:inherit">
-          </div>
-          <div class="trade-list" id="trade-list" style="max-height:480px;overflow-y:auto"></div>
+          <input type="text" id="trade-search" placeholder="Filter by player or owner…"
+            oninput="filterTradeList()"
+            style="width:100%;padding:7px 12px;border-radius:var(--radius);border:1px solid var(--border2);background:var(--bg2);color:var(--text);font-size:12px;font-family:inherit;outline:none;margin-bottom:10px;display:block">
+          <div class="trade-list" id="trade-list" style="max-height:520px;overflow-y:auto"></div>
         </div>
         <div style="flex:1;min-width:280px">
           <div id="trade-chart-area" style="display:none">
-            <div id="trade-info" style="margin-bottom:12px"></div>
-            <div class="legend-row" id="trade-legend"></div>
-            <div class="chart-wrap" style="height:300px">
-              <canvas id="trade-chart"></canvas>
+            <div class="chart-card">
+              <div id="trade-info" style="margin-bottom:10px"></div>
+              <div class="legend-row" id="trade-legend"></div>
+              <div class="chart-wrap" style="height:300px">
+                <canvas id="trade-chart"></canvas>
+              </div>
+              <div id="trade-verdict" style="margin-top:12px;font-size:13px;padding-top:12px;border-top:1px solid var(--border)"></div>
             </div>
-            <div id="trade-verdict" style="margin-top:12px;font-size:13px"></div>
           </div>
           <div id="trade-no-select" class="no-data-msg">
+            <p style="font-size:2rem;margin-bottom:.5rem">🔄</p>
             <p>Select a trade from the list.</p>
           </div>
         </div>
@@ -235,6 +369,7 @@
 
 <script src="assets/data.js"></script>
 <script src="assets/data-2025.js"></script>
+<script src="assets/fc-player-ids.js"></script>
 <script src="assets/shared.js"></script>
 <script>
 document.getElementById('nav-logo').src = LOGO_DATA_URI;
@@ -243,6 +378,9 @@ document.getElementById('nav-logo').src = LOGO_DATA_URI;
 let SNAPSHOTS = [];  // sorted ascending by date
 let TRADES_DATA = null;
 let ALL_PLAYERS = {}; // sid → {name, pos, owner(rid), draftYear, draftPick, draftSlotVal}
+
+let SLEEPER_EXTRA = {}; // sid → {team, age, years_exp, college, status, number}
+let RANKINGS = {};      // sid → {overall, totalPlayers, posRank, totalAtPos}
 
 let teamsChart = null;
 let teamsLineChart = null;
@@ -308,39 +446,113 @@ function buildPlayerIndex(snapshots) {
   });
 }
 
-// Attempt to load player names from Sleeper player data (best effort)
+// Attempt to load player names + extra fields from Sleeper player data (best effort)
 async function enrichPlayerNames() {
   try {
     const raw = await fetchJson('cache/sleeper-players.json');
     const data = raw.data || {};
     Object.keys(ALL_PLAYERS).forEach(sid => {
       const p = data[sid];
-      if (p && p.full_name) {
-        ALL_PLAYERS[sid].name = p.full_name;
-        if (!ALL_PLAYERS[sid].pos || ALL_PLAYERS[sid].pos === '?') {
-          ALL_PLAYERS[sid].pos = p.position || '?';
+      if (p) {
+        if (p.full_name) {
+          ALL_PLAYERS[sid].name = p.full_name;
+          if (!ALL_PLAYERS[sid].pos || ALL_PLAYERS[sid].pos === '?') {
+            ALL_PLAYERS[sid].pos = p.position || '?';
+          }
         }
+        SLEEPER_EXTRA[sid] = {
+          team: p.team || '',
+          age: p.age || null,
+          years_exp: p.years_exp != null ? p.years_exp : null,
+          college: p.college || '',
+          status: p.status || '',
+          number: p.number || null,
+          height: p.height || null,
+          weight: p.weight || null,
+        };
       }
     });
   } catch(_) {/* no names — fallback to sid */}
 }
 
-// ── FantasyCalc history API ─────────────────────────────────────────
-// Returns array of {date: 'YYYY-MM-DD', value: number} or null on failure.
-async function fetchFCHistory(sid) {
+// Build overall + position rankings from latest snapshot RA values
+function buildRankings() {
+  const lastSnap = SNAPSHOTS[SNAPSHOTS.length - 1];
+  if (!lastSnap || !lastSnap.players) return;
+
+  const players = Object.entries(ALL_PLAYERS)
+    .map(([sid, p]) => ({ sid, pos: p.pos, ra: lastSnap.players[sid]?.ra || 0 }))
+    .filter(p => p.ra > 0)
+    .sort((a, b) => b.ra - a.ra);
+
+  const totalPlayers = players.length;
+  players.forEach((p, i) => {
+    if (!RANKINGS[p.sid]) RANKINGS[p.sid] = {};
+    RANKINGS[p.sid].overall = i + 1;
+    RANKINGS[p.sid].totalPlayers = totalPlayers;
+  });
+
+  const byPos = {};
+  players.forEach(p => { if (!byPos[p.pos]) byPos[p.pos] = []; byPos[p.pos].push(p); });
+  Object.entries(byPos).forEach(([, posPlayers]) => {
+    posPlayers.forEach((p, i) => {
+      if (!RANKINGS[p.sid]) RANKINGS[p.sid] = {};
+      RANKINGS[p.sid].posRank = i + 1;
+      RANKINGS[p.sid].totalAtPos = posPlayers.length;
+    });
+  });
+}
+
+// Fetch Sleeper season stats for a player (runs client-side, may fail gracefully)
+async function fetchPlayerStats(sid, season = 2024) {
   try {
-    const url = `https://api.fantasycalc.com/values/history?isDynasty=true&numQbs=2&numTeams=12&ppr=0.5&playerId=${sid}`;
+    const url = `https://api.sleeper.app/v1/stats/nfl/player/${sid}?season_type=regular&season=${season}&grouping=season`;
     const data = await fetchJson(url);
-    if (!Array.isArray(data)) return null;
-    // FC history format: [{date, overallValue}, ...] or [{date, value}, ...]
-    return data
-      .map(d => ({
-        date: d.date || d.ts?.slice(0,10),
-        value: d.overallValue ?? d.value ?? 0,
-      }))
-      .filter(d => d.date && d.value)
-      .sort((a, b) => a.date.localeCompare(b.date));
+    return (data && typeof data === 'object') ? data : null;
   } catch(_) { return null; }
+}
+
+// Get position-relevant stats as [{label, value}]
+function getStatsByPos(stats, pos) {
+  if (!stats) return [];
+  const fmt = (v, d = 0) => v != null && v !== 0 ? (d ? (+v).toFixed(d) : Math.round(+v).toLocaleString()) : null;
+  const s = stats;
+
+  const rows = {
+    QB: [
+      { label: 'Pass Yds', key: () => fmt(s.pass_yd) },
+      { label: 'Pass TDs', key: () => fmt(s.pass_td) },
+      { label: 'INTs',     key: () => fmt(s.pass_int) },
+      { label: 'Rush Yds', key: () => fmt(s.rush_yd) },
+      { label: 'FPTS',     key: () => fmt(s.pts_half_ppr, 1) },
+    ],
+    RB: [
+      { label: 'Rush Att', key: () => fmt(s.rush_att) },
+      { label: 'Rush Yds', key: () => fmt(s.rush_yd) },
+      { label: 'Rush TDs', key: () => fmt(s.rush_td) },
+      { label: 'Rec',      key: () => fmt(s.rec) },
+      { label: 'Rec Yds',  key: () => fmt(s.rec_yd) },
+      { label: 'FPTS',     key: () => fmt(s.pts_half_ppr, 1) },
+    ],
+    WR: [
+      { label: 'Targets',  key: () => fmt(s.rec_tgt ?? s.rec_tar) },
+      { label: 'Rec',      key: () => fmt(s.rec) },
+      { label: 'Rec Yds',  key: () => fmt(s.rec_yd) },
+      { label: 'Rec TDs',  key: () => fmt(s.rec_td) },
+      { label: 'FPTS',     key: () => fmt(s.pts_half_ppr, 1) },
+    ],
+    TE: [
+      { label: 'Targets',  key: () => fmt(s.rec_tgt ?? s.rec_tar) },
+      { label: 'Rec',      key: () => fmt(s.rec) },
+      { label: 'Rec Yds',  key: () => fmt(s.rec_yd) },
+      { label: 'Rec TDs',  key: () => fmt(s.rec_td) },
+      { label: 'FPTS',     key: () => fmt(s.pts_half_ppr, 1) },
+    ],
+  };
+
+  return (rows[pos] || [])
+    .map(r => ({ label: r.label, value: r.key() }))
+    .filter(r => r.value != null);
 }
 
 // ── Teams chart ─────────────────────────────────────────────────────
@@ -545,86 +757,146 @@ async function onPlayerSelect(sid) {
   const p = ALL_PLAYERS[sid];
   if (!p) return;
 
+  // Destroy chart immediately so rapid re-selection can't cause canvas reuse errors
+  if (playerChart) { playerChart.destroy(); playerChart = null; }
+
   document.getElementById('player-no-select').style.display = 'none';
-  document.getElementById('player-chart-area').style.display = '';
+  document.getElementById('player-hero').style.display = '';
 
-  // Draft info note
-  const pickInfo = p.draftYear
-    ? `Drafted <strong>${p.draftYear}</strong> at pick <strong>${p.draftPick}</strong> · slot cost ≈ <strong>${fmtVal(p.draftSlotVal)}</strong> RA`
-    : 'Not drafted in UKFL rookie draft';
-  document.getElementById('player-pick-info').innerHTML = pickInfo;
+  const extra = SLEEPER_EXTRA[sid] || {};
+  const rank = RANKINGS[sid] || {};
+  const posColor = POS_COL[p.pos] || '#94a3b8';
+  const ownerInfo = OWNER_INFO[p.rid] || {};
 
-  // Local snapshot values
-  const localDates = SNAPSHOTS
-    .filter(s => s.players && s.players[sid])
-    .map(s => ({ date: s.date, value: s.players[sid].ra || 0 }));
+  // ── Avatar ──────────────────────────────────────────────────────
+  const avatar = document.getElementById('hero-avatar');
+  avatar.style.opacity = '1';
+  avatar.className = 'player-avatar-lg';
+  avatar.onerror = () => { avatar.style.opacity = '0.25'; };
+  avatar.src = `https://sleepercdn.com/content/nfl/players/${sid}.jpg`;
 
-  // Try FC history
-  document.getElementById('fc-note').textContent = 'Fetching FantasyCalc history…';
-  const fcHistory = await fetchFCHistory(sid);
-  const hasFCHistory = fcHistory && fcHistory.length > 0;
-  document.getElementById('fc-note').textContent = hasFCHistory
-    ? `FC history: ${fcHistory.length} data points (${fcHistory[0].date} – ${fcHistory[fcHistory.length-1].date})`
-    : 'FantasyCalc historical data not available — showing local snapshots only.';
+  // ── Name + pos badge (with positional rank) ──────────────────────
+  const posRankLabel = rank.posRank ? `<span class="pos-rank">${rank.posRank}</span>` : '';
+  document.getElementById('hero-name-row').innerHTML =
+    `<span class="hero-player-name">${p.name}</span>` +
+    `<span class="hero-pos-badge" style="background:${posColor}22;color:${posColor};border-color:${posColor}55">${p.pos}${posRankLabel}</span>`;
 
-  // Build chart datasets
+  // ── NFL team + meta ───────────────────────────────────────────────
+  const nflTeam = extra.team || (extra.status === 'Inactive' ? 'Free Agent' : '');
+  const jerseyNum = extra.number ? ` #${extra.number}` : '';
+  document.getElementById('hero-nfl').textContent = nflTeam ? `${nflTeam}${jerseyNum}` : '';
+
+  const metaParts = [];
+  if (extra.age) metaParts.push(`Age ${extra.age}`);
+  if (extra.years_exp != null) metaParts.push(`${extra.years_exp}yr exp`);
+  if (extra.college) metaParts.push(extra.college);
+  document.getElementById('hero-meta').textContent = metaParts.join(' · ');
+
+  // ── Owner card ────────────────────────────────────────────────────
+  const logoUrl = ownerInfo.logo || '';
+  const logoHtml = logoUrl
+    ? `<img src="${logoUrl}" class="hero-owner-logo" onerror="this.style.display='none'" loading="lazy">`
+    : '';
+  document.getElementById('hero-owner-card').innerHTML =
+    `<div class="hero-owner-card-header">` +
+      logoHtml +
+      `<div>` +
+        `<div class="hero-owner-label">UKFL Owner</div>` +
+        `<div class="hero-owner-name">${p.owner}</div>` +
+        `<div class="hero-team-name">${ownerInfo.team || ''}</div>` +
+      `</div>` +
+    `</div>` +
+    (p.draftYear ? `<div class="hero-draft-note">Drafted ${p.draftYear} · ${p.draftPick}</div>` : '');
+
+  // ── Stats strip ───────────────────────────────────────────────────
+  const lastSnap = SNAPSHOTS[SNAPSHOTS.length - 1];
+  const currentRA = lastSnap?.players?.[sid]?.ra || 0;
+  const currentFC = lastSnap?.players?.[sid]?.fc || 0;
+
+  const chips = [];
+  if (currentRA) chips.push({
+    label: 'RA Value', value: fmtVal(currentRA),
+    sub: currentFC ? `FC: ${fmtVal(currentFC)}` : '',
+  });
+  if (rank.overall) chips.push({
+    label: 'Overall Rank', value: `#${rank.overall}`,
+    sub: `of ${rank.totalPlayers}`,
+  });
+  if (rank.posRank) chips.push({
+    label: `${p.pos} Rank`, value: `#${rank.posRank}`,
+    sub: `of ${rank.totalAtPos}`, color: posColor,
+  });
+  if (p.draftSlotVal) chips.push({
+    label: 'Draft Cost', value: fmtVal(p.draftSlotVal),
+    sub: `${p.draftYear} · ${p.draftPick}`,
+  });
+
+  document.getElementById('hero-stats-strip').innerHTML = chips.map(c =>
+    `<div class="stat-chip">` +
+      `<div class="stat-chip-label">${c.label}</div>` +
+      `<div class="stat-chip-value"${c.color ? ` style="color:${c.color}"` : ''}>${c.value}</div>` +
+      (c.sub ? `<div class="stat-chip-sub">${c.sub}</div>` : '') +
+    `</div>`
+  ).join('');
+
+  // ── Value chart ──────────────────────────────────────────────────
+  const localRA = SNAPSHOTS
+    .filter(s => s.players?.[sid]?.ra)
+    .map(s => ({ date: s.date, value: s.players[sid].ra }));
+
+  const localFC = SNAPSHOTS
+    .filter(s => s.players?.[sid]?.fc)
+    .map(s => ({ date: s.date, value: s.players[sid].fc }));
+
+  const snapCount = SNAPSHOTS.filter(s => s.players?.[sid]).length;
+  document.getElementById('fc-note').textContent = snapCount
+    ? `Local snapshots: ${snapCount} data point${snapCount===1?'':'s'} — history builds up over time as snapshots accumulate.`
+    : 'No snapshot data yet for this player.';
+
   const isDark = document.body.classList.contains('dark');
   const gridCol = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
   const textCol = isDark ? '#94a3b8' : '#64748b';
-
   const datasets = [];
 
-  if (hasFCHistory) {
-    datasets.push({
-      label: 'FC Value', data: fcHistory.map(d => ({x: d.date, y: d.value})),
-      borderColor: 'rgba(99,102,241,0.9)', backgroundColor: 'rgba(99,102,241,0.1)',
-      borderWidth: 2, pointRadius: 2, tension: 0.3, fill: true,
-    });
-  }
+  if (localFC.length) datasets.push({
+    label: 'FC Value', data: localFC.map(d => ({x: d.date, y: d.value})),
+    borderColor: 'rgba(99,102,241,0.9)', backgroundColor: 'rgba(99,102,241,0.08)',
+    borderWidth: 2, pointRadius: 2, tension: 0.3, fill: true,
+  });
 
-  if (localDates.length > 0) {
-    datasets.push({
-      label: 'RA Value (snapshots)', data: localDates.map(d => ({x: d.date, y: d.value})),
-      borderColor: 'rgba(16,185,129,0.9)', backgroundColor: 'transparent',
-      borderWidth: 2, pointRadius: 4, tension: 0.3,
-    });
-  }
+  if (localRA.length) datasets.push({
+    label: 'RA Value', data: localRA.map(d => ({x: d.date, y: d.value})),
+    borderColor: 'rgba(16,185,129,0.9)', backgroundColor: 'transparent',
+    borderWidth: 2.5, pointRadius: 4, tension: 0.3,
+  });
 
-  // Reference line: draft slot cost
   if (p.draftSlotVal) {
-    // Use min/max date across all data
     const allDates = [
       ...(hasFCHistory ? [fcHistory[0].date, fcHistory[fcHistory.length-1].date] : []),
       ...(localDates.length ? [localDates[0].date, localDates[localDates.length-1].date] : []),
     ];
-    if (!allDates.length) {
-      // Use today as single point
-      const today = new Date().toISOString().slice(0,10);
-      allDates.push(today, today);
-    }
+    if (!allDates.length) { const t = new Date().toISOString().slice(0,10); allDates.push(t, t); }
     allDates.sort();
     datasets.push({
-      label: `Draft slot cost (${p.draftPick} ≈${fmtVal(p.draftSlotVal)})`,
-      data: [
-        {x: allDates[0], y: p.draftSlotVal},
-        {x: allDates[allDates.length-1], y: p.draftSlotVal},
-      ],
+      label: `Draft slot cost (${p.draftPick})`,
+      data: [{x: allDates[0], y: p.draftSlotVal}, {x: allDates[allDates.length-1], y: p.draftSlotVal}],
       borderColor: 'rgba(245,158,11,0.8)', backgroundColor: 'transparent',
-      borderWidth: 2, borderDash: [6, 4], pointRadius: 0, tension: 0,
+      borderWidth: 2, borderDash: [6,4], pointRadius: 0, tension: 0,
     });
   }
 
-  // Legend
   document.getElementById('player-legend').innerHTML = datasets.map(ds =>
-    `<span><span class="leg-dot" style="background:${ds.borderColor};opacity:0.9"></span>${ds.label}</span>`
+    `<span><span class="leg-dot" style="background:${ds.borderColor}"></span>${ds.label}</span>`
   ).join('');
 
   if (playerChart) playerChart.destroy();
 
   if (!datasets.length || (datasets.length === 1 && p.draftSlotVal)) {
-    document.getElementById('player-chart-area').style.display = 'none';
+    document.getElementById('player-hero').style.display = 'none';
     document.getElementById('player-no-select').style.display = '';
-    document.getElementById('player-no-select').innerHTML = '<p>No historical data available for this player yet.</p><p style="margin-top:8px;font-size:11px">Check back after more snapshots are collected.</p>';
+    document.getElementById('player-no-select').innerHTML =
+      '<p>No historical data available for this player yet.</p>' +
+      '<p style="margin-top:8px;font-size:11px">Check back after more snapshots are collected.</p>';
     return;
   }
 
@@ -632,8 +904,7 @@ async function onPlayerSelect(sid) {
     type: 'line',
     data: { datasets },
     options: {
-      responsive: true, maintainAspectRatio: false,
-      parsing: false,
+      responsive: true, maintainAspectRatio: false, parsing: false,
       plugins: { legend: { display: false } },
       scales: {
         x: { type: 'time', time: { unit: 'day', tooltipFormat: 'MMM d, yyyy' },
@@ -642,10 +913,91 @@ async function onPlayerSelect(sid) {
       }
     }
   });
+
+  // ── 2024 season stats (async, fills in after chart) ──────────────
+  const heroStats = document.getElementById('hero-season-stats');
+  heroStats.innerHTML = `<div class="season-stats-wrap"><div class="season-stats-label">Loading 2024 stats…</div></div>`;
+  fetchPlayerStats(sid, 2024).then(stats => {
+    const items = getStatsByPos(stats, p.pos);
+    if (!items.length) { heroStats.innerHTML = ''; return; }
+    heroStats.innerHTML =
+      `<div class="season-stats-wrap">` +
+        `<div class="season-stats-label">2024 NFL Season</div>` +
+        `<div class="season-stats-row">` +
+          items.map(s =>
+            `<div class="season-stat-box">` +
+              `<div class="season-stat-val">${s.value}</div>` +
+              `<div class="season-stat-lbl">${s.label}</div>` +
+            `</div>`
+          ).join('') +
+        `</div>` +
+      `</div>`;
+  });
 }
 
 // ── Trades tab ──────────────────────────────────────────────────────
 let allTrades = [];
+let tradeRosterToSlot = {}; // { "2025": { rosterId: slotNum }, ... }
+let tradeDraftPickMap = {}; // { "2025_2_4": { player_id, player_name, pos, round, slot } }
+
+async function buildPickResolutionMaps() {
+  if (!TRADES_DATA) return;
+
+  // Build roster→slot map per season
+  tradeRosterToSlot = {};
+  TRADES_DATA.seasons.forEach(s => {
+    const map = {};
+    Object.entries(s.slot_to_roster || {}).forEach(([slot, rid]) => {
+      map[rid] = parseInt(slot);
+    });
+    tradeRosterToSlot[s.season] = map;
+  });
+
+  // For seasons missing slot_to_roster, fetch live from Sleeper draft API
+  const needsFetch = TRADES_DATA.seasons.filter(s => {
+    const yr = parseInt(s.season);
+    return yr < new Date().getFullYear() + 1 && // only past/current seasons
+      !Object.keys(tradeRosterToSlot[s.season] || {}).length && s.draft_id;
+  });
+  // Patch in known 2025 draft_id if missing
+  const s2025 = TRADES_DATA.seasons.find(s => s.season === '2025');
+  if (s2025 && !s2025.draft_id) s2025.draft_id = '1180138315214864385';
+
+  await Promise.all(needsFetch.map(async s => {
+    try {
+      const info = await fetch(`https://api.sleeper.app/v1/draft/${s.draft_id}`).then(r => r.json());
+      const map = {};
+      Object.entries(info.slot_to_roster_id || {}).forEach(([slot, rid]) => { map[rid] = parseInt(slot); });
+      tradeRosterToSlot[s.season] = map;
+    } catch (_) {}
+  }));
+
+  // Build pick resolution map: "season_round_slot" → { player_id, player_name, pos, round, slot }
+  tradeDraftPickMap = {};
+  TRADES_DATA.seasons.forEach(s => {
+    (s.draft_picks || []).forEach(dp => {
+      if (!dp.player_id) return;
+      const key = `${s.season}_${dp.round}_${dp.draft_slot}`;
+      tradeDraftPickMap[key] = {
+        round: dp.round, slot: dp.draft_slot,
+        player_id: dp.player_id, player_name: dp.player_name || null, pos: dp.pos || null,
+      };
+    });
+  });
+  // Also seed from PICKS constant (2026 draft)
+  if (typeof PICKS !== 'undefined') {
+    PICKS.forEach(p => {
+      const key = `2026_${p.r}_${p.s}`;
+      if (!tradeDraftPickMap[key])
+        tradeDraftPickMap[key] = { round: p.r, slot: p.s, player_id: p.sid, player_name: p.name, pos: p.pos };
+    });
+  }
+}
+
+function resolvePick(pick) {
+  const slot = (tradeRosterToSlot[pick.season] || {})[pick.roster_id] || pick.roster_id;
+  return tradeDraftPickMap[`${pick.season}_${pick.round}_${slot}`] || null;
+}
 
 function buildTradeList() {
   if (!TRADES_DATA) return;
@@ -653,7 +1005,8 @@ function buildTradeList() {
 
   for (const season of TRADES_DATA.seasons) {
     for (const trade of season.trades) {
-      if (!trade.adds || !trade.drops) continue;
+      const hasPicks = (trade.draft_picks || []).length > 0;
+      if (!trade.adds && !hasPicks) continue;
       // Build sides: adds[rosterId] = array of sids/picks added
       const sides = {};
       for (const [sid, rid] of Object.entries(trade.adds || {})) {
@@ -697,8 +1050,9 @@ function filterTradeList() {
       const assets = t.sides[rid] || [];
       const names = assets.map(a => {
         if (a.type === 'player') return ALL_PLAYERS[a.sid]?.name || a.sid;
-        const pk = a.pick;
-        return `${pk.season} R${pk.round}`;
+        const resolved = resolvePick(a.pick);
+        if (resolved?.player_name) return `${resolved.player_name} (via ${a.pick.season} R${a.pick.round})`;
+        return `${a.pick.season} R${a.pick.round}`;
       }).join(', ');
       return `<div class="trade-side"><strong>${OWNER_INFO[rid]?.owner||rid}</strong> gets: ${names||'—'}</div>`;
     }).join('');
@@ -716,29 +1070,66 @@ function selectTrade(idx) {
   renderTradeChart(allTrades[idx]);
 }
 
+// Value a pick asset — uses resolved player RA if draft has happened, else FC/base value
+function pickAssetValue(pk, snap) {
+  const resolved = resolvePick(pk);
+  if (resolved?.player_id) {
+    // Pick has been made — value the actual player (from snapshot if provided, else current)
+    if (snap) return snap.players?.[resolved.player_id]?.ra || 0;
+    const lastSnap = SNAPSHOTS[SNAPSHOTS.length - 1];
+    return lastSnap?.players?.[resolved.player_id]?.ra || 0;
+  }
+  // Future pick — use FC value or PICK_BASE_VALUES fallback
+  const yr = pk.season || pk.year;
+  const rd = pk.round;
+  if (!yr || !rd) return 0;
+  const fcKey = `FP_${yr}_${rd}`;
+  if (typeof FC_PICK_VALUES !== 'undefined' && FC_PICK_VALUES[fcKey]) return FC_PICK_VALUES[fcKey];
+  if (typeof PICK_BASE_VALUES !== 'undefined') {
+    const base = PICK_BASE_VALUES[rd] || 0;
+    const currentYear = new Date().getFullYear();
+    const discount = typeof PICK_YEAR_DISCOUNT !== 'undefined' ? (PICK_YEAR_DISCOUNT ** Math.max(0, yr - currentYear)) : 1;
+    return Math.round(base * discount);
+  }
+  return 0;
+}
+
+// Display label for a pick asset (resolves to player name if draft has happened)
+function pickAssetLabel(pk) {
+  const yr = pk.season || pk.year;
+  const rd = pk.round;
+  const resolved = resolvePick(pk);
+  if (resolved?.player_id) {
+    const name = resolved.player_name || ALL_PLAYERS[resolved.player_id]?.name || resolved.player_id;
+    const pickRef = `${resolved.round}.${String(resolved.slot).padStart(2,'0')}`;
+    const pos = resolved.pos ? ` <span style="font-size:10px;opacity:.7">${resolved.pos}</span>` : '';
+    return `${name}${pos} <span style="font-size:10px;opacity:.55">(via ${yr} R${rd} / pick ${pickRef})</span>`;
+  }
+  const val = pickAssetValue(pk);
+  return `${yr} R${rd}${val ? ` <span style="font-size:10px;opacity:.55">(${fmtVal(val)})</span>` : ''}`;
+}
+
 function renderTradeChart(t) {
   document.getElementById('trade-no-select').style.display = 'none';
   document.getElementById('trade-chart-area').style.display = '';
 
   const rids = t.rids;
-  const tradeDate = t.ts ? new Date(t.ts).toISOString().slice(0,10) : null;
 
-  // For each side, compute value at each snapshot date
-  const sideValues = rids.map(rid => {
+  // For each snapshot, compute value for each side (players from snapshot, picks resolved or FC value)
+  const sideValues = rids.map((rid) => {
     const assets = t.sides[rid] || [];
     return SNAPSHOTS.map(snap => {
       let total = 0;
       for (const a of assets) {
-        if (a.type === 'player') total += (snap.players?.[a.sid]?.ra || 0);
-        // picks — value from current pick context (hard to evaluate historically)
-        // approximate as fixed value at draft time if it's a future pick
+        if (a.type === 'player') total += snap.players?.[a.sid]?.ra || 0;
+        else total += pickAssetValue(a.pick, snap);
       }
       return { date: snap.date, value: total };
     });
   });
 
   // Delta: side0 value minus side1 value (positive = side0 ahead)
-  const deltaData = SNAPSHOTS.map((snap, i) => ({
+  const deltaPoints = SNAPSHOTS.map((snap, i) => ({
     x: snap.date,
     y: (sideValues[0][i]?.value || 0) - (sideValues[1][i]?.value || 0),
   }));
@@ -746,93 +1137,111 @@ function renderTradeChart(t) {
   // Side info HTML
   document.getElementById('trade-info').innerHTML = rids.map(rid => {
     const assets = t.sides[rid] || [];
-    const names = assets.map(a => a.type==='player' ? (ALL_PLAYERS[a.sid]?.name||a.sid) : `${a.pick.season} R${a.pick.round}`).join(', ');
-    return `<div style="font-size:13px;margin-bottom:4px"><strong style="color:${TEAM_COLOURS[rid]}">${OWNER_INFO[rid]?.owner||rid}</strong> got: ${names||'—'}</div>`;
+    const items = assets.map(a => {
+      if (a.type === 'player') return ALL_PLAYERS[a.sid]?.name || a.sid;
+      return pickAssetLabel(a.pick);
+    });
+    return `<div style="font-size:13px;margin-bottom:4px"><strong style="color:${TEAM_COLOURS[rid]}">${OWNER_INFO[rid]?.owner||rid}</strong> got: ${items.join(', ')||'—'}</div>`;
   }).join('');
 
   const isDark = document.body.classList.contains('dark');
   const gridCol = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
   const textCol = isDark ? '#94a3b8' : '#64748b';
+  const side0Name = OWNER_INFO[rids[0]]?.owner || rids[0];
+  const side1Name = OWNER_INFO[rids[1]]?.owner || rids[1];
 
-  // Build legend
-  document.getElementById('trade-legend').innerHTML = rids.map(rid =>
-    `<span><span class="leg-dot" style="background:${TEAM_COLOURS[rid]}"></span>${OWNER_INFO[rid]?.owner||rid} value</span>`
-  ).join('') + `<span style="font-size:11px;color:var(--muted)">&nbsp;· delta = ${rids[0]?OWNER_INFO[rids[0]].owner:''} advantage</span>`;
-
-  const datasets = rids.map((rid, i) => ({
-    label: OWNER_INFO[rid]?.owner || rid,
-    data: SNAPSHOTS.map((snap, si) => ({ x: snap.date, y: sideValues[i][si]?.value || 0 })),
-    borderColor: TEAM_COLOURS[rid], backgroundColor: 'transparent',
-    borderWidth: 2, pointRadius: 3, tension: 0.3, yAxisID: 'y',
-  }));
-
-  // Add delta as bar chart on secondary axis
-  datasets.push({
-    label: 'Value delta',
-    type: 'bar',
-    data: deltaData,
-    backgroundColor: deltaData.map(d => d.y >= 0 ? 'rgba(99,102,241,0.4)' : 'rgba(239,68,68,0.4)'),
-    borderWidth: 0, yAxisID: 'y2',
-  });
+  // Legend: just delta label
+  document.getElementById('trade-legend').innerHTML =
+    `<span><span class="leg-dot" style="background:${TEAM_COLOURS[rids[0]]}"></span>Above 0 = <strong>${side0Name}</strong> ahead</span>` +
+    `<span><span class="leg-dot" style="background:${TEAM_COLOURS[rids[1]]}"></span>Below 0 = <strong>${side1Name}</strong> ahead</span>`;
 
   if (tradeChart) tradeChart.destroy();
 
-  if (!SNAPSHOTS.length || (SNAPSHOTS.length === 1)) {
-    // Just show the current values
-    const singleData = rids.map((rid, i) => ({
-      label: OWNER_INFO[rid]?.owner||rid,
-      data: [sideValues[i][0]?.value || 0],
-      backgroundColor: TEAM_COLOURS[rid],
-      borderRadius: 4,
-    }));
-    tradeChart = new Chart(document.getElementById('trade-chart').getContext('2d'), {
-      type: 'bar',
-      data: { labels: [SNAPSHOTS[0]?.date||'Now'], datasets: singleData },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { labels: { color: textCol } } },
-        scales: {
-          x: { grid: { color: gridCol }, ticks: { color: textCol } },
-          y: { grid: { color: gridCol }, ticks: { color: textCol, callback: v => fmtVal(v) } },
-        }
-      }
-    });
-    const v0 = sideValues[0][0]?.value || 0;
-    const v1 = sideValues[1][0]?.value || 0;
-    document.getElementById('trade-verdict').innerHTML = verdictHtml(rids, v0, v1);
-    return;
-  }
+  // Fixed symmetric y-axis: consistent ±6000 across all trades
+
+  // Colour each segment / point by who's winning
+  const pointColours = deltaPoints.map(d =>
+    d.y > 50 ? TEAM_COLOURS[rids[0]] : d.y < -50 ? TEAM_COLOURS[rids[1]] : '#94a3b8'
+  );
+  const fillColours = deltaPoints.map(d =>
+    d.y >= 0 ? hexToRgba(TEAM_COLOURS[rids[0]], 0.15) : hexToRgba(TEAM_COLOURS[rids[1]], 0.15)
+  );
+
+  const useTimeAxis = SNAPSHOTS.length > 1;
+
+  const dataset = {
+    label: 'Value delta',
+    data: useTimeAxis ? deltaPoints : deltaPoints.map(d => d.y),
+    borderColor: deltaPoints[0]?.y >= 0 ? TEAM_COLOURS[rids[0]] : TEAM_COLOURS[rids[1]],
+    backgroundColor: fillColours[0] || 'transparent',
+    pointBackgroundColor: pointColours,
+    pointBorderColor: pointColours,
+    pointRadius: SNAPSHOTS.length === 1 ? 8 : 4,
+    pointHoverRadius: SNAPSHOTS.length === 1 ? 10 : 6,
+    borderWidth: 2,
+    tension: 0.3,
+    fill: { target: { value: 0 }, above: hexToRgba(TEAM_COLOURS[rids[0]], 0.12), below: hexToRgba(TEAM_COLOURS[rids[1]], 0.12) },
+  };
+
+  const xScale = useTimeAxis
+    ? { type: 'time', time: { unit: 'day' }, grid: { color: gridCol }, ticks: { color: textCol, maxRotation: 45 } }
+    : { grid: { color: gridCol }, ticks: { color: textCol } };
 
   tradeChart = new Chart(document.getElementById('trade-chart').getContext('2d'), {
     type: 'line',
-    data: { datasets },
+    data: {
+      labels: useTimeAxis ? undefined : deltaPoints.map(d => d.x),
+      datasets: [dataset],
+    },
     options: {
       responsive: true, maintainAspectRatio: false,
-      parsing: false,
-      plugins: { legend: { display: false } },
+      parsing: useTimeAxis ? false : true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: items => items[0]?.label || '',
+            label: item => {
+              const v = item.raw?.y ?? item.raw;
+              if (Math.abs(v) < 50) return 'Approximately even';
+              const ahead = v > 0 ? side0Name : side1Name;
+              return `${ahead} ahead by ${fmtVal(Math.abs(Math.round(v)))}`;
+            }
+          }
+        },
+      },
       scales: {
-        x: { type: 'time', time: { unit: 'day' },
-          grid: { color: gridCol }, ticks: { color: textCol, maxRotation: 45 } },
-        y: { grid: { color: gridCol }, ticks: { color: textCol, callback: v => fmtVal(v) } },
-        y2: { position: 'right', grid: { display: false },
-          ticks: { color: textCol, callback: v => (v>=0?'+':'')+fmtVal(v) } },
+        x: xScale,
+        y: {
+          min: -6000, max: 6000,
+          grid: {
+            color: ctx => ctx.tick.value === 0
+              ? (isDark ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.25)')
+              : gridCol,
+            lineWidth: ctx => ctx.tick.value === 0 ? 1.5 : 1,
+          },
+          ticks: { color: textCol, callback: v => (v > 0 ? '+' : '') + fmtVal(v) },
+          title: { display: true, text: 'Value advantage (RA)', color: textCol, font: { size: 11 } },
+        }
       }
     }
   });
 
   // Verdict
-  const lastIdx = SNAPSHOTS.length - 1;
-  const v0 = sideValues[0][lastIdx]?.value || 0;
-  const v1 = sideValues[1][lastIdx]?.value || 0;
-  document.getElementById('trade-verdict').innerHTML = verdictHtml(rids, v0, v1);
+  const lastDelta = deltaPoints[deltaPoints.length - 1]?.y || 0;
+  document.getElementById('trade-verdict').innerHTML = verdictHtml(rids, lastDelta);
 }
 
-function verdictHtml(rids, v0, v1) {
-  const diff = v0 - v1;
-  if (Math.abs(diff) < 100) return `<span style="color:var(--muted)">Currently approximately even.</span>`;
-  const winner = diff > 0 ? rids[0] : rids[1];
-  const loser  = diff > 0 ? rids[1] : rids[0];
-  return `<strong style="color:${TEAM_COLOURS[winner]}">${OWNER_INFO[winner]?.owner}</strong> currently leads by <strong>${fmtVal(Math.abs(Math.round(diff)))}</strong> RA vs <span style="color:${TEAM_COLOURS[loser]}">${OWNER_INFO[loser]?.owner}</span>.`;
+function hexToRgba(hex, alpha) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function verdictHtml(rids, delta) {
+  if (Math.abs(delta) < 100) return `<span style="color:var(--muted)">Currently approximately even.</span>`;
+  const winner = delta > 0 ? rids[0] : rids[1];
+  const loser  = delta > 0 ? rids[1] : rids[0];
+  return `<strong style="color:${TEAM_COLOURS[winner]}">${OWNER_INFO[winner]?.owner}</strong> currently leads by <strong>${fmtVal(Math.abs(Math.round(delta)))}</strong> RA vs <span style="color:${TEAM_COLOURS[loser]}">${OWNER_INFO[loser]?.owner}</span>.`;
 }
 
 // ── Tab switching ──────────────────────────────────────────────────
@@ -874,7 +1283,9 @@ async function init() {
   msg.textContent = 'Loading player names…';
   await enrichPlayerNames();
 
+  buildRankings();
   buildPlayerSelect();
+  await buildPickResolutionMaps();
   buildTradeList();
 
   document.getElementById('loading-bar').style.display = 'none';
@@ -887,7 +1298,7 @@ async function init() {
 
 // Load Chart.js time adapter from CDN (needed for time axis)
 const adapterScript = document.createElement('script');
-adapterScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/chartjs-adapter-date-fns/3.0.0/chartjs-adapter-date-fns.bundle.min.js';
+adapterScript.src = 'https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3/dist/chartjs-adapter-date-fns.bundle.min.js';
 adapterScript.onload = () => init();
 adapterScript.onerror = () => {
   // Fall back: replace time axis type with category in player/trade charts

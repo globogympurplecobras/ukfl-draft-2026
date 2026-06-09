@@ -31,6 +31,7 @@ Full technical reference is in `README.md`. This file captures roadmap, decision
 | `assets/draft-2025.js` | All logic for `draft-2025.html` — same structure as `draft.js` but uses `PICKS_2025` and has no ADP columns. Highlights/chart are based on player value vs pick slot RA rather than ADP diff. |
 | `assets/season.js` | All logic for `season.html` — power rankings, rosters, team needs, trade calculator, trade database, pick board, injuries, heatmap. Fetches live Sleeper data for league/users/rosters/players. |
 | `assets/radar-worker.js` | **Dormant** — radar/pentagon chart code, not loaded by any page. To activate: add `<script src="assets/radar-worker.js">` to draft.html, add `<div id="radar-grid">` to the needs tab, call `buildRadarSection()` from `buildNeeds()`. |
+| `assets/fc-player-ids.js` | Sleeper ID → FantasyCalc ID mapping (`FC_PLAYER_IDS`). Generated from FC dynasty rankings export. Loaded by `history.html`. Used when fetching per-player FC history from the FC API. |
 | `assets/ukfl.css` | All shared styles. Page-specific styles go in a `<style>` block in that page's `<head>`. |
 | `history.html` | Value history page — team value trends (animated bar chart + date scrubber), player value over time (local snapshots + FC history API), trade retrospectives. Uses `cache/snapshots.json`. |
 | `cache/ra.json` | RosterAudit SF values — `{ _fetched_at, data: { sleeperId: value } }` |
@@ -107,6 +108,14 @@ Full technical reference is in `README.md`. This file captures roadmap, decision
 - **Snapshots shape:** `{ snapshots: [{ date: 'YYYY-MM-DD', ts: epoch, rosters: { rosterId: { total, QB, RB, WR, TE } }, players: { sid: { ra, fc } } }] }`. One entry per calendar day (same-day runs overwrite, not append).
 - `TEAM_COLOURS` maps roster IDs 1–12 to fixed hex colours for consistent team identity across charts.
 
+### Trades tab
+
+- **Pick resolution** — `buildPickResolutionMaps()` (async, runs before `buildTradeList`) mirrors the same `rosterToSlot` / `draftPickMap` pattern used by `season.js`. Builds `tradeRosterToSlot` and `tradeDraftPickMap` from `TRADES_DATA`; falls back to fetching live from `https://api.sleeper.app/v1/draft/{draft_id}` for any season missing `slot_to_roster` in the cache. Also seeds from `PICKS` (2026) so current-season picks resolve immediately.
+- **`resolvePick(pk)`** — translates a raw trade pick (`{ season, round, roster_id }`) to the actual drafted player using `roster_id → draft_slot → draftPickMap`.
+- **`pickAssetValue(pk, snap?)`** — if the pick has been made, returns the drafted player's RA from the given snapshot (or the latest snapshot). For future picks, falls back to `FC_PICK_VALUES` then `PICK_BASE_VALUES` × year discount.
+- **Trade chart** — delta line chart: Y-axis = sideA value − sideB value. Y=0 is a balanced trade. Fixed ±6,000 scale across all trades for consistent comparison. Filled area above/below 0 is coloured by team. Pick-only trades (no player `adds`) are now included; the only excluded trades are pure FAAB deals where only one roster appears as a value recipient.
+- **Trade count** — 21 of 22 historical trades shown. The 22nd is a pick-for-FAAB deal where one side received only cash (can't be represented on a two-sided value chart).
+
 ---
 
 ## Trade Database — Pick Resolution (in-progress)
@@ -140,7 +149,7 @@ Pick resolution in `renderTradeCard` (in `assets/season.js`) maps traded picks t
 ### No backend needed (cached via GitHub Actions)
 
 - [x] **Value over time / snapshots** — done. `cache/snapshots.json` appended by `fetch-cache.js` on every run (twice daily). First snapshot captured 2026-06-09.
-- [x] **Trade analyser with historical value** — done (basic version in `history.html` Trades tab). Shows each side's current value from snapshots + delta. Gets more useful as snapshots accumulate.
+- [x] **Trade analyser with historical value** — done (`history.html` Trades tab). Delta line chart (sideA − sideB, fixed ±6k scale). Picks resolved to actual drafted players. Gets richer as snapshots accumulate from 2026-06-09 onwards.
 - [ ] **Draft hit/miss analyser** — covered by `draft-2025.html` "Value vs Slot" tab for 2025. Could be expanded with historical slot values if those become available.
 - [ ] **Weekly summary** (`cache/matchups.json`) — cached after each gameweek via Actions. Goes beyond Sleeper: closest win (margin), biggest blowout, highest scorer, unluckiest loss (most points scored in a loss), most/least consistent scorer. Displayed as a digest on season.html or a dedicated tab.
 
@@ -154,6 +163,18 @@ Pick resolution in `renderTradeCard` (in `assets/season.js`) maps traded picks t
 
 - [ ] **Matchups tab** — not yet implemented, shows placeholder.
 - [ ] **Trade DB pick resolution** — known remaining issue with `TD.rosterToSlot` / `TD.draftPickMap` lookup chain. See notes above.
+
+### Site restructure (planned)
+
+Agreed direction for a future structural overhaul:
+
+- **Landing page becomes the in-season hub** — `season.html` promoted to `index.html` (or redirects from it). The current hub/card landing page is removed or absorbed.
+- **Draft hub** — a single `draft.html` entry point that links to / tabs between all draft years (2026, 2025, 2024 startup). Replaces the current per-year top-level pages.
+- **Value history** — `history.html` stays as-is or is folded into another page (e.g. a tab on the draft hub or season hub) once there's enough data to justify it. TBD.
+- **Records & archive** — `archive.html` covering h2h records, past champions, awards history, lore timeline, manager rivalries. See existing Archive page item above.
+- **Sidebar nav instead of top nav** — replace the current `.top-nav` bar with a collapsible left sidebar. Motivation: more pages than the top bar can comfortably hold, and sidebar gives room to show section labels (In-Season, Drafts, History, Records). Should remain responsive (collapses to a hamburger/icon rail on mobile). Affects `ukfl.css` and all HTML files.
+
+These are interconnected — the sidebar nav and landing-page change should probably land together.
 
 ### Dropped / deferred
 
