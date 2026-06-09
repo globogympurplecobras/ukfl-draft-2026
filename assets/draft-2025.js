@@ -3,8 +3,6 @@
 // Highlights/chart are based on player value vs pick slot RA, not ADP diff.
 document.getElementById('nav-logo').src = LOGO_DATA_URI;
 
-// Use PICKS_2025 as the working picks array for this page
-const PICKS = PICKS_2025;
 
 // ── State ──────────────────────────────────────────────────────────
 window.RA = {};
@@ -39,20 +37,20 @@ function getRosterPosValues(rid) {
 }
 function getRookiePosValues(rid) {
   const pv = {QB:0,RB:0,WR:0,TE:0};
-  PICKS.filter(p => p.roster === rid).forEach(p => { pv[p.pos] += getRAVal(p.sid); });
+  PICKS_2025.filter(p => p.roster === rid).forEach(p => { pv[p.pos] += getRAVal(p.sid); });
   return pv;
 }
 function rosterTotalValue(rid) {
   return (ROSTER_IDS[rid]||[]).reduce((s,sid) => s + getRAVal(sid), 0);
 }
 function rookieValueAdded(rid) {
-  return PICKS.filter(p=>p.roster===rid).reduce((s,p)=>s+getRAVal(p.sid),0);
+  return PICKS_2025.filter(p=>p.roster===rid).reduce((s,p)=>s+getRAVal(p.sid),0);
 }
 
 // ── Summary cards ──────────────────────────────────────────────────
 function buildSummary() {
-  const totalRA = PICKS.reduce((s,p)=>s+getRAVal(p.sid),0);
-  const withVal = PICKS.filter(p => { const d=pickValDiff(p); return d!==null; });
+  const totalRA = PICKS_2025.reduce((s,p)=>s+getRAVal(p.sid),0);
+  const withVal = PICKS_2025.filter(p => { const d=pickValDiff(p); return d!==null; });
   const winners = withVal.filter(p=>pickValDiff(p)>0).length;
   const losers  = withVal.filter(p=>pickValDiff(p)<0).length;
   const avgRoi  = withVal.length ? withVal.reduce((s,p)=>s+getRAVal(p.sid),0) / withVal.reduce((s,p)=>s+getPickSlotRA(p.r,p.s),0) : null;
@@ -119,7 +117,7 @@ function filterPicks() {
   const pos   = document.getElementById('f-pos').value;
   const rnd   = document.getElementById('f-rnd').value;
   const srt   = document.getElementById('f-sort').value;
-  let rows = PICKS.filter(p =>
+  let rows = PICKS_2025.filter(p =>
     (!owner||p.owner===owner) && (!pos||p.pos===pos) && (!rnd||p.r===+rnd)
   );
   if (srt==='value') rows = [...rows].sort((a,b)=>(pickValDiff(b)??-999999)-(pickValDiff(a)??-999999));
@@ -129,7 +127,7 @@ function filterPicks() {
 }
 
 function buildOwnerFilter() {
-  const names = [...new Set(PICKS.map(p=>p.owner))].sort();
+  const names = [...new Set(PICKS_2025.map(p=>p.owner))].sort();
   const sel = document.getElementById('f-owner');
   names.forEach(n => {
     const o = document.createElement('option'); o.value=n; o.textContent=n; sel.appendChild(o);
@@ -143,7 +141,7 @@ function buildRosterCards() {
   if (srt==='strength') rids.sort((a,b)=>rosterTotalValue(b)-rosterTotalValue(a));
   else if (srt==='roi') {
     const roiOf = rid => {
-      const picks = PICKS.filter(p=>p.roster===rid);
+      const picks = PICKS_2025.filter(p=>p.roster===rid);
       const slotTotal = picks.reduce((s,p) => s + getPickSlotRA(p.r, p.s), 0);
       if (!slotTotal) return -99;
       const rookieRA = picks.reduce((s,p) => s + getRAVal(p.sid), 0);
@@ -161,7 +159,7 @@ function buildRosterCards() {
   document.getElementById('roster-grid').innerHTML = rids.map(rid => {
     const info = OWNER_INFO[rid];
     const totalVal = rosterTotalValue(rid); const rookieVal = rookieValueAdded(rid);
-    const picks    = PICKS.filter(p=>p.roster===rid);
+    const picks    = PICKS_2025.filter(p=>p.roster===rid);
     const exPv     = getRosterPosValues(rid); const rkPv = getRookiePosValues(rid);
     const pickSlotTotal = picks.reduce((s,p) => s + getPickSlotRA(p.r, p.s), 0);
     const hasROI = pickSlotTotal > 0;
@@ -296,7 +294,7 @@ function buildNeeds() {
 
     const rows = byRookie.length ? byRookie.map(({ rid, val }, i) => {
       const info = OWNER_INFO[rid];
-      const rookies = PICKS.filter(p => p.roster === rid && p.pos === pos);
+      const rookies = PICKS_2025.filter(p => p.roster === rid && p.pos === pos);
       const logoHtml = info.logo ? `<img src="${info.logo}" style="width:18px;height:18px;border-radius:3px;object-fit:cover;flex-shrink:0" onerror="this.style.display='none'">` : '';
       const playerNames = rookies.map(p => p.name.split(' ').pop()).join(', ');
       return `<div class="nb-row nb-row-fill">
@@ -360,7 +358,7 @@ function buildNeeds() {
 
 // ── Highlights (Value vs Slot) ─────────────────────────────────────
 function buildHighlights() {
-  const withVal = PICKS.filter(p => pickValDiff(p) !== null);
+  const withVal = PICKS_2025.filter(p => pickValDiff(p) !== null);
   document.getElementById('values-body').innerHTML  = [...withVal].sort((a,b)=>pickValDiff(b)-pickValDiff(a)).filter(p=>pickValDiff(p)>0).map(p=>pickRow(p,true)).join('');
   document.getElementById('reaches-body').innerHTML = [...withVal].sort((a,b)=>pickValDiff(a)-pickValDiff(b)).filter(p=>pickValDiff(p)<0).map(p=>pickRow(p,true)).join('');
 }
@@ -368,7 +366,7 @@ function buildHighlights() {
 // ── Chart: value vs slot ────────────────────────────────────────────
 function buildChart() {
   const srt = document.getElementById('chart-sort')?.value || 'pick';
-  let rows = PICKS.filter(p => getPickSlotRA(p.r, p.s) > 0);
+  let rows = PICKS_2025.filter(p => getPickSlotRA(p.r, p.s) > 0);
   if      (srt === 'value') rows = [...rows].sort((a,b) => (pickValDiff(b)??-999999) - (pickValDiff(a)??-999999));
   else if (srt === 'reach') rows = [...rows].sort((a,b) => (pickValDiff(a)??999999) - (pickValDiff(b)??999999));
   else if (srt === 'ra')    rows = [...rows].sort((a,b) => getRAVal(b.sid) - getRAVal(a.sid));
