@@ -43,7 +43,7 @@ Full technical reference is in `README.md`. This file captures roadmap, decision
 
 | Tab ID | Label | Notes |
 |---|---|---|
-| `power` | Power Rankings | Roster values + draft capital; stat cards show avg positional values across the league |
+| `power` | Power Rankings | Per-team positional value bars (QB/RB/WR/TE + PICK capital), sortable by any position or total; stat cards show avg positional values across the league |
 | `srosters` | Rosters | Full roster table with value by position |
 | `needs` | Team Needs | Positional needs boards + cards/table view; value source toggleable (Blend/RA/FC) |
 | `trade` | Trade Calculator | Two-sided asset picker with pick valuation (RA tier-based + real FC round averages) |
@@ -69,6 +69,7 @@ Full technical reference is in `README.md`. This file captures roadmap, decision
 - **Value blending** — `season.js` blends RA and FC values via `blendVal(sid)`; weights are adjustable in the UI. `draft.js` reads RA via `getRAVal()` and FC via `getFCVal()`.
 - **`PICK_SLOT_VALUES_2026`** — keyed `"R.SS"` (e.g. `"1.01"`, `"2.10"`). Used by `draft.js` to compare player RA value vs the expected value of the pick slot.
 - **Sleeper player data** (~5MB) only fetched on `season.html`, not `draft.html`
+- **Position colours** — `POS_COL` in `shared.js` and `--qb`/`--rb`/`--wr`/`--te` CSS variables in `ukfl.css` use the official Sleeper palette (QB pink, RB mint, WR blue, TE amber). `--pick` (steel blue-grey) is used for draft capital bars and values — keep it visually distinct from TE amber.
 
 ---
 

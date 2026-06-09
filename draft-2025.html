@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2025 Draft · UKFL Dynasty Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ukfl.css">
+</head>
+<body>
+
+<nav class="top-nav">
+  <a class="top-nav-logo" href="index.html">
+    <img id="nav-logo" src="" alt="UKFL">
+    <span class="top-nav-brand">UKFL<small>Dynasty Hub</small></span>
+  </a>
+  <a href="index.html" class="page-tab">← Home</a>
+  <button class="page-tab active">📋 2025 Draft</button>
+  <a href="draft.html" class="page-tab">📋 2026 Draft</a>
+  <a href="season.html" class="page-tab">🏈 In-Season</a>
+  <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+</nav>
+
+<div class="section-header">
+  <div class="section-eyebrow">12-team · Superflex · Half PPR · +0.5 rushing first downs</div>
+  <h1 class="section-title">2025 Rookie Draft Retrospective</h1>
+  <p class="section-desc">Pick slot values are approximated using 2026 RA slot values. No ADP data recorded for 2025. Values from <a href="https://rosteraudit.com" target="_blank">RosterAudit</a> &amp; <a href="https://fantasycalc.com" target="_blank">FantasyCalc</a>.</p>
+</div>
+
+<div class="draft-main">
+  <div class="loading-bar" id="loading-bar">
+    <div class="loading-dot"></div>
+    <span id="loading-msg">Loading live dynasty values…</span>
+  </div>
+
+  <div id="app" style="display:none">
+    <div class="cards" id="summary-cards"></div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('picks',this)">All picks</button>
+      <button class="tab-btn" onclick="showTab('rosters',this)">Roster analysis</button>
+      <button class="tab-btn" onclick="showTab('needs',this)">Needs &amp; fills</button>
+      <button class="tab-btn" onclick="showTab('highlights',this)">Value vs slot</button>
+      <button class="tab-btn" onclick="showTab('chart',this)">Chart</button>
+    </div>
+
+    <!-- ALL PICKS -->
+    <div id="tab-picks" class="tab-pane active">
+      <div class="filters">
+        <select id="f-owner" onchange="filterPicks()"><option value="">All owners</option></select>
+        <select id="f-pos" onchange="filterPicks()"><option value="">All positions</option><option>QB</option><option>RB</option><option>WR</option><option>TE</option></select>
+        <select id="f-rnd" onchange="filterPicks()"><option value="">All rounds</option><option value="1">Round 1</option><option value="2">Round 2</option><option value="3">Round 3</option><option value="4">Round 4</option></select>
+        <select id="f-sort" onchange="filterPicks()">
+          <option value="pick">Sort: Pick #</option>
+          <option value="value">Sort: Best vs slot first</option>
+          <option value="reach">Sort: Worst vs slot first</option>
+        </select>
+      </div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Pick</th><th>Player</th><th>Owner</th><th>Pos</th><th>NFL</th><th>Slot Value (approx)</th><th>Player Value</th><th>Value Diff</th><th>Rating</th></tr></thead>
+        <tbody id="picks-body"></tbody>
+      </table></div>
+      <p style="font-size:11px;color:var(--muted);margin-top:8px">⚠ Slot values approximate — using 2026 RA draft slot values as a proxy.</p>
+    </div>
+
+    <!-- ROSTER ANALYSIS -->
+    <div id="tab-rosters" class="tab-pane">
+      <div class="filters">
+        <select id="f-roster-sort" onchange="buildRosterCards()">
+          <option value="strength">Sort: Roster strength</option>
+          <option value="roi">Sort: Pick ROI</option>
+          <option value="name">Sort: Owner name</option>
+        </select>
+      </div>
+      <div class="roster-grid" id="roster-grid"></div>
+      <p class="ra-credit" style="margin-top:12px">Values: <a href="https://rosteraudit.com" target="_blank">RosterAudit</a> &amp; <a href="https://fantasycalc.com" target="_blank">FantasyCalc</a></p>
+    </div>
+
+    <!-- NEEDS & FILLS -->
+    <div id="tab-needs" class="tab-pane">
+      <p class="section-label">Biggest positional needs (post-2025 draft)</p>
+      <div id="needs-board"></div>
+      <p class="section-label" style="margin-top:2rem">Biggest positional fills from 2025 draft</p>
+      <div id="fills-board"></div>
+      <p class="section-label" style="margin-top:2rem">Positional strength heatmap</p>
+      <div id="heatmap"></div>
+    </div>
+
+    <!-- VALUE VS SLOT -->
+    <div id="tab-highlights" class="tab-pane">
+      <p class="section-label">Biggest wins vs slot — player value well above slot cost</p>
+      <div class="tbl-wrap" style="margin-bottom:1.5rem"><table>
+        <thead><tr><th>Pick</th><th>Player</th><th>Pos</th><th>NFL</th><th>Slot Value</th><th>Player Value</th><th>Value Diff</th><th>Owner</th></tr></thead>
+        <tbody id="values-body"></tbody>
+      </table></div>
+      <p class="section-label">Biggest misses vs slot — player value below slot cost</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Pick</th><th>Player</th><th>Pos</th><th>NFL</th><th>Slot Value</th><th>Player Value</th><th>Value Diff</th><th>Owner</th></tr></thead>
+        <tbody id="reaches-body"></tbody>
+      </table></div>
+      <p style="font-size:11px;color:var(--muted);margin-top:8px">⚠ Slot values approximate — using 2026 RA draft slot values as a proxy.</p>
+    </div>
+
+    <!-- CHART -->
+    <div id="tab-chart" class="tab-pane">
+      <div class="dc-controls">
+        <div class="dc-legend">
+          <span class="dc-leg-item"><span class="dc-leg-dot" style="background:var(--green)"></span>Player value above slot</span>
+          <span class="dc-leg-item"><span class="dc-leg-dot" style="background:var(--red)"></span>Player value below slot</span>
+        </div>
+        <select id="chart-sort" onchange="buildChart()">
+          <option value="pick">Sort: Pick order</option>
+          <option value="value">Sort: Best value first</option>
+          <option value="reach">Sort: Worst value first</option>
+          <option value="ra">Sort: RA value (high → low)</option>
+        </select>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-bottom:8px">⚠ Slot values approximate — using 2026 RA draft slot values as a proxy.</p>
+      <div id="diff-chart"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Player modal -->
+<div class="modal-overlay" id="player-modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-avatar-wrap">
+      <img id="modal-avatar" class="modal-avatar-lg" src="" onerror="this.style.display='none'" loading="lazy">
+      <div>
+        <div class="modal-player-name" id="modal-name">—</div>
+        <div class="modal-meta" id="modal-meta">—</div>
+      </div>
+    </div>
+    <div class="modal-values" id="modal-values"></div>
+    <div class="modal-links" id="modal-links"></div>
+  </div>
+</div>
+
+<footer>2025 Rookie Draft · 12-team Superflex · Values: <a href="https://rosteraudit.com">RosterAudit</a> &amp; <a href="https://fantasycalc.com">FantasyCalc</a></footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/data-2025.js"></script>
+<script src="assets/shared.js"></script>
+<script src="assets/draft-2025.js"></script>
+</body>
+</html>

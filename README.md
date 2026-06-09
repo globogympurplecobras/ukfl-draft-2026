@@ -47,13 +47,14 @@ All pages load `assets/data.js` then `assets/shared.js` via `<script>` tags befo
 | `--red` | `#E42E2C` | Alerts, reaches |
 | `--green` | `#3ecf8e` | Positive values |
 
-**Position colours (Sleeper defaults):**
+**Position colours (Sleeper palette):**
 | Pos | Hex | CSS var |
 |---|---|---|
-| QB | `#F06A27` | `--qb` |
-| RB | `#4DBF91` | `--rb` |
-| WR | `#60A8F0` | `--wr` |
-| TE | `#FAAC58` | `--te` |
+| QB | `#D9658F` | `--qb` |
+| RB | `#7ECFAD` | `--rb` |
+| WR | `#52AEDD` | `--wr` |
+| TE | `#E09550` | `--te` |
+| Pick capital | `#9BAABB` | `--pick` |
 
 **Fonts:** DM Sans (body) + DM Mono (values/numbers)  
 **Logo:** Inlined as base64 in `shared.js` as `LOGO_DATA_URI` — injected into `<img id="nav-logo">` on every page  
@@ -133,7 +134,7 @@ closeModal()
 toggleTheme()
 
 // Constants
-POS_COL                 // {QB: '#F06A27', RB: '#4DBF91', WR: '#60A8F0', TE: '#FAAC58'}
+POS_COL                 // {QB: '#D9658F', RB: '#7ECFAD', WR: '#52AEDD', TE: '#E09550'}
 LOGO_DATA_URI           // Base64 PNG — inject into <img src="">
 CACHE_TIMESTAMPS        // {ra, fc, sleeper} — _fetched_at timestamps from cache files
 ```
@@ -194,12 +195,12 @@ Hub with cards linking to draft.html and season.html.
 ### season.html — Tabs
 | Tab | Description | Status |
 |---|---|---|
-| Power Rankings | Cards with pos bars, top players, grade, expandable | ✅ |
+| Power Rankings | Cards with pos bars (QB/RB/WR/TE + picks capital), top players, grade, expandable; sortable by position or pick capital | ✅ |
 | Rosters | Filterable table — all players with RA/FC/blend, sortable | ✅ |
 | Team Needs | Positional needs boards + cards/table view; value source toggleable | ✅ |
 | Trade Calculator | Team dropdowns, player + future pick lists, blend verdict | ✅ |
 | Trade Database | Full Sleeper trade history with pick resolution (loaded lazily) | ✅ |
-| Pick Board | Future pick ownership — **known broken**, needs rework | ⚠️ |
+| Pick Board | Per-team tile grid showing acquired picks (green) and traded-away picks (red) | ✅ |
 | Injuries | Live from Sleeper player data; IR/Out + QUES flagged by team | ✅ |
 | Matchups | Not yet implemented | ⏳ |
 | Heat Map | League-wide positional strength rankings (#1 = strongest) | ✅ |

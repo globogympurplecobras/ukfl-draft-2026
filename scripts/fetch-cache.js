@@ -172,6 +172,99 @@ async function main() {
     results.failed.push('Sleeper trades');
   }
 
+  // ── Snapshots: append timestamped roster/player value snapshot ──────
+  // Reads ra.json (just written above) and sleeper-league.json to build a
+  // roster-level value snapshot. Appended to cache/snapshots.json, which
+  // grows over time and is used by history.html for trend charts.
+  try {
+    const snapshotFile = path.join(CACHE_DIR, 'snapshots.json');
+    const existing = fs.existsSync(snapshotFile)
+      ? JSON.parse(fs.readFileSync(snapshotFile, 'utf8'))
+      : { snapshots: [] };
+
+    // Load the freshly written ra.json for player values
+    const raRaw = JSON.parse(fs.readFileSync(path.join(CACHE_DIR, 'ra.json'), 'utf8'));
+    const raData = raRaw.data || {};
+
+    // Load fc.json for FC values
+    const fcRaw = JSON.parse(fs.readFileSync(path.join(CACHE_DIR, 'fc.json'), 'utf8'));
+    const fcData = fcRaw.data || {};
+
+    // Load sleeper-league.json for roster composition
+    const leagueRaw = JSON.parse(fs.readFileSync(path.join(CACHE_DIR, 'sleeper-league.json'), 'utf8'));
+    const rosters = leagueRaw.rosters || [];
+
+    const dateStr = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+
+    // Build per-roster value breakdown
+    const rosterSnapshot = {};
+    for (const roster of rosters) {
+      const rid = roster.roster_id;
+      const players = roster.players || [];
+      const posVals = { QB: 0, RB: 0, WR: 0, TE: 0 };
+      let total = 0;
+
+      // We need PLAYER_POS — inlined from data.js at build time.
+      // Rather than import data.js (browser-only module), we read it via regex.
+      // This is handled below after we load PLAYER_POS.
+      rosterSnapshot[rid] = { players, posVals, total };
+    }
+
+    // Extract PLAYER_POS from data.js via a simple eval in a sandboxed context
+    const dataJs = fs.readFileSync(path.join(__dirname, '..', 'assets', 'data.js'), 'utf8');
+    const playerPosMatch = dataJs.match(/const PLAYER_POS\s*=\s*(\{[\s\S]*?\});/);
+    let PLAYER_POS = {};
+    if (playerPosMatch) {
+      try { PLAYER_POS = eval('(' + playerPosMatch[1] + ')'); } catch(_) {}
+    }
+
+    // Re-compute with position data
+    const rosterData = {};
+    for (const roster of rosters) {
+      const rid = roster.roster_id;
+      const players = roster.players || [];
+      const posVals = { QB: 0, RB: 0, WR: 0, TE: 0 };
+      let total = 0;
+      for (const sid of players) {
+        const val = raData[sid] || 0;
+        const pos = PLAYER_POS[sid];
+        if (pos && posVals[pos] !== undefined) posVals[pos] += val;
+        total += val;
+      }
+      rosterData[rid] = { total, ...posVals };
+    }
+
+    // Build per-player snapshot (only players currently on rosters)
+    const allPlayerSids = [...new Set(rosters.flatMap(r => r.players || []))];
+    const playerData = {};
+    for (const sid of allPlayerSids) {
+      playerData[sid] = { ra: raData[sid] || 0, fc: fcData[sid] || 0 };
+    }
+
+    const snapshot = {
+      date: dateStr,
+      ts: Date.now(),
+      rosters: rosterData,
+      players: playerData,
+    };
+
+    // Avoid duplicate snapshots on same day (overwrite if same date exists)
+    const idx = existing.snapshots.findIndex(s => s.date === dateStr);
+    if (idx >= 0) {
+      existing.snapshots[idx] = snapshot;
+      console.log(`✓ snapshots.json (updated today's snapshot for ${dateStr})`);
+    } else {
+      existing.snapshots.push(snapshot);
+      console.log(`✓ snapshots.json (appended snapshot for ${dateStr}, total: ${existing.snapshots.length})`);
+    }
+
+    fs.writeFileSync(snapshotFile, JSON.stringify(existing));
+    results.ok.push('Snapshots');
+  } catch (e) {
+    console.error('✗ Snapshots:', e.message);
+    results.failed.push('Snapshots');
+  }
+
   console.log(`\nDone. OK: ${results.ok.join(', ')}${results.failed.length ? ' | Failed: ' + results.failed.join(', ') : ''}`);
   if (results.failed.length) process.exit(1);
 }
