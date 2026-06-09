@@ -20,21 +20,26 @@ Full technical reference is in `README.md`. This file captures roadmap, decision
 
 | File | Purpose |
 |---|---|
-| `index.html` | Landing/hub page — links to draft.html and season.html |
+| `index.html` | Landing/hub page — links to all pages |
 | `draft.html` | 2026 rookie draft analysis page |
+| `draft-2025.html` | 2025 rookie draft retrospective page |
 | `season.html` | In-season hub (live Sleeper data) |
 | `assets/data.js` | Single source of truth — `OWNER_INFO`, `ROSTER_IDS`, `PLAYER_POS`, `PICKS` (2026 draft), `FUTURE_PICKS` (2027–29), `PICK_SLOT_VALUES_2026`, `PICK_BASE_VALUES`, `PICK_YEAR_DISCOUNT`, `FC_PICK_VALUES`. Imported by both pages. |
 | `assets/shared.js` | Shared utilities — `fmtVal`, `fmtDiff`, `diffClass`, `ratingInfo`, `pickRatingInfo`, `gradeInfo`, `avatarImg`, `openModal`, `resolveOwner`, `loadRosterAudit`, `loadFantasyCalc`, `toggleTheme`, `initTabScroll`, `LOGO_DATA_URI`, `POS_COL`. Never break these. |
+| `assets/data-2025.js` | Static 2025 draft picks — `PICKS_2025` array (48 picks, no ADP). Loaded by `draft-2025.html` alongside `data.js`. |
 | `assets/draft.js` | All logic for `draft.html` — pick table, roster cards, needs/fills boards, highlights, chart, summary. No Sleeper API calls; uses static `PICKS` from `data.js` + cached RA/FC values. |
+| `assets/draft-2025.js` | All logic for `draft-2025.html` — same structure as `draft.js` but uses `PICKS_2025` and has no ADP columns. Highlights/chart are based on player value vs pick slot RA rather than ADP diff. |
 | `assets/season.js` | All logic for `season.html` — power rankings, rosters, team needs, trade calculator, trade database, pick board, injuries, heatmap. Fetches live Sleeper data for league/users/rosters/players. |
 | `assets/radar-worker.js` | **Dormant** — radar/pentagon chart code, not loaded by any page. To activate: add `<script src="assets/radar-worker.js">` to draft.html, add `<div id="radar-grid">` to the needs tab, call `buildRadarSection()` from `buildNeeds()`. |
 | `assets/ukfl.css` | All shared styles. Page-specific styles go in a `<style>` block in that page's `<head>`. |
+| `history.html` | Value history page — team value trends (animated bar chart + date scrubber), player value over time (local snapshots + FC history API), trade retrospectives. Uses `cache/snapshots.json`. |
 | `cache/ra.json` | RosterAudit SF values — `{ _fetched_at, data: { sleeperId: value } }` |
 | `cache/fc.json` | FantasyCalc player values — same shape. Does NOT contain pick values (those are hardcoded in `FC_PICK_VALUES` in `data.js`). |
 | `cache/sleeper-league.json` | League metadata, users, rosters snapshot |
 | `cache/sleeper-players.json` | Full Sleeper player database (~5MB). Only fetched on `season.html`. |
 | `cache/trades.json` | Trade history + draft picks per season. Shape: `{ seasons: [{ season, league_id, draft_id, slot_to_roster, trades, draft_picks }], traded_picks }` |
-| `scripts/fetch-cache.js` | Node script that populates all `cache/` files. Run by GitHub Actions twice daily (8am and 8pm UTC) and committed back to main. Can be run locally. |
+| `cache/snapshots.json` | Timestamped roster value snapshots — `{ snapshots: [{ date, ts, rosters: { rosterId: { total, QB, RB, WR, TE } }, players: { sid: { ra, fc } } }] }`. One entry per calendar day (overwritten on duplicate). Appended by `fetch-cache.js` on every run. Used by `history.html`. |
+| `scripts/fetch-cache.js` | Node script that populates all `cache/` files including appending to `snapshots.json`. Run by GitHub Actions twice daily (8am and 8pm UTC) and committed back to main. Can be run locally. |
 | `.github/workflows/refresh-cache.yml` | GitHub Actions workflow — triggers `fetch-cache.js` on schedule and commits cache files with `[skip ci]` in the message. |
 
 ---
@@ -92,6 +97,18 @@ Full technical reference is in `README.md`. This file captures roadmap, decision
 
 ---
 
+## history.html — Architecture Notes
+
+- Fetches `cache/snapshots.json` and `cache/trades.json` directly from the browser (same origin, GitHub Pages).
+- Uses **Chart.js 4.x** from CDN + `chartjs-adapter-date-fns` for time axes. The adapter is loaded dynamically; `init()` is called from its `onload` callback with a fallback if the CDN fails.
+- `ALL_DRAFT_PICKS` combines `PICKS_2025` (from `data-2025.js`) and `PICKS` (2026, from `data.js`) to show draft cost reference lines on player charts.
+- Player names are enriched from `cache/sleeper-players.json` (best-effort; fallback to Sleeper ID).
+- **FC history API** — tried client-side at `https://api.fantasycalc.com/values/history?isDynasty=true&numQbs=2&numTeams=12&ppr=0.5&playerId={sid}`. Returns per-player historical values if available; gracefully ignored on failure.
+- **Snapshots shape:** `{ snapshots: [{ date: 'YYYY-MM-DD', ts: epoch, rosters: { rosterId: { total, QB, RB, WR, TE } }, players: { sid: { ra, fc } } }] }`. One entry per calendar day (same-day runs overwrite, not append).
+- `TEAM_COLOURS` maps roster IDs 1–12 to fixed hex colours for consistent team identity across charts.
+
+---
+
 ## Trade Database — Pick Resolution (in-progress)
 
 Pick resolution in `renderTradeCard` (in `assets/season.js`) maps traded picks to the actual player drafted. Key notes:
@@ -110,7 +127,8 @@ Pick resolution in `renderTradeCard` (in `assets/season.js`) maps traded picks t
 
 ### No backend needed
 
-- [ ] **Historical rookie draft pages** — one page per past UKFL rookie draft (`draft-2025.html`, `draft-2024.html` etc.), same model as `draft.html`. Static `PICKS` snapshot per year in `data.js` or a per-year data file. Hub updated to list all years.
+- [x] **2025 rookie draft page** (`draft-2025.html`) — done. Data in `assets/data-2025.js` (`PICKS_2025`). No ADP recorded; uses 2026 slot values as approximation. Highlights/chart use value vs slot RA instead of ADP diff.
+- [ ] **2024 startup draft page** (`draft-2024.html`) — deferred (startup draft is much more complex; 288 picks in `trades.json`).
 - [ ] **Archive page (`archive.html`)** — dedicated historical records page. Sections:
   - All-time head-to-head records (win/loss/draw between every pair of managers across all seasons)
   - Past champions & championship starting rosters (season-by-season)
@@ -121,9 +139,9 @@ Pick resolution in `renderTradeCard` (in `assets/season.js`) maps traded picks t
 
 ### No backend needed (cached via GitHub Actions)
 
-- [ ] **Value over time / snapshots** — append timestamped roster value snapshots to `cache/snapshots.json` on each Actions run; captures roster composition + RA/FC values at that moment
-- [ ] **Trade analyser with historical value** — using trades.json + snapshots.json, show each completed trade's value at the time it was made vs. value today. "Who won this trade in hindsight?" Gets more valuable every season.
-- [ ] **Draft hit/miss analyser** — per historical draft, compare pick cost at draft time vs. current value. Surfaces biggest hits (undervalued picks that exploded) and biggest misses (hyped picks that flopped). Uses per-year PICKS snapshots + current RA/FC values.
+- [x] **Value over time / snapshots** — done. `cache/snapshots.json` appended by `fetch-cache.js` on every run (twice daily). First snapshot captured 2026-06-09.
+- [x] **Trade analyser with historical value** — done (basic version in `history.html` Trades tab). Shows each side's current value from snapshots + delta. Gets more useful as snapshots accumulate.
+- [ ] **Draft hit/miss analyser** — covered by `draft-2025.html` "Value vs Slot" tab for 2025. Could be expanded with historical slot values if those become available.
 - [ ] **Weekly summary** (`cache/matchups.json`) — cached after each gameweek via Actions. Goes beyond Sleeper: closest win (margin), biggest blowout, highest scorer, unluckiest loss (most points scored in a loss), most/least consistent scorer. Displayed as a digest on season.html or a dedicated tab.
 
 ### No backend needed (static data)

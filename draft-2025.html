@@ -35,8 +35,6 @@
   </div>
 
   <div id="app" style="display:none">
-    <div class="cards" id="summary-cards"></div>
-
     <div class="tabs">
       <button class="tab-btn active" onclick="showTab('picks',this)">All picks</button>
       <button class="tab-btn" onclick="showTab('rosters',this)">Roster analysis</button>
@@ -58,7 +56,7 @@
         </select>
       </div>
       <div class="tbl-wrap"><table>
-        <thead><tr><th>Pick</th><th>Player</th><th>Owner</th><th>Pos</th><th>NFL</th><th>Slot Value (approx)</th><th>Player Value</th><th>Value Diff</th><th>Rating</th></tr></thead>
+        <thead><tr><th>Pick</th><th>Player</th><th>Owner</th><th>Team</th><th>Pos</th><th>NFL</th><th>Slot Value (approx)</th><th>Player Value</th><th>Value Diff</th><th>Rating</th></tr></thead>
         <tbody id="picks-body"></tbody>
       </table></div>
       <p style="font-size:11px;color:var(--muted);margin-top:8px">⚠ Slot values approximate — using 2026 RA draft slot values as a proxy.</p>
@@ -91,12 +89,12 @@
     <div id="tab-highlights" class="tab-pane">
       <p class="section-label">Biggest wins vs slot — player value well above slot cost</p>
       <div class="tbl-wrap" style="margin-bottom:1.5rem"><table>
-        <thead><tr><th>Pick</th><th>Player</th><th>Pos</th><th>NFL</th><th>Slot Value</th><th>Player Value</th><th>Value Diff</th><th>Owner</th></tr></thead>
+        <thead><tr><th>Pick</th><th>Player</th><th>Owner</th><th>Team</th><th>Pos</th><th>NFL</th><th>Slot Value</th><th>Player Value</th><th>Value Diff</th></tr></thead>
         <tbody id="values-body"></tbody>
       </table></div>
       <p class="section-label">Biggest misses vs slot — player value below slot cost</p>
       <div class="tbl-wrap"><table>
-        <thead><tr><th>Pick</th><th>Player</th><th>Pos</th><th>NFL</th><th>Slot Value</th><th>Player Value</th><th>Value Diff</th><th>Owner</th></tr></thead>
+        <thead><tr><th>Pick</th><th>Player</th><th>Owner</th><th>Team</th><th>Pos</th><th>NFL</th><th>Slot Value</th><th>Player Value</th><th>Value Diff</th></tr></thead>
         <tbody id="reaches-body"></tbody>
       </table></div>
       <p style="font-size:11px;color:var(--muted);margin-top:8px">⚠ Slot values approximate — using 2026 RA draft slot values as a proxy.</p>

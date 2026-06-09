@@ -77,33 +77,36 @@ function pickRow(p, short=false) {
     : valDiff >= 0 ? '+' + fmtVal(Math.round(valDiff))
     : '−' + fmtVal(Math.abs(Math.round(valDiff)));
   const valDiffColor = valDiff === null ? 'var(--muted)' : valDiff >= 0 ? 'var(--green)' : 'var(--red)';
-  const roi = slotVal && ra ? ra / slotVal : null;
-  const {text, cls} = roi === null
-    ? {text:'—', cls:'badge-muted'}
-    : roi >= 1.5 ? {text:'Elite', cls:'badge-green'}
-    : roi >= 1.1 ? {text:'Value', cls:'badge-blue'}
-    : roi >= 0.85 ? {text:'Fair', cls:'badge-muted'}
-    : roi >= 0.5  ? {text:'Bust', cls:'badge-amber'}
-    : {text:'Miss', cls:'badge-red'};
+  const {text, cls} = valDiff === null
+    ? {text:'—', cls:'b-noadp'}
+    : valDiff >= 400  ? {text:'Big hit',    cls:'b-great'}
+    : valDiff >= 75   ? {text:'Hit',         cls:'b-value'}
+    : valDiff >= -200 ? {text:'Fair',        cls:'b-fair'}
+    : valDiff >= -500 ? {text:'Slight miss', cls:'b-reach'}
+    : {text:'Big miss', cls:'b-bigreach'};
 
   if (short) {
     // Value vs Slot table
+    const ftShort = OWNER_INFO[p.roster]?.team || '';
     return `<tr>
       <td class="pn">${p.r}.${String(p.s).padStart(2,'0')}</td>
       <td><div class="avatar-cell">${avatarImg(p.sid)}<span class="pw" style="cursor:pointer" onclick="openModal('${p.sid}')">${p.name}</span></div></td>
+      <td class="on">${p.owner}</td>
+      <td style="color:var(--muted);font-size:12px">${ftShort}</td>
       <td>${posBadge}</td>
       <td style="color:var(--muted);font-size:12px">${p.team}</td>
       <td style="color:var(--muted);font-family:'DM Mono',monospace;font-size:12px">${slotStr}</td>
       <td style="color:${raColor};font-family:'DM Mono',monospace;font-size:12px">${raStr}</td>
-      <td style="color:${valDiffColor};font-family:'DM Mono',monospace;font-size:12px">${valDiffFmt}</td>
-      <td class="on">${p.owner}</td></tr>`;
+      <td style="color:${valDiffColor};font-family:'DM Mono',monospace;font-size:12px">${valDiffFmt}</td></tr>`;
   }
 
-  // All picks table: Pick | Player | Owner | Pos | NFL | Slot Value | Player Value | Value Diff | Rating
+  // All picks table: Pick | Player | Owner | Team | Pos | NFL | Slot Value | Player Value | Value Diff | Rating
+  const fantasyTeam = OWNER_INFO[p.roster]?.team || '';
   return `<tr>
     <td class="pn">${p.r}.${String(p.s).padStart(2,'0')}</td>
     <td><div class="avatar-cell">${avatarImg(p.sid)}<span class="pw" style="cursor:pointer" onclick="openModal('${p.sid}')">${p.name}</span></div></td>
     <td class="on">${p.owner}</td>
+    <td style="color:var(--muted);font-size:12px">${fantasyTeam}</td>
     <td>${posBadge}</td>
     <td style="color:var(--muted);font-size:12px">${p.team}</td>
     <td style="color:var(--muted);font-family:'DM Mono',monospace;font-size:12px">${slotStr}</td>
@@ -433,7 +436,6 @@ async function init() {
   setTimeout(() => document.getElementById('loading-bar').style.display='none', 1500);
 
   document.getElementById('app').style.display = 'block';
-  buildSummary();
   buildOwnerFilter();
   filterPicks();
   buildRosterCards();
