@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sleeper Playoff Odds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a sports desk's numbers page: confident, plain, built for the group chat.
+IDEA: the league table on a stadium scoreboard, with the odds printed beside it.
+PICTURE: the barbell chart of what this week is worth, then the draft-slot grid.
+COLOUR and TYPE: sky field #4fb3e8, white, ink #10223a, orange #ff7a1a for losses; Outfit + Inter.
+LAYOUT: one column: find league, settings, run, then the two charts with save buttons.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--ink2:light-dark(#4a5a70,#a9b6c8);--line:light-dark(#dfe5ec,#22344b);--card:light-dark(#f5f8fb,#12233a);--sky:#4fb3e8;--orange:#ff7a1a;--blue:#2a78d6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:24px;margin-bottom:12px}
+.top{background:var(--sky);color:#10223a;padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.top p{margin:10px 0 0;max-width:62ch;color:#10223a}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px);max-width:1240px;margin:0 auto}
+form.find{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;max-width:640px}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:10px}
+input,select{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px}
+.top input{border-color:#10223a33;background:#fff;color:#10223a;flex:1 1 220px}
+button{border:0;background:#10223a;color:#fff;padding:8px 18px;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.leagues{display:flex;flex-wrap:wrap;gap:10px}
+.leagues button{background:var(--card);color:var(--ink);border:1px solid var(--line);text-align:left}
+.leagues button[aria-pressed=true]{border-color:var(--sky);box-shadow:0 0 0 2px var(--sky)}
+.leagues small{display:block;color:var(--ink2);font-weight:400}
+.status{color:var(--ink2);min-height:1.5em;margin:12px 0 0}
+.status.err{color:#d6452a}
+.warn{background:light-dark(#fff4e8,#2a1e10);border-left:4px solid var(--orange);padding:10px 14px;border-radius:6px;margin:12px 0}
+details.settings{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 16px;margin-top:16px}
+details.settings summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px 22px;padding:8px 0 16px}
+.grid label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink2)}
+.grid label.chk{flex-direction:row;align-items:center;gap:10px}
+.grid label.chk input{min-height:auto;width:20px;height:20px}
+.adj{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px 18px;padding-bottom:12px}
+.adj label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.adj input{width:90px;text-align:right}
+.run{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.chart{background:#fff;border:1px solid var(--line);border-radius:12px;margin-top:14px;overflow:hidden}
+.chart svg{display:block;width:100%;height:auto}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.note{font-size:14px;color:var(--ink2);max-width:75ch}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Sleeper playoff odds</h1>
+  <p>Enter a Sleeper username, pick a league, and simulate the rest of the season thousands of times: playoff chances, what this week's game is worth, and where each team is likely to pick in the next rookie draft.</p>
+  <form class="find" id="findForm">
+    <input id="username" placeholder="Sleeper username" autocomplete="username" aria-label="Sleeper username" required>
+    <input id="season" type="number" min="2017" max="2100" aria-label="Season" style="flex:0 0 110px">
+    <button type="submit" id="findBtn">Find leagues</button>
+  </form>
+  <p class="status" id="findStatus" role="status"></p>
+</header>
+
+<main>
+<section class="band" id="leagueBand" hidden>
+  <h2>Pick a league</h2>
+  <div class="leagues" id="leagues"></div>
+</section>
+
+<section class="band" id="setupBand" hidden>
+  <h2 id="leagueTitle">League</h2>
+  <p class="note" id="leagueFacts"></p>
+  <div id="warnings"></div>
+  <details class="settings" id="settings">
+    <summary>League rules and model settings</summary>
+    <p class="note">Sleeper's data doesn't say how your league orders draft picks or breaks ties, so check these. They're remembered for each league in this browser.</p>
+    <div class="grid">
+      <label>Division winners
+        <select id="divMode">
+          <option value="top">Make the playoffs and take the top seeds</option>
+          <option value="guaranteed">Make the playoffs, seeded by record</option>
+          <option value="none">No special treatment</option>
+        </select></label>
+      <label>Order of picks for teams that miss the playoffs
+        <select id="npOrder">
+          <option value="maxpf">Lowest Max PF picks first</option>
+          <option value="standings">Worst record picks first</option>
+          <option value="pf">Lowest PF picks first</option>
+        </select></label>
+      <label>Order of picks for playoff teams
+        <select id="pOrder">
+          <option value="finish">By playoff finish (champion picks last)</option>
+          <option value="standings">By regular-season record</option>
+        </select></label>
+      <label class="chk"><input type="checkbox" id="doDraft"> Simulate next year's draft order (keeper and dynasty leagues)</label>
+      <label class="chk"><input type="checkbox" id="placeGames"> Placement games decide every playoff place (3rd, 5th…)</label>
+      <label class="chk"><input type="checkbox" id="reseed"> Re-seed the bracket after each round</label>
+      <label>Weekly score spread (SD, points)
+        <input type="number" id="sd" step="1" min="1"></label>
+      <label>Uncertainty in each team's true strength (SD, points)
+        <input type="number" id="strSd" step="1" min="0"></label>
+      <label>Simulated seasons
+        <select id="nSims"><option>5000</option><option selected>20000</option><option>50000</option></select></label>
+    </div>
+    <h3 style="font-size:16px;margin:4px 0 8px">Adjust a team's expected points per week</h3>
+    <p class="note" style="margin-top:0">For trades or injuries. Positive adds points to every remaining game; leave at 0 to use the season average.</p>
+    <div class="adj" id="adj"></div>
+  </details>
+  <div class="run">
+    <button id="runBtn">Run simulation</button>
+    <span class="status" id="runStatus" role="status"></span>
+  </div>
+</section>
+
+<section class="band" id="resultBand" hidden>
+  <h2 id="barTitle">Playoff odds</h2>
+  <div class="chart" id="barChart"></div>
+  <div class="tools">
+    <button class="ghost" data-save="bar" data-w="1000">Save image (wide)</button>
+    <button class="ghost" data-save="bar" data-w="540">Save image (phone)</button>
+  </div>
+  <h2 style="margin-top:32px">High-leverage games</h2>
+  <p class="note" style="margin-top:-4px">The remaining games that move playoff odds the most. "Swing" adds up how far every team's playoff chance moves between the two results.</p>
+  <div class="chart" id="levChart"></div>
+  <div class="tools">
+    <button class="ghost" data-save="lev" data-w="1000">Save image (wide)</button>
+    <button class="ghost" data-save="lev" data-w="540">Save image (phone)</button>
+  </div>
+  <div id="draftWrap">
+  <h2 style="margin-top:32px">Draft slots</h2>
+  <div class="chart" id="draftA"></div>
+  <div class="tools">
+    <button class="ghost" data-save="draftA" data-w="1000">Save image (wide)</button>
+    <button class="ghost" data-save="draftA" data-w="540">Save image (phone)</button>
+  </div>
+  <div class="chart" id="draftB"></div>
+  <div class="tools">
+    <button class="ghost" data-save="draftB" data-w="1000">Save image (wide)</button>
+    <button class="ghost" data-save="draftB" data-w="540">Save image (phone)</button>
+  </div>
+  </div>
+  <p class="note" id="method" style="margin-top:24px"></p>
+</section>
+</main>
+
+<script>
+{
+const API = 'https://api.sleeper.app/v1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+async function getJSON(path){
+  const r = await fetch(API + path);
+  if (!r.ok) throw new Error('Sleeper returned ' + r.status + ' for ' + path);
+  return r.json();
+}
+
+let L = null;        // loaded league data
+let RES = null;      // last simulation results
+
+// ---------- 1. Find leagues ----------
+const last = store.get('pso:user');
+if (last) $('username').value = last;
+
+getJSON('/state/nfl').then(st => {
+  if (!$('season').value) $('season').value = st.league_season || st.season;
+}).catch(() => { if (!$('season').value) $('season').value = new Date().getFullYear(); });
+
+$('findForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('username').value.trim();
+  if (!name) return;
+  const status = $('findStatus');
+  status.className = 'status'; status.textContent = 'Looking up ' + name + '…';
+  $('findBtn').disabled = true;
+  try {
+    const user = await getJSON('/user/' + encodeURIComponent(name));
+    if (!user || !user.user_id) throw new Error('No Sleeper user called "' + name + '".');
+    store.set('pso:user', name);
+    const season = $('season').value;
+    const leagues = await getJSON('/user/' + user.user_id + '/leagues/nfl/' + season);
+    if (!leagues || !leagues.length) throw new Error('No ' + season + ' leagues found for ' + name + '.');
+    status.textContent = leagues.length + ' league' + (leagues.length > 1 ? 's' : '') + ' found.';
+    const box = $('leagues'); box.innerHTML = '';
+    for (const lg of leagues) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+      b.textContent = lg.name;
+      const sm = document.createElement('small');
+      sm.textContent = (lg.total_rosters || '?') + ' teams · ' + (lg.status || '').replace('_', ' ');
+      b.appendChild(sm);
+      b.addEventListener('click', () => {
+        for (const x of box.children) x.setAttribute('aria-pressed', 'false');
+        b.setAttribute('aria-pressed', 'true');
+        loadLeague(lg.league_id);
+      });
+      box.appendChild(b);
+    }
+    $('leagueBand').hidden = false;
+    if (leagues.length === 1) box.firstChild.click();
+  } catch (err) {
+    status.className = 'status err'; status.textContent = err.message;
+  } finally { $('findBtn').disabled = false; }
+});
+
+// ---------- 2. Load a league ----------
+async function loadLeague(id){
+  $('setupBand').hidden = false; $('resultBand').hidden = true;
+  $('leagueTitle').textContent = 'Loading…'; $('leagueFacts').textContent = ''; $('warnings').innerHTML = '';
+  $('runBtn').disabled = true;
+  try {
+    const [league, rosters, users] = await Promise.all([
+      getJSON('/league/' + id), getJSON('/league/' + id + '/rosters'), getJSON('/league/' + id + '/users')
+    ]);
+    const s = league.settings || {};
+    const userById = Object.fromEntries(users.map(u => [u.user_id, u]));
+    const teams = rosters.map(r => {
+      const st = r.settings || {}, u = userById[r.owner_id] || {};
+      const w = (st.wins||0) + 0.5*(st.ties||0);
+      return {
+        rid: r.roster_id,
+        name: (u.metadata && u.metadata.team_name) || u.display_name || ('Team ' + r.roster_id),
+        wins: st.wins||0, losses: st.losses||0, ties: st.ties||0, w,
+        pf: (st.fpts||0) + (st.fpts_decimal||0)/100,
+        pa: (st.fpts_against||0) + (st.fpts_against_decimal||0)/100,
+        mx: (st.ppts||0) + (st.ppts_decimal||0)/100,
+        div: st.division || 0
+      };
+    }).sort((a,b) => a.rid - b.rid);
+    const N = teams.length;
+    const start = s.start_week || 1;
+    const pws = s.playoff_week_start || 15;
+    const median = !!s.league_average_match;
+    // games played according to the processed season totals
+    let gp = Math.max(...teams.map(t => t.wins + t.losses + t.ties));
+    if (median) gp = Math.round(gp / 2);
+    const warnings = [];
+    const idx = Object.fromEntries(teams.map((t,i) => [t.rid, i]));
+
+    // weeks that are scored but not yet in the season totals: apply them ourselves
+    const lastScored = Math.min(s.last_scored_leg || 0, pws - 1);
+    let applied = [];
+    for (let wk = start + gp; wk <= lastScored; wk++) {
+      const m = await getJSON('/league/' + id + '/matchups/' + wk);
+      const pts = m.map(x => +(x.custom_points ?? x.points) || 0);
+      if (!pts.some(p => p > 0)) break;
+      const groups = groupPairs(m, idx);
+      const slack = teams.map(t => gp > 0 && t.mx > 0 ? (t.mx - t.pf) / gp : 0);
+      const score = new Array(N).fill(0);
+      for (const x of m) if (idx[x.roster_id] !== undefined) score[idx[x.roster_id]] = +(x.custom_points ?? x.points) || 0;
+      for (const [a,b] of groups) {
+        teams[a].pa += score[b]; teams[b].pa += score[a];
+        if (score[a] > score[b]) { teams[a].w++; teams[a].wins++; teams[b].losses++; }
+        else if (score[b] > score[a]) { teams[b].w++; teams[b].wins++; teams[a].losses++; }
+        else { teams[a].w += .5; teams[b].w += .5; }
+      }
+      if (median) {
+        const med = medianOf(score);
+        teams.forEach((t,i) => { if (score[i] > med) { t.w++; t.wins++; } else t.losses++; });
+      }
+      teams.forEach((t,i) => { t.pf += score[i]; if (t.mx > 0) t.mx += score[i] + slack[i]; });
+      gp++; applied.push(wk);
+    }
+    if (applied.length) warnings.push('Sleeper hasn\'t added week' + (applied.length > 1 ? 's ' : ' ') + applied.join(', ') + ' to the season totals yet, so those results were added from the final scores. Max PF for ' + (applied.length > 1 ? 'those weeks is' : 'that week is') + ' estimated (score plus usual bench points) until Sleeper updates.');
+
+    const remWeeks = [];
+    for (let wk = start + gp; wk < pws; wk++) remWeeks.push(wk);
+    const fixtures = [];
+    for (const wk of remWeeks) {
+      const m = await getJSON('/league/' + id + '/matchups/' + wk);
+      fixtures.push({ week: wk, pairs: groupPairs(m, idx) });
+    }
+    if (gp < 1) warnings.push('No games have been played yet, so there are no season averages to simulate from.');
+    if (!remWeeks.length) warnings.push('The regular season is over: playoff places are settled, so only the draft order for playoff teams is still simulated.');
+    if ((s.playoff_round_type||0) !== 0) warnings.push('This league plays some playoff rounds over two weeks; the model treats every round as one week.');
+    if (teams.some(t => t.mx === 0) && gp > 0) warnings.push('Some teams have no Max PF in Sleeper\'s data, so ordering picks by Max PF may be unreliable.');
+
+    const divCount = s.divisions || 0;
+    const meta = league.metadata || {};
+    L = {
+      id, league, name: league.name, season: league.season, teams, N, gp, pws, median, fixtures,
+      playoffTeams: Math.min(s.playoff_teams || 6, N), divCount,
+      divNames: Object.fromEntries([...Array(divCount)].map((_,k) => [k+1, meta['division_' + (k+1)] || ('Division ' + (k+1))])),
+      reseedDefault: (s.playoff_seed_type || 0) === 1,
+      leagueType: s.type || 0
+    };
+    $('leagueTitle').textContent = L.name + ' · ' + L.season;
+    const nextWk = fixtures.length ? 'week ' + fixtures[0].week : 'none';
+    $('leagueFacts').textContent = N + ' teams · ' + L.playoffTeams + ' make the playoffs' + (divCount ? ' · ' + divCount + ' divisions' : '') +
+      (median ? ' · median game each week' : '') + ' · ' + ['redraft','keeper','dynasty'][L.leagueType || 0] + ' · ' + gp + ' weeks played · next game: ' + nextWk + ' · playoffs start week ' + pws;
+    $('warnings').innerHTML = warnings.map(w => '<div class="warn">' + esc(w) + '</div>').join('');
+    fillSettings();
+    $('runBtn').disabled = gp < 1;
+  } catch (err) {
+    $('leagueTitle').textContent = 'Couldn\'t load that league';
+    $('warnings').innerHTML = '<div class="warn">' + esc(err.message) + '</div>';
+  }
+}
+
+function groupPairs(m, idx){
+  const by = {};
+  for (const x of m) {
+    if (x.matchup_id == null || idx[x.roster_id] === undefined) continue;
+    (by[x.matchup_id] = by[x.matchup_id] || []).push(idx[x.roster_id]);
+  }
+  return Object.values(by).filter(g => g.length === 2);
+}
+function medianOf(a){ const s = [...a].sort((x,y) => x-y), n = s.length; return n % 2 ? s[(n-1)/2] : (s[n/2-1] + s[n/2]) / 2; }
+
+// ---------- 3. Settings ----------
+function fillSettings(){
+  const saved = store.get('pso:cfg:' + L.id) || {};
+  $('divMode').value = saved.divMode || (L.divCount ? 'top' : 'none');
+  $('divMode').disabled = !L.divCount;
+  $('npOrder').value = saved.npOrder || 'maxpf';
+  $('pOrder').value = saved.pOrder || 'finish';
+  $('placeGames').checked = saved.placeGames ?? true;
+  $('reseed').checked = saved.reseed ?? L.reseedDefault;
+  $('doDraft').checked = saved.doDraft ?? (L.leagueType > 0);
+  $('sd').value = saved.sd ?? 22;
+  $('strSd').value = saved.strSd ?? 7;
+  $('nSims').value = String(saved.nSims || 20000);
+  const adjSaved = saved.adj || {};
+  $('adj').innerHTML = L.teams.map(t =>
+    '<label><span>' + esc(t.name) + '</span><input type="number" step="1" data-rid="' + t.rid + '" value="' + (+adjSaved[t.rid] || 0) + '" aria-label="Points per week adjustment for ' + esc(t.name) + '"></label>').join('');
+}
+function readSettings(){
+  const adj = {};
+  for (const inp of $('adj').querySelectorAll('input')) adj[inp.dataset.rid] = +inp.value || 0;
+  const cfg = {
+    divMode: L.divCount ? $('divMode').value : 'none', npOrder: $('npOrder').value, pOrder: $('pOrder').value,
+    placeGames: $('placeGames').checked, reseed: $('reseed').checked, doDraft: $('doDraft').checked,
+    sd: Math.max(1, +$('sd').value || 22), strSd: Math.max(0, +$('strSd').value || 0),
+    nSims: +$('nSims').value || 20000, adj
+  };
+  store.set('pso:cfg:' + L.id, cfg);
+  return cfg;
+}
+
+// ---------- 4. Simulation ----------
+function normal(){ let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2*Math.log(u)) * Math.cos(2*Math.PI*v); }
+function gamma3(mean){ if (mean <= 0) return 0; return -Math.log(Math.random()*Math.random()*Math.random() || 1e-12) * mean / 3; }
+function nextPow2(n){ let p = 1; while (p < n) p *= 2; return p; }
+function bracketOrder(P){ let a = [1,2]; while (a.length < P) { const n = a.length*2 + 1, b = []; for (const s of a) b.push(s, n - s); a = b; } return a; }
+
+// which teams make the playoffs, best seed first. key = record then tiebreak value
+function seedPlayoffs(w, tb, cfg){
+  const N = L.N, P = L.playoffTeams;
+  const better = (a,b) => (w[b] - w[a]) || (tb[b] - tb[a]);
+  const all = [...Array(N).keys()].sort(better);
+  if (cfg.divMode === 'none' || !L.divCount) return all.slice(0, P);
+  const winners = [];
+  for (let d = 1; d <= L.divCount; d++) {
+    const inDiv = all.filter(i => L.teams[i].div === d);
+    if (inDiv.length) winners.push(inDiv[0]);
+  }
+  const dw = winners.sort(better).slice(0, P);
+  const rest = all.filter(i => !dw.includes(i)).slice(0, P - dw.length);
+  if (cfg.divMode === 'top') return dw.concat(rest);
+  return dw.concat(rest).sort(better);
+}
+
+function simulate(cfg){
+  const T = L.teams, N = L.N, gp = L.gp, P = L.playoffTeams, K = N - P;
+  const mean = T.map(t => t.pf / gp + (cfg.adj[t.rid] || 0));
+  const slack = T.map(t => t.mx > 0 ? Math.max(0, (t.mx - t.pf) / gp) : 0);
+  const W0 = T.map(t => t.w), PF0 = T.map(t => t.pf), MX0 = T.map(t => t.mx);
+  const first = L.fixtures[0];
+  const firstOpp = new Array(N).fill(-1);
+  if (first) for (const [a,b] of first.pairs) { firstOpp[a] = b; firstOpp[b] = a; }
+  const out = {
+    n: cfg.nSims, playoff: new Float64Array(N), div: new Float64Array(N),
+    winN: new Float64Array(N), winP: new Float64Array(N), lossN: new Float64Array(N), lossP: new Float64Array(N),
+    slots: [...Array(N)].map(() => new Float64Array(N))
+  };
+  const games = L.fixtures.flatMap(f => f.pairs.map(([a,b]) => ({ week: f.week, a, b })));
+  const gameRes = new Int8Array(games.length);
+  out.lev = games.map(g => ({ ...g, n: [0,0], p: [new Float64Array(N), new Float64Array(N)] }));
+  const strength = new Float64Array(N), w = new Float64Array(N), pf = new Float64Array(N), mx = new Float64Array(N), sc = new Float64Array(N);
+  const firstWin = new Int8Array(N);
+  const play = (a,b) => {
+    const sa = strength[a] + normal()*cfg.sd, sb = strength[b] + normal()*cfg.sd;
+    return sa >= sb ? [a,b] : [b,a];
+  };
+  const seedRank = new Int32Array(N);
+  const place = list => cfg.placeGames ? bracket(list) : [...list].sort((a,b) => seedRank[a] - seedRank[b]);
+  const bracket = ts => {           // ts sorted best seed first; returns finishing order
+    const n = ts.length;
+    if (n <= 1) return ts.slice();
+    if (n === 2) return play(ts[0], ts[1]);
+    const Pw = nextPow2(n);
+    let winners = [], losers = [];
+    if (cfg.reseed) {
+      const byes = Pw - n;
+      winners = ts.slice(0, byes);
+      const rest = ts.slice(byes);
+      for (let i = 0; i < rest.length/2; i++) { const [x,y] = play(rest[i], rest[rest.length-1-i]); winners.push(x); losers.push(y); }
+      winners.sort((a,b) => seedRank[a] - seedRank[b]);
+      return bracket(winners).concat(place(losers.sort((a,b) => seedRank[a] - seedRank[b])));
+    }
+    const slotsArr = bracketOrder(Pw).map(sd => sd <= n ? ts[sd-1] : -1);
+    const runFixed = arr => {
+      if (arr.length === 1) return arr;
+      const win = [], lose = [];
+      for (let i = 0; i < arr.length; i += 2) {
+        const a = arr[i], b = arr[i+1];
+        if (a < 0) win.push(b); else if (b < 0) win.push(a);
+        else { const [x,y] = play(a,b); win.push(x); lose.push(y); }
+      }
+      return runFixed(win).concat(place(lose.sort((x,y) => seedRank[x] - seedRank[y])));
+    };
+    return runFixed(slotsArr);
+  };
+
+  for (let s = 0; s < cfg.nSims; s++) {
+    for (let i = 0; i < N; i++) { strength[i] = mean[i] + normal()*cfg.strSd; w[i] = W0[i]; pf[i] = PF0[i]; mx[i] = MX0[i]; firstWin[i] = -1; }
+    let gi = 0;
+    for (let f = 0; f < L.fixtures.length; f++) {
+      for (let i = 0; i < N; i++) { sc[i] = strength[i] + normal()*cfg.sd; pf[i] += sc[i]; mx[i] += sc[i] + gamma3(slack[i]); }
+      for (const [a,b] of L.fixtures[f].pairs) {
+        const aw = sc[a] >= sc[b];
+        gameRes[gi++] = aw ? 0 : 1;
+        w[aw ? a : b] += 1;
+        if (f === 0) { firstWin[a] = aw ? 1 : 0; firstWin[b] = aw ? 0 : 1; }
+      }
+      if (L.median) { const med = medianOf(sc); for (let i = 0; i < N; i++) if (sc[i] > med) w[i] += 1; }
+    }
+    const seeds = seedPlayoffs(w, pf, cfg);
+    const inP = new Uint8Array(N);
+    seeds.forEach((t,k) => { inP[t] = 1; seedRank[t] = k; });
+    if (L.divCount) for (let d = 1; d <= L.divCount; d++) {
+      let best = -1;
+      for (let i = 0; i < N; i++) if (T[i].div === d && (best < 0 || w[i] > w[best] || (w[i] === w[best] && pf[i] > pf[best]))) best = i;
+      if (best >= 0) out.div[best]++;
+    }
+    for (let i = 0; i < N; i++) {
+      out.playoff[i] += inP[i];
+      if (firstWin[i] === 1) { out.winN[i]++; out.winP[i] += inP[i]; }
+      else if (firstWin[i] === 0) { out.lossN[i]++; out.lossP[i] += inP[i]; }
+    }
+    for (let g = 0; g < games.length; g++) {
+      const o = gameRes[g], acc = out.lev[g];
+      acc.n[o]++;
+      const arr = acc.p[o];
+      for (let i = 0; i < N; i++) arr[i] += inP[i];
+    }
+    if (!cfg.doDraft) continue;
+    // draft order: non-playoff teams take slots 1..K
+    const non = [];
+    for (let i = 0; i < N; i++) if (!inP[i]) non.push(i);
+    const npKey = cfg.npOrder === 'maxpf' ? (i => mx[i]) : cfg.npOrder === 'pf' ? (i => pf[i]) : (i => w[i]*1e7 + pf[i]);
+    non.sort((a,b) => npKey(a) - npKey(b));
+    non.forEach((t,k) => out.slots[t][k]++);
+    let order;
+    if (cfg.pOrder === 'finish') order = bracket(seeds);
+    else order = [...seeds].sort((a,b) => (w[b]-w[a]) || (pf[b]-pf[a]));
+    order.forEach((t,k) => out.slots[t][N-1-k]++);   // champion (k=0) picks last
+  }
+  out.firstOpp = firstOpp;
+  return out;
+}
+
+// exact check: can a team still miss / still make it, over every remaining win-loss result?
+function exactCheck(cfg){
+  const N = L.N;
+  const games = L.fixtures.flatMap(f => f.pairs);
+  if (L.median || games.length > 14 || !games.length) return null;
+  const firstCount = L.fixtures[0].pairs.length;
+  const canMiss = { now: new Uint8Array(N), W: new Uint8Array(N), L: new Uint8Array(N) };
+  const canMake = { now: new Uint8Array(N), W: new Uint8Array(N), L: new Uint8Array(N) };
+  const W0 = L.teams.map(t => t.w);
+  const perms = [L.teams.map(t => t.pf)];
+  for (let k = 0; k < 7; k++) perms.push(L.teams.map(() => Math.random()));
+  const w = new Float64Array(N), firstWin = new Int8Array(N);
+  for (let mask = 0; mask < (1 << games.length); mask++) {
+    for (let i = 0; i < N; i++) { w[i] = W0[i]; firstWin[i] = -1; }
+    games.forEach(([a,b], g) => {
+      const aw = !((mask >> g) & 1);
+      w[aw ? a : b]++;
+      if (g < firstCount) { firstWin[a] = aw ? 1 : 0; firstWin[b] = aw ? 0 : 1; }
+    });
+    for (let x = 0; x < N; x++) {
+      const tag = firstWin[x] === 1 ? 'W' : firstWin[x] === 0 ? 'L' : null;
+      let miss = false, make = false;
+      for (const base of perms) {
+        const tbLo = base.slice(); tbLo[x] = -1e9;
+        if (!miss && !seedPlayoffs(w, tbLo, cfg).includes(x)) miss = true;
+        const tbHi = base.slice(); tbHi[x] = 1e9;
+        if (!make && seedPlayoffs(w, tbHi, cfg).includes(x)) make = true;
+        if (miss && make) break;
+      }
+      if (miss) { canMiss.now[x] = 1; if (tag) canMiss[tag][x] = 1; }
+      if (make) { canMake.now[x] = 1; if (tag) canMake[tag][x] = 1; }
+    }
+  }
+  return { canMiss, canMake };
+}
+
+// ---------- 5. Charts (SVG strings, sized to a width) ----------
+const C = { bg:'#ffffff', ink:'#10223a', ink2:'#4a5a70', mute:'#8a96a8', grid:'#e3e8ee', bar:'#c9d1db', win:'#2a78d6', loss:'#ff7a1a', font:"Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" };
+function label(x, i, c, ex){
+  if (ex) {
+    if (!ex.canMiss[c][i]) return '100%';
+    if (!ex.canMake[c][i]) return '0%';
+  }
+  if (x >= 99.5) return '>99%';
+  if (x < 0.5) return x > 0 || !ex ? '<1%' : '<1%';
+  return Math.round(x) + '%';
+}
+function T(x, y, s, o = {}){
+  return '<text x="' + x + '" y="' + y + '" font-family="' + C.font + '" font-size="' + (o.size||13) + '" fill="' + (o.fill||C.ink) + '"' +
+    (o.weight ? ' font-weight="' + o.weight + '"' : '') + (o.anchor ? ' text-anchor="' + o.anchor + '"' : '') + ' dominant-baseline="middle">' + esc(s) + '</text>';
+}
+function trunc(s, n){ return s.length > n ? s.slice(0, n-1) + '…' : s; }
+
+function barbellSVG(W){
+  const R = RES, N = L.N, n = R.n, ex = R.exact;
+  const wk = L.fixtures[0] ? L.fixtures[0].week : null;
+  const rows = [...Array(N).keys()].map(i => ({
+    i, now: 100*R.playoff[i]/n,
+    win: R.winN[i] ? 100*R.winP[i]/R.winN[i] : null,
+    loss: R.lossN[i] ? 100*R.lossP[i]/R.lossN[i] : null
+  })).sort((a,b) => b.now - a.now);
+  const narrow = W < 620, pad = narrow ? 20 : 32;
+  const head = narrow ? 132 : 128, rowH = narrow ? 74 : 54, foot = 46;
+  const H = head + rows.length*rowH + foot;
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '"><rect width="100%" height="100%" fill="' + C.bg + '"/>';
+  s += T(pad, 34, L.name + ': playoff odds', { size: narrow ? 21 : 24, weight: 700 });
+  s += T(pad, 62, wk ? 'What a win or loss in week ' + wk + ' does to each team' : 'Chance of making the playoffs', { size: 13.5, fill: C.ink2 });
+  const ly = 92;
+  s += '<circle cx="' + (pad+6) + '" cy="' + ly + '" r="6" fill="' + C.loss + '"/>' + T(pad+18, ly, 'If they lose', { size: 12.5, fill: C.ink2 });
+  s += '<circle cx="' + (pad+116) + '" cy="' + ly + '" r="6" fill="' + C.win + '"/>' + T(pad+128, ly, 'If they win', { size: 12.5, fill: C.ink2 });
+  s += '<rect x="' + (pad+222) + '" y="' + (ly-9) + '" width="2.5" height="18" fill="' + C.ink + '"/>' + T(pad+232, ly, 'Now', { size: 12.5, fill: C.ink2 });
+  const nameW = narrow ? 0 : Math.min(260, W*0.3), rightW = narrow ? 0 : 200;
+  const x0 = narrow ? pad : pad + nameW, x1 = W - pad - rightW;
+  const X = p => x0 + (x1 - x0) * p / 100;
+  rows.forEach((r, k) => {
+    const t = L.teams[r.i], y = head + k*rowH;
+    const opp = R.firstOpp[r.i] >= 0 ? L.teams[R.firstOpp[r.i]].name : null;
+    const rec = t.wins + '-' + t.losses + (t.ties ? '-' + t.ties : '');
+    const sub = rec + (opp ? ' · v ' + opp : wk ? ' · no game' : '');
+    const nowL = label(r.now, r.i, 'now', ex);
+    const lL = r.loss != null ? label(r.loss, r.i, 'L', ex) : '', lW = r.win != null ? label(r.win, r.i, 'W', ex) : '';
+    const wl = r.win != null && lL !== lW ? 'L ' + lL + ' · W ' + lW : '';
+    let by;
+    if (narrow) {
+      s += T(pad, y + 12, trunc(t.name, 30), { size: 15, weight: 600 });
+      s += T(W - pad, y + 12, nowL, { size: 15, weight: 700, anchor: 'end' });
+      s += T(pad, y + 32, trunc(sub, 44), { size: 11.5, fill: C.mute });
+      if (wl) s += T(W - pad, y + 32, wl, { size: 11.5, fill: C.ink2, anchor: 'end' });
+      by = y + 54;
+    } else {
+      s += T(pad, y + 16, trunc(t.name, 28), { size: 15, weight: 600 });
+      s += T(pad, y + 35, trunc(sub, 40), { size: 11.5, fill: C.mute });
+      if (wl) s += T(W - pad - 64, y + 24, wl, { size: 12, fill: C.ink2, anchor: 'end' });
+      s += T(W - pad, y + 24, nowL, { size: 17, weight: 700, anchor: 'end' });
+      by = y + 24;
+    }
+    s += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + by + '" y2="' + by + '" stroke="' + C.grid + '" stroke-width="1"/>';
+    if (r.win != null) {
+      s += '<line x1="' + X(r.loss) + '" x2="' + X(r.win) + '" y1="' + by + '" y2="' + by + '" stroke="' + C.bar + '" stroke-width="4" stroke-linecap="round"/>';
+      s += '<circle cx="' + X(r.loss) + '" cy="' + by + '" r="6.5" fill="' + C.loss + '" stroke="#fff" stroke-width="2"/>';
+      s += '<circle cx="' + X(r.win) + '" cy="' + by + '" r="6.5" fill="' + C.win + '" stroke="#fff" stroke-width="2"/>';
+    }
+    s += '<rect x="' + (X(r.now) - 1.25) + '" y="' + (by - 11) + '" width="2.5" height="22" fill="' + C.ink + '"/>';
+  });
+  const ay = head + rows.length*rowH + 8;
+  [0,50,100].forEach(p => s += T(X(p), ay, p + '%', { size: 11, fill: C.mute, anchor: p === 0 ? 'start' : p === 100 ? 'end' : 'middle' }));
+  s += T(pad, H - 16, narrow ? R.n.toLocaleString() + ' seasons · 100%/0% only if certain' : R.n.toLocaleString() + ' simulated seasons · 100% and 0% only where mathematically certain', { size: 10.5, fill: C.mute });
+  return s + '</svg>';
+}
+
+function leverageList(){
+  const R = RES, N = L.N;
+  return R.lev.filter(g => g.n[0] > 0 && g.n[1] > 0).map(g => {
+    const pa = [...Array(N)].map((_,i) => 100*g.p[0][i]/g.n[0]);
+    const pb = [...Array(N)].map((_,i) => 100*g.p[1][i]/g.n[1]);
+    const moves = [...Array(N).keys()].map(i => ({ i, a: pa[i], b: pb[i], d: Math.abs(pa[i]-pb[i]) }))
+      .filter(m => m.d >= 2).sort((x,y) => y.d - x.d);
+    return { ...g, swing: moves.reduce((t,m) => t + m.d, 0), moves };
+  }).sort((x,y) => y.swing - x.swing);
+}
+function pc(x){ return x >= 99.5 ? '>99%' : x < 0.5 ? '<1%' : Math.round(x) + '%'; }
+function leverageSVG(W){
+  const list = leverageList();
+  const narrow = W < 620, pad = narrow ? 18 : 32;
+  const nextWk = L.fixtures[0] ? L.fixtures[0].week : null;
+  const next = list.filter(g => g.week === nextWk);
+  const later = list.filter(g => g.week !== nextWk).slice(0, 4);
+  const shown = next.concat(later).filter(g => g.swing >= 5);
+  const blocks = shown.map(g => ({ g, moves: g.moves.slice(0, narrow ? 4 : 5) }));
+  const lineH = 22, gameHead = 66, gap = 12;
+  const blockH = b => gameHead + b.moves.length*lineH + 14;
+  let H = 96 + 30;
+  blocks.forEach(b => H += blockH(b) + gap);
+  if (later.length && next.length) H += 34;
+  if (!blocks.length) H += 40;
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '"><rect width="100%" height="100%" fill="' + C.bg + '"/>';
+  s += T(pad, 34, narrow ? 'High-leverage games' : L.name + ': high-leverage games', { size: narrow ? 21 : 24, weight: 700 });
+  s += T(pad, 62, narrow ? trunc(L.name, 26) + ' · games that move playoff odds most' : 'The games that move playoff odds the most, and who they move', { size: 13, fill: C.ink2 });
+  let y = 96;
+  if (!blocks.length) { s += T(pad, y + 16, 'No remaining game moves anyone\'s playoff odds by much.', { size: 14, fill: C.ink2 }); }
+  const maxSwing = Math.max(1, ...shown.map(g => g.swing));
+  let laterHeader = false;
+  blocks.forEach(blk => {
+    const { g, moves } = blk;
+    if (g.week !== nextWk && !laterHeader && next.length) {
+      laterHeader = true;
+      s += T(pad, y + 14, 'Later weeks', { size: 13, weight: 700, fill: C.ink2 });
+      y += 34;
+    }
+    const A = L.teams[g.a].name, B = L.teams[g.b].name;
+    s += '<rect x="' + pad + '" y="' + y + '" width="' + (W - 2*pad) + '" height="' + blockH(blk) + '" rx="8" fill="#f5f8fb"/>';
+    s += T(pad + 12, y + 18, 'Week ' + g.week, { size: 11, weight: 600, fill: C.ink2 });
+    s += T(W - pad - 12, y + 18, 'swing ' + Math.round(g.swing), { size: narrow ? 12 : 13, weight: 700, anchor: 'end' });
+    if (!narrow) { const barW = 90 * g.swing / maxSwing; s += '<rect x="' + (W - pad - 12 - 90 - 82) + '" y="' + (y + 15) + '" width="' + barW + '" height="6" rx="3" fill="' + C.win + '"/>'; }
+    s += T(pad + 12, y + 38, trunc(A, narrow ? 19 : 34) + ' v ' + trunc(B, narrow ? 19 : 34), { size: narrow ? 13.5 : 15, weight: 700 });
+    const colA = narrow ? W - pad - 100 : W - pad - 200, colB = W - pad - 12;
+    s += T(colA, y + 58, trunc(A, narrow ? 10 : 18) + ' win', { size: 10.5, fill: C.mute, anchor: 'end' });
+    s += T(colB, y + 58, trunc(B, narrow ? 10 : 18) + ' win', { size: 10.5, fill: C.mute, anchor: 'end' });
+    moves.forEach((m, k) => {
+      const ly = y + gameHead + 12 + k*lineH;
+      s += T(pad + 12, ly, trunc(L.teams[m.i].name, narrow ? 19 : 34), { size: 12.5, fill: C.ink });
+      s += T(colA, ly, pc(m.a), { size: 12.5, weight: 600, anchor: 'end', fill: m.a > m.b ? C.win : C.ink2 });
+      s += T(colB, ly, pc(m.b), { size: 12.5, weight: 600, anchor: 'end', fill: m.b > m.a ? C.win : C.ink2 });
+    });
+    y += blockH(blk) + gap;
+  });
+  s += T(pad, H - 14, narrow ? 'Swing = total change in playoff odds' : 'Swing = total change in every team\'s playoff odds between the two results · ' + RES.n.toLocaleString() + ' simulated seasons', { size: 10.5, fill: C.mute });
+  return s + '</svg>';
+}
+
+function draftSVG(W, part){
+  const R = RES, N = L.N, n = R.n, K = N - L.playoffTeams;
+  const slotsIdx = part === 'A' ? [...Array(K).keys()] : [...Array(L.playoffTeams).keys()].map(k => K + k);
+  if (!slotsIdx.length) return '';
+  const exp = i => R.slots[i].reduce((a,c,k) => a + c*(k+1), 0) / n;
+  const rows = [...Array(N).keys()].filter(i => slotsIdx.some(k => R.slots[i][k] / n >= 0.005))
+    .sort((a,b) => part === 'A' ? exp(a) - exp(b) : exp(b) - exp(a));
+  const narrow = W < 620, pad = narrow ? 16 : 32;
+  const head = 104, rowH = narrow ? 40 : 38, foot = 36;
+  const nameW = narrow ? Math.min(150, W*0.36) : Math.min(240, W*0.28);
+  const cw = (W - pad*2 - nameW) / slotsIdx.length;
+  const H = head + rows.length*rowH + foot;
+  const ramp = ['#eef5fd','#cfe3fa','#a3caf3','#73abeb','#3e8ae2','#2569bd','#1a5096','#10366a'];
+  const fillFor = p => p < 0.5 ? '#f3f5f8' : ramp[Math.min(7, Math.floor(Math.min(p, 79.9) / 10))];
+  const title = part === 'A' ? 'Picks 1–' + K + ': teams that miss the playoffs' : 'Picks ' + (K+1) + '–' + N + ': playoff teams';
+  const cfg = R.cfg;
+  const sub = part === 'A'
+    ? (cfg.npOrder === 'maxpf' ? 'Lowest Max PF picks first' : cfg.npOrder === 'pf' ? 'Lowest PF picks first' : 'Worst record picks first')
+    : (cfg.pOrder === 'finish' ? 'By playoff finish · champion picks last' : 'By regular-season record');
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '"><rect width="100%" height="100%" fill="' + C.bg + '"/>';
+  if (narrow) {
+    s += T(pad, 28, part === 'A' ? 'Picks 1–' + K + ': missed playoffs' : 'Picks ' + (K+1) + '–' + N + ': playoff teams', { size: 18, weight: 700 });
+    s += T(pad, 52, trunc(L.name, 40) + ' · ' + sub, { size: 11.5, fill: C.ink2 });
+  } else {
+    s += T(pad, 30, L.name + ': ' + title, { size: 21, weight: 700 });
+    s += T(pad, 56, sub + ' · chance of finishing in each slot', { size: 12.5, fill: C.ink2 });
+  }
+  slotsIdx.forEach((k, c) => s += T(pad + nameW + c*cw + cw/2, head - 16, '#' + (k+1), { size: 12.5, weight: 600, fill: C.ink2, anchor: 'middle' }));
+  rows.forEach((i, r) => {
+    const y = head + r*rowH;
+    s += T(pad + nameW - 10, y + rowH/2, trunc(L.teams[i].name, narrow ? 16 : 26), { size: narrow ? 12 : 13.5, weight: 600, anchor: 'end' });
+    slotsIdx.forEach((k, c) => {
+      const p = 100 * R.slots[i][k] / n, x = pad + nameW + c*cw;
+      s += '<rect x="' + (x+2) + '" y="' + (y+2) + '" width="' + (cw-4) + '" height="' + (rowH-4) + '" rx="3" fill="' + fillFor(p) + '"/>';
+      const txt = p >= 0.5 ? Math.round(p) + '%' : p > 0 ? '<1' : '–';
+      s += T(x + cw/2, y + rowH/2, txt, { size: narrow ? 11 : 12.5, anchor: 'middle', fill: p >= 35 ? '#fff' : p > 0 ? C.ink : '#b8c1cc', weight: p >= 10 ? 600 : null });
+    });
+  });
+  s += T(pad, H - 14, narrow ? 'Where the team finishes, not who owns the pick' : 'Slot is where the team finishes, not who owns the pick · ' + n.toLocaleString() + ' simulated seasons', { size: 10.5, fill: C.mute });
+  return s + '</svg>';
+}
+
+function render(){
+  if (!RES) return;
+  const w = el => Math.max(320, Math.round(el.clientWidth || 900));
+  $('barChart').innerHTML = barbellSVG(w($('barChart')));
+  $('levChart').innerHTML = leverageSVG(w($('levChart')));
+  $('draftWrap').hidden = !RES.cfg.doDraft;
+  if (!RES.cfg.doDraft) return;
+  const a = draftSVG(w($('draftA')), 'A'), b = draftSVG(w($('draftB')), 'B');
+  $('draftA').innerHTML = a; $('draftA').hidden = !a;
+  $('draftB').innerHTML = b;
+  for (const btn of document.querySelectorAll('[data-save="draftA"]')) btn.hidden = !a;
+}
+const ro = new ResizeObserver(() => render());
+ro.observe($('resultBand'));
+
+// ---------- 6. Run ----------
+$('runBtn').addEventListener('click', () => {
+  if (!L) return;
+  const cfg = readSettings();
+  $('runBtn').disabled = true;
+  $('runStatus').textContent = 'Simulating ' + cfg.nSims.toLocaleString() + ' seasons…';
+  setTimeout(() => {
+    try {
+      const t0 = performance.now();
+      RES = simulate(cfg);
+      RES.cfg = cfg;
+      RES.exact = exactCheck(cfg);
+      const secs = ((performance.now() - t0)/1000).toFixed(1);
+      $('runStatus').textContent = 'Done in ' + secs + 's.';
+      $('resultBand').hidden = false;
+      $('barTitle').textContent = L.fixtures[0] ? 'Playoff odds and what week ' + L.fixtures[0].week + ' is worth' : 'Playoff odds';
+      $('method').textContent = 'How it works: each team\'s weekly score is drawn from a normal distribution around its season average (' +
+        'SD ' + cfg.sd + '), with a per-season shift (SD ' + cfg.strSd + ') for uncertainty in true strength. Every remaining game and the playoffs are played out; ties in the standings go to PF. ' +
+        (RES.exact ? '100% and 0% labels were checked against every remaining win-loss result, assuming the team loses (or wins) every tiebreak.' : 'Too many games remain (or the league has a median game) for an exact clinch check, so odds are capped at >99% and <1%.');
+      render();
+      $('resultBand').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    } catch (err) {
+      $('runStatus').textContent = 'Something went wrong: ' + err.message;
+    } finally { $('runBtn').disabled = false; }
+  }, 30);
+});
+
+// ---------- 7. Save as PNG ----------
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-save]');
+  if (!btn || !RES) return;
+  const W = +btn.dataset.w, which = btn.dataset.save;
+  const svg = which === 'bar' ? barbellSVG(W) : which === 'lev' ? leverageSVG(W) : draftSVG(W, which === 'draftA' ? 'A' : 'B');
+  const m = svg.match(/height="(\d+(\.\d+)?)"/);
+  const H = m ? +m[1] : 800, scale = 2;
+  const img = new Image();
+  img.onload = () => {
+    const cv = document.createElement('canvas');
+    cv.width = W*scale; cv.height = H*scale;
+    const ctx = cv.getContext('2d');
+    ctx.scale(scale, scale); ctx.drawImage(img, 0, 0, W, H);
+    cv.toBlob(blob => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (L.name.replace(/[^\w]+/g, '-').toLowerCase() + '-' + which + '-' + (W < 620 ? 'phone' : 'wide') + '.png');
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    });
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+});
+}
+</script>
+</body>
+</html>
